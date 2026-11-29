@@ -1,0 +1,964 @@
+﻿<!DOCTYPE html>
+<html lang="en-GB" data-theme="light" data-font="inter">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AQA 1C The Tudors: England (1485–1603) — Revision Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/open-dyslexic-regular.min.css" rel="stylesheet">
+<style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --accent: #4f46e5;
+  --accent-soft: #eef2ff;
+  --shadow: 0 1px 3px rgba(15,23,42,.06), 0 4px 12px rgba(15,23,42,.04);
+  --font-size: 16px;
+  --line-height: 1.65;
+  --letter-spacing: 0em;
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --sidebar-w: 300px;
+}
+[data-theme="cream"] {
+  --bg: #fdf8ef; --surface: #fffdf8; --surface-2: #f6eedc; --text: #1c1917; --text-muted: #57534e; --border: #e7dec8;
+}
+[data-theme="blue"] {
+  --bg: #eff6ff; --surface: #f8fbff; --surface-2: #dbeafe; --text: #0f172a; --text-muted: #334155; --border: #bfdbfe;
+}
+[data-theme="sage"] {
+  --bg: #f0fdf4; --surface: #f7fef9; --surface-2: #dcfce7; --text: #0f172a; --text-muted: #334155; --border: #bbf7d0;
+}
+[data-theme="dark"] {
+  --bg: #0b1120; --surface: #111827; --surface-2: #1e293b; --text: #f8fafc; --text-muted: #94a3b8; --border: #334155; --accent-soft: rgba(99,102,241,.18);
+}
+[data-font="inter"] { --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+[data-font="lexend"] { --font-family: 'Lexend', 'Inter', sans-serif; }
+[data-font="atkinson"] { --font-family: 'Atkinson Hyperlegible', 'Inter', sans-serif; }
+[data-font="opendyslexic"] { --font-family: 'OpenDyslexicRegular', 'OpenDyslexic', 'Lexend', 'Comic Sans MS', sans-serif; }
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: var(--font-family); font-size: var(--font-size);
+  line-height: var(--line-height); letter-spacing: var(--letter-spacing);
+  display: flex; min-height: 100vh; transition: background .2s, color .2s;
+}
+
+/* Reading Ruler */
+#reading-ruler {
+  position: fixed; left: 0; right: 0; height: 42px; pointer-events: none; z-index: 9999;
+  background: rgba(250, 204, 21, 0.16); border-top: 2px solid rgba(234, 179, 8, 0.65);
+  border-bottom: 2px solid rgba(234, 179, 8, 0.65); display: none; transform: translateY(-50%);
+}
+[data-theme="dark"] #reading-ruler { background: rgba(99, 102, 241, 0.18); border-color: rgba(129, 140, 248, 0.7); }
+
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-w); background: var(--surface); border-right: 1px solid var(--border);
+  position: fixed; top: 0; bottom: 0; left: 0; overflow-y: auto; z-index: 40;
+  display: flex; flex-direction: column; transition: transform .25s ease;
+}
+.sidebar-header {
+  padding: 18px 16px 14px; border-bottom: 1px solid var(--border); position: sticky; top: 0;
+  background: var(--surface); z-index: 2;
+}
+.brand-badge {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em; color: var(--accent);
+  background: var(--accent-soft); padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
+}
+.sidebar-title { font-size: 16px; font-weight: 800; margin: 0 0 10px; line-height: 1.25; }
+.yr-toggle {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--surface-2);
+  padding: 3px; border-radius: 10px; margin-bottom: 10px;
+}
+.yr-btn {
+  border: none; background: transparent; color: var(--text-muted); font-family: inherit;
+  font-size: 12px; font-weight: 700; padding: 6px 4px; border-radius: 7px; cursor: pointer;
+}
+.yr-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.search-box {
+  width: 100%; padding: 8px 11px; border: 1px solid var(--border); border-radius: 9px;
+  background: var(--bg); color: var(--text); font-family: inherit; font-size: 13px;
+}
+.nav-body { padding: 10px 10px 28px; flex: 1; }
+.nav-hub {
+  display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
+  padding: 9px 11px; border: none; background: transparent; color: var(--text);
+  font-family: inherit; font-size: 13.5px; font-weight: 600; border-radius: 9px; cursor: pointer;
+  margin-bottom: 2px;
+}
+.nav-hub:hover { background: var(--surface-2); }
+.nav-hub.active { background: var(--accent-soft); color: var(--accent); }
+.theme-group { margin-top: 12px; }
+.theme-label {
+  display: flex; align-items: center; justify-content: space-between; font-size: 11px;
+  font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted);
+  padding: 6px 10px 4px;
+}
+.theme-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+.sub-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+  text-align: left; padding: 7px 10px; border: none; background: transparent; color: var(--text);
+  font-family: inherit; font-size: 13px; border-radius: 8px; cursor: pointer; margin-bottom: 1px;
+  line-height: 1.35;
+}
+.sub-btn:hover { background: var(--surface-2); }
+.sub-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.rag-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: var(--border); }
+.rag-dot.red { background: #ef4444; }
+.rag-dot.amber { background: #f59e0b; }
+.rag-dot.green { background: #10b981; }
+
+/* Main area */
+.main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+  position: sticky; top: 0; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 10px 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  box-shadow: 0 1px 2px rgba(15,23,42,.04);
+}
+.topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.menu-btn {
+  display: none; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 38px; height: 38px; padding: 0; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); border-radius: 10px;
+  cursor: pointer; font-size: 18px; font-weight: 700; line-height: 1;
+}
+.crumb {
+  font-size: 14.5px; font-weight: 700; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.topbar-actions .pill-btn {
+  height: 36px; padding: 0 13px; white-space: nowrap; justify-content: center;
+}
+.pill-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-family: inherit;
+  font-size: 12.5px; font-weight: 600; cursor: pointer; line-height: 1.2;
+}
+.pill-btn:hover { background: var(--surface-2); }
+.pill-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.pill-btn.speaking { background: #ef4444; color: #fff; border-color: #ef4444; }
+
+.content { max-width: 960px; width: 100%; margin: 0 auto; padding: 26px 28px 80px; }
+
+/* Dashboard Cards & Rings */
+.hero-card {
+  background: linear-gradient(135deg, #9f1239 0%, #4338ca 100%); color: #fff;
+  border-radius: 18px; padding: 26px 28px; margin-bottom: 22px; box-shadow: var(--shadow);
+}
+.hero-card h1 { margin: 0 0 6px; font-size: 26px; font-weight: 800; line-height: 1.2; }
+.hero-card p { margin: 0 0 16px; opacity: .92; font-size: 14.5px; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 18px; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow);
+}
+.ring-wrap { position: relative; width: 58px; height: 58px; flex-shrink: 0; }
+.ring-wrap svg { transform: rotate(-90deg); width: 58px; height: 58px; }
+.ring-bg { fill: none; stroke: var(--surface-2); stroke-width: 6; }
+.ring-fg { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset .5s ease; }
+.ring-val {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800;
+}
+.stat-meta h3 { margin: 0; font-size: 13px; color: var(--text-muted); font-weight: 600; }
+.stat-meta .big { font-size: 19px; font-weight: 800; margin-top: 2px; }
+
+.topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 14px; }
+.topic-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 16px; cursor: pointer; transition: transform .15s, box-shadow .15s; box-shadow: var(--shadow);
+  border-top: 4px solid var(--accent); display: flex; flex-direction: column; justify-content: space-between;
+}
+.topic-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,23,42,.08); }
+.topic-card h4 { margin: 6px 0 8px; font-size: 15px; line-height: 1.3; }
+.topic-meta { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 10px; }
+
+/* Subtopic Header & Tabs */
+.sub-header {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 20px 24px; margin-bottom: 18px; box-shadow: var(--shadow); border-left: 6px solid var(--accent);
+}
+.sub-header-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.badge {
+  display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 700;
+  padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+}
+.rag-group { display: inline-flex; align-items: center; gap: 5px; }
+.rag-btn {
+  border: 1px solid var(--border); background: var(--bg); color: var(--text-muted);
+  font-family: inherit; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+}
+.rag-btn.active-red { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+.rag-btn.active-amber { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+.rag-btn.active-green { background: #d1fae5; color: #047857; border-color: #6ee7b7; }
+
+.tab-bar {
+  display: flex; gap: 6px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border);
+  padding: 6px; border-radius: 13px; margin-bottom: 20px; box-shadow: var(--shadow);
+}
+.tab-btn {
+  flex: 1; min-width: 120px; border: none; background: transparent; color: var(--text-muted);
+  font-family: inherit; font-size: 13.5px; font-weight: 700; padding: 9px 12px; border-radius: 9px; cursor: pointer;
+}
+.tab-btn.active { background: var(--accent); color: #fff; }
+
+/* Notes Prose */
+.prose-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 26px 30px; box-shadow: var(--shadow);
+}
+.prose-card h3 { font-size: 1.22em; margin: 1.3em 0 .5em; color: var(--accent); }
+.prose-card h4 { font-size: 1.08em; margin: 1.15em 0 .4em; }
+.prose-card h5 { font-size: 1em; margin: 1em 0 .35em; }
+.prose-card p { margin: 0 0 .9em; }
+.prose-card ul, .prose-card ol { margin: 0 0 1em; padding-left: 1.4em; }
+.prose-card li { margin-bottom: .45em; }
+.prose-card table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: .92em; overflow-x: auto; display: block; }
+.prose-card th, .prose-card td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+.prose-card th { background: var(--surface-2); font-weight: 700; }
+
+/* Archive Photos & Inline SVG Diagrams */
+.archive-fig {
+  margin: 0 0 22px; background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 14px; overflow: hidden; cursor: zoom-in; transition: transform .15s;
+}
+.archive-fig:hover { transform: translateY(-1px); }
+.archive-fig img { width: auto; max-width: 100%; height: auto; max-height: 520px; object-fit: contain; display: block; margin: 0 auto; background: var(--surface-2); }
+.archive-fig figcaption { padding: 12px 16px; font-size: .88em; line-height: 1.45; }
+.archive-credit { display: block; margin-top: 4px; font-size: .82em; color: var(--text-muted); }
+.svg-diagram {
+  margin: 0 0 22px; background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 16px 18px; overflow-x: auto;
+}
+.svg-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); margin-bottom: 10px; }
+.svg-diagram svg { width: 100%; height: auto; display: block; }
+.lightbox {
+  position: fixed; inset: 0; background: rgba(15,23,42,.88); z-index: 100;
+  display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out;
+}
+.lightbox.open { display: flex; }
+.lightbox-inner { max-width: 960px; width: 100%; text-align: center; color: #f8fafc; }
+.lightbox-inner img { max-width: 100%; max-height: 78vh; border-radius: 10px; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+.lightbox-cap { margin-top: 12px; font-size: 14px; line-height: 1.45; color: #e2e8f0; }
+
+/* Comprehension Cards */
+.qa-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 18px 20px; margin-bottom: 12px; box-shadow: var(--shadow);
+}
+.qa-q { font-weight: 700; margin-bottom: 10px; }
+.qa-a {
+  margin-top: 10px; padding: 12px 14px; background: var(--surface-2); border-left: 4px solid var(--accent);
+  border-radius: 8px; display: none;
+}
+.qa-a.show { display: block; }
+
+/* Quiz Engine */
+.quiz-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 22px 24px; margin-bottom: 14px; box-shadow: var(--shadow);
+}
+.quiz-opt {
+  display: block; width: 100%; text-align: left; padding: 11px 14px; margin: 8px 0;
+  border: 1.5px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text);
+  font-family: inherit; font-size: .95em; cursor: pointer; font-weight: 500;
+}
+.quiz-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.quiz-opt.correct { background: #d1fae5; border-color: #10b981; color: #065f46; font-weight: 700; }
+.quiz-opt.wrong { background: #fee2e2; border-color: #ef4444; color: #991b1b; }
+.quiz-exp { margin-top: 10px; padding: 11px 14px; border-radius: 9px; background: var(--surface-2); font-size: .92em; display: none; }
+.quiz-exp.show { display: block; }
+
+/* Flashcards */
+.fc-stage { perspective: 1000px; max-width: 620px; margin: 16px auto; }
+.fc-card {
+  min-height: 240px; position: relative; transform-style: preserve-3d; transition: transform .5s;
+  cursor: pointer;
+}
+.fc-card.flipped { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute; inset: 0; backface-visibility: hidden; background: var(--surface);
+  border: 2px solid var(--border); border-radius: 18px; padding: 28px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+}
+.fc-back { transform: rotateY(180deg); border-color: var(--accent); background: var(--accent-soft); }
+.fc-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+/* Accessibility Drawer */
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.4); z-index: 60; display: none; }
+.drawer-backdrop.open { display: block; }
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 340px; max-width: 92vw;
+  background: var(--surface); border-left: 1px solid var(--border); z-index: 70;
+  padding: 22px; overflow-y: auto; transform: translateX(100%); transition: transform .25s ease;
+}
+.drawer.open { transform: translateX(0); }
+.drawer h2 { margin: 0 0 16px; font-size: 18px; }
+.ctrl-group { margin-bottom: 18px; }
+.ctrl-group label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); margin-bottom: 8px; }
+.choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.choice-btn {
+  padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 9px; background: var(--bg);
+  color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.choice-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+/* Mobile & Print */
+@media (max-width: 920px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .menu-btn { display: inline-flex; }
+  .topbar {
+    flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 14px;
+  }
+  .topbar-left { width: 100%; }
+  .crumb { font-size: 14.5px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+  .topbar-actions {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%;
+  }
+  .topbar-actions .pill-btn {
+    height: 34px; padding: 0 6px; font-size: 12px; width: 100%;
+  }
+  .content { padding: 16px 14px 64px; }
+  .tab-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tab-btn { min-width: 0; padding: 8px 6px; font-size: 12.5px; }
+  .fc-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .fc-controls .pill-btn { width: 100%; padding: 9px 10px; }
+  .sub-header { padding: 16px 16px; }
+  .prose-card { padding: 18px 16px; }
+}
+@media print {
+  .sidebar, .topbar, .tab-bar, .drawer, .drawer-backdrop, #reading-ruler { display: none !important; }
+  .main { margin: 0 !important; }
+  .prose-card { border: none; box-shadow: none; padding: 0; }
+}
+</style>
+</head>
+<body>
+<div id="reading-ruler"></div>
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+  <div class="lightbox-inner">
+    <img id="lbImg" src="" alt="">
+    <div class="lightbox-cap" id="lbCap"></div>
+  </div>
+</div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="brand-badge">Fine Arts College · AQA 7042/1C</div>
+    <h2 class="sidebar-title">The Tudors<br>England 1485–1603</h2>
+    <div class="yr-toggle" id="yrToggle">
+      <button class="yr-btn active" data-yr="ALL">All</button>
+      <button class="yr-btn" data-yr="Y12">Year 12</button>
+      <button class="yr-btn" data-yr="Y13">Year 13</button>
+    </div>
+    <input type="search" class="search-box" id="searchBox" placeholder="Search topics, dates, historians...">
+  </div>
+  <nav class="nav-body" id="navBody"></nav>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+      <div class="crumb" id="crumb">Revision Dashboard</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="pill-btn" id="ttsBtn" title="Read current page aloud">🔊 Read</button>
+      <button class="pill-btn" id="rulerBtn" title="Toggle line-focus reading ruler">📏 Ruler</button>
+      <button class="pill-btn primary" id="a11yBtn" title="Display, Fonts &amp; Dyslexia settings">Aa Display</button>
+    </div>
+  </header>
+  <main class="content" id="app"></main>
+</div>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<div class="drawer" id="drawer">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <h2 style="margin:0;">Display &amp; Accessibility</h2>
+    <button class="pill-btn" id="closeDrawer">✕</button>
+  </div>
+  <div class="ctrl-group">
+    <label>Font Style (Dyslexia-Friendly Options)</label>
+    <div class="choice-grid" id="fontChoices">
+      <button class="choice-btn" data-font="inter">Inter (Modern)</button>
+      <button class="choice-btn" data-font="lexend">Lexend (Reading)</button>
+      <button class="choice-btn" data-font="atkinson">Atkinson Hyperlegible</button>
+      <button class="choice-btn" data-font="opendyslexic">OpenDyslexic</button>
+    </div>
+  </div>
+  <div class="ctrl-group">
+    <label>Colour Overlay / Visual Stress Theme</label>
+    <div class="choice-grid" id="themeChoices">
+      <button class="choice-btn" data-theme="light">Crisp Light</button>
+      <button class="choice-btn" data-theme="cream">Warm Cream</button>
+      <button class="choice-btn" data-theme="blue">Soft Blue</button>
+      <button class="choice-btn" data-theme="sage">Soft Sage</button>
+      <button class="choice-btn" data-theme="dark">High-Contrast Dark</button>
+    </div>
+  </div>
+  <div class="ctrl-group">
+    <label>Text Size: <span id="fsVal">16px</span></label>
+    <input type="range" id="fsRange" min="14" max="22" step="1" value="16" style="width:100%;">
+  </div>
+  <div class="ctrl-group">
+    <label>Line Spacing: <span id="lhVal">1.65</span></label>
+    <input type="range" id="lhRange" min="1.4" max="2.1" step="0.05" value="1.65" style="width:100%;">
+  </div>
+  <div class="ctrl-group">
+    <label>Letter Spacing: <span id="lsVal">0em</span></label>
+    <input type="range" id="lsRange" min="0" max="0.08" step="0.01" value="0" style="width:100%;">
+  </div>
+  <div class="ctrl-group">
+    <label>Read Aloud Speed: <span id="ttsRateVal">1.0x</span></label>
+    <input type="range" id="ttsRate" min="0.75" max="1.45" step="0.05" value="1.0" style="width:100%;">
+  </div>
+  <div class="ctrl-group">
+    <button class="pill-btn" id="resetProgress" style="width:100%;justify-content:center;color:#ef4444;">Reset Saved Revision Progress</button>
+  </div>
+</div>
+
+<script src="tudors_data.js"></script>
+<script>
+const APP_DATA = window.APP_DATA;
+
+const STORE_KEY = 'fac_aqa1c_tudors_v1';
+let state = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+state.rag = state.rag || {};
+state.quizScores = state.quizScores || {};
+state.fcMastered = state.fcMastered || {};
+state.prefs = Object.assign({ font:'inter', theme:'light', fs:16, lh:1.65, ls:0, ruler:false, ttsRate:1.0 }, state.prefs || {});
+state.lastView = state.lastView || { type:'dashboard' };
+
+let yrFilter = 'ALL';
+let searchTerm = '';
+let currentView = { type: 'dashboard' };
+let currentTab = 'notes';
+let speaking = false;
+
+function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+function applyPrefs() {
+  const p = state.prefs;
+  document.documentElement.setAttribute('data-theme', p.theme);
+  document.documentElement.setAttribute('data-font', p.font);
+  document.documentElement.style.setProperty('--font-size', p.fs + 'px');
+  document.documentElement.style.setProperty('--line-height', p.lh);
+  document.documentElement.style.setProperty('--letter-spacing', p.ls + 'em');
+  document.getElementById('fsRange').value = p.fs; document.getElementById('fsVal').textContent = p.fs + 'px';
+  document.getElementById('lhRange').value = p.lh; document.getElementById('lhVal').textContent = p.lh;
+  document.getElementById('lsRange').value = p.ls; document.getElementById('lsVal').textContent = p.ls + 'em';
+  document.getElementById('ttsRate').value = p.ttsRate; document.getElementById('ttsRateVal').textContent = p.ttsRate + 'x';
+  document.getElementById('reading-ruler').style.display = p.ruler ? 'block' : 'none';
+  document.getElementById('rulerBtn').classList.toggle('primary', p.ruler);
+  document.querySelectorAll('#fontChoices .choice-btn').forEach(b => b.classList.toggle('active', b.dataset.font === p.font));
+  document.querySelectorAll('#themeChoices .choice-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === p.theme));
+}
+
+function visibleSubtopics() {
+  return APP_DATA.subtopics.filter(s => {
+    if (yrFilter !== 'ALL' && s.yr !== yrFilter) return false;
+    if (searchTerm) {
+      const q = searchTerm.toLowerCase();
+      return (s.title + ' ' + s.themeTitle + ' ' + s.plainText).toLowerCase().includes(q);
+    }
+    return true;
+  });
+}
+
+function renderNav() {
+  const nav = document.getElementById('navBody');
+  const hubs = [
+    { type:'dashboard', icon:'📊', label:'Revision Dashboard' },
+    { type:'timeline', icon:'🗓️', label:'Master Timeline (1485–1603)' },
+    { type:'breadth', icon:'🧭', label:'Breadth Matrices (1485–1603)' },
+    { type:'historiography', icon:'📚', label:'A* Historiography Hub' },
+    { type:'exams', icon:'🎯', label:'Exam Skills & Past Questions' }
+  ];
+  let html = hubs.map(h => `<button class="nav-hub ${currentView.type===h.type?'active':''}" onclick="openView('${h.type}')"><span>${h.icon}</span><span>${h.label}</span></button>`).join('');
+
+  const subs = visibleSubtopics();
+  const byTheme = {};
+  subs.forEach(s => { (byTheme[s.themeId] = byTheme[s.themeId] || []).push(s); });
+
+  APP_DATA.themes.forEach(t => {
+    const list = byTheme[t.id];
+    if (!list || !list.length) return;
+    html += `<div class="theme-group"><div class="theme-label"><span><span class="theme-dot" style="background:${t.color}"></span>${t.shortTitle}</span><span>${t.yr}</span></div>`;
+    list.forEach(s => {
+      const rag = state.rag[s.id] || '';
+      const active = currentView.type === 'subtopic' && currentView.id === s.id;
+      html += `<button class="sub-btn ${active?'active':''}" onclick="openSubtopic('${s.id}')"><span>${s.code} · ${s.shortTitle}</span><span class="rag-dot ${rag}"></span></button>`;
+    });
+    html += `</div>`;
+  });
+  nav.innerHTML = html;
+}
+
+function ringSVG(pct, color) {
+  const r = 24, c = 2 * Math.PI * r;
+  const off = c - (pct / 100) * c;
+  return `<div class="ring-wrap"><svg viewBox="0 0 58 58"><circle class="ring-bg" cx="29" cy="29" r="${r}"/><circle class="ring-fg" cx="29" cy="29" r="${r}" stroke="${color}" stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg><div class="ring-val">${pct}%</div></div>`;
+}
+
+function renderDashboard(ragOnly = 'ALL') {
+  document.getElementById('crumb').textContent = 'Revision Dashboard';
+  const subs = visibleSubtopics();
+  const total = subs.length || 1;
+  const greenCnt = subs.filter(s => state.rag[s.id] === 'green').length;
+  const quizDone = subs.filter(s => state.quizScores[s.id] && state.quizScores[s.id].best >= 75).length;
+  const fcDone = subs.filter(s => (state.fcMastered[s.id] || []).length >= (s.flashcards ? s.flashcards.length : 2)).length;
+  const overall = Math.round(((greenCnt + quizDone + fcDone) / (total * 3)) * 100);
+
+  const filtered = ragOnly === 'NEED' ? subs.filter(s => state.rag[s.id] !== 'green') : subs;
+
+  let html = `
+    <div class="hero-card">
+      <h1>AQA 1C The Tudors: England (1485–1603)</h1>
+      <p>Interactive 2026–2027 Revision Companion · Full A* content, sub-topic quizzes, flashcards, verified 2017–2025 past questions &amp; dyslexia-friendly controls.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="pill-btn" style="background:#fff;color:#4f46e5;border:none;font-weight:700;" onclick="openSubtopic('${subs[0]?subs[0].id:'1A'}')">Start Revising →</button>
+        <button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('exams')">🎯 Exam Skills &amp; Past Papers</button>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">${ringSVG(overall, '#4f46e5')}<div class="stat-meta"><h3>Overall Mastery</h3><div class="big">${overall}%</div></div></div>
+      <div class="stat-card">${ringSVG(Math.round(greenCnt/total*100), '#10b981')}<div class="stat-meta"><h3>Rated Green (RAG)</h3><div class="big">${greenCnt} / ${subs.length}</div></div></div>
+      <div class="stat-card">${ringSVG(Math.round(quizDone/total*100), '#f59e0b')}<div class="stat-meta"><h3>Quizzes Mastered (75%+)</h3><div class="big">${quizDone} / ${subs.length}</div></div></div>
+      <div class="stat-card">${ringSVG(Math.round(fcDone/total*100), '#7c3aed')}<div class="stat-meta"><h3>Flashcard Decks Cleared</h3><div class="big">${fcDone} / ${subs.length}</div></div></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+      <h2 style="margin:0;font-size:19px;">Topics (${filtered.length})</h2>
+      <div style="display:flex;gap:6px;">
+        <button class="pill-btn ${ragOnly==='ALL'?'primary':''}" onclick="renderDashboard('ALL')">All Topics</button>
+        <button class="pill-btn ${ragOnly==='NEED'?'primary':''}" onclick="renderDashboard('NEED')">Focus: Not Yet Green</button>
+      </div>
+    </div>
+    <div class="topic-grid">
+      ${filtered.map(s => {
+        const rag = state.rag[s.id] || 'none';
+        const qBest = state.quizScores[s.id] ? state.quizScores[s.id].best + '%' : 'Not tried';
+        return `<div class="topic-card" style="border-top-color:${s.color}" onclick="openSubtopic('${s.id}')">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="badge" style="background:${s.color}18;color:${s.color}">${s.yr} · ${s.code}</span>
+              <span class="rag-dot ${rag}"></span>
+            </div>
+            <h4>${s.shortTitle}</h4>
+          </div>
+          <div class="topic-meta"><span>⏱ ${s.readMins} min read</span><span>Quiz: <strong>${qBest}</strong></span></div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  document.getElementById('app').innerHTML = html;
+}
+
+function setRag(id, val) {
+  state.rag[id] = val; save(); renderNav(); renderSubtopic(id);
+}
+
+function openSubtopic(id, tab = 'notes') {
+  stopTTS();
+  currentView = { type: 'subtopic', id };
+  currentTab = tab;
+  state.lastView = currentView; save();
+  document.getElementById('sidebar').classList.remove('open');
+  renderNav(); renderSubtopic(id); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderSubtopic(id) {
+  const s = APP_DATA.subtopics.find(x => x.id === id);
+  if (!s) return renderDashboard();
+  document.getElementById('crumb').textContent = `${s.code} · ${s.shortTitle}`;
+  const rag = state.rag[id] || '';
+  const idx = APP_DATA.subtopics.findIndex(x => x.id === id);
+  const prev = APP_DATA.subtopics[idx - 1];
+  const next = APP_DATA.subtopics[idx + 1];
+
+  let bodyHtml = '';
+  if (currentTab === 'notes') {
+    let mediaHtml = '';
+    if (s.image && s.image.file) {
+      const capEsc = (s.image.caption + ' — ' + s.image.credit).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      mediaHtml += `<figure class="archive-fig" onclick="openLightbox('${s.image.file}','${capEsc}')"><img src="${s.image.file}" alt="${s.image.caption.replace(/"/g,'&quot;')}" loading="lazy"><figcaption><strong>Archive Photograph:</strong> ${s.image.caption}<span class="archive-credit">${s.image.credit} · Tap image to zoom</span></figcaption></figure>`;
+    }
+    if (s.diagram) {
+      mediaHtml += s.diagram;
+    }
+    bodyHtml = `<div class="prose-card" id="ttsTarget">${mediaHtml}${s.html}</div>`;
+  } else if (currentTab === 'recall') {
+    bodyHtml = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <h3 style="margin:0;">Active Comprehension &amp; Recall (${s.comprehension.length} questions)</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <input type="search" class="search-box" style="width:200px;padding:6px 10px;" placeholder="Filter questions..." oninput="filterRecall(this.value)">
+          <button class="pill-btn" onclick="document.querySelectorAll('.qa-a').forEach(el=>el.classList.add('show'))">Reveal All</button>
+          <button class="pill-btn" onclick="document.querySelectorAll('.qa-a').forEach(el=>el.classList.remove('show'))">Hide All</button>
+        </div>
+      </div>
+      <div id="recallList">
+      ${s.comprehension.map((item, i) => `
+        <div class="qa-card" data-qtext="${(item.q+' '+item.a).toLowerCase().replace(/"/g,'&quot;')}">
+          <div class="qa-q">${i+1}. ${item.q}</div>
+          <button class="pill-btn" onclick="this.nextElementSibling.classList.toggle('show')">Show / Hide Model Answer</button>
+          <div class="qa-a">${item.a}</div>
+        </div>`).join('')}
+      </div>`;
+  } else if (currentTab === 'quiz') {
+    bodyHtml = renderQuizMarkup(s, 'full');
+  } else if (currentTab === 'flashcards') {
+    bodyHtml = `<div id="fcMount"></div>`;
+  }
+
+  document.getElementById('app').innerHTML = `
+    <div class="sub-header" style="border-left-color:${s.color}">
+      <div class="sub-header-top">
+        <span class="badge" style="background:${s.color}18;color:${s.color}">${s.yr} · ${s.themeTitle} · ${s.readMins} min read</span>
+        <div class="rag-group">
+          <span style="font-size:12px;color:var(--text-muted);margin-right:4px;">Confidence:</span>
+          <button class="rag-btn ${rag==='red'?'active-red':''}" onclick="setRag('${id}','red')">Red</button>
+          <button class="rag-btn ${rag==='amber'?'active-amber':''}" onclick="setRag('${id}','amber')">Amber</button>
+          <button class="rag-btn ${rag==='green'?'active-green':''}" onclick="setRag('${id}','green')">Green</button>
+        </div>
+      </div>
+      <h1 style="margin:0;font-size:23px;line-height:1.25;">${s.code}. ${s.shortTitle}</h1>
+    </div>
+    <div class="tab-bar">
+      <button class="tab-btn ${currentTab==='notes'?'active':''}" onclick="openSubtopic('${id}','notes')">📖 Revision Notes</button>
+      <button class="tab-btn ${currentTab==='recall'?'active':''}" onclick="openSubtopic('${id}','recall')">💡 Comprehension (${s.comprehension.length})</button>
+      <button class="tab-btn ${currentTab==='quiz'?'active':''}" onclick="openSubtopic('${id}','quiz')">✅ Sub-Topic Quiz (${s.quiz.length})</button>
+      <button class="tab-btn ${currentTab==='flashcards'?'active':''}" onclick="openSubtopic('${id}','flashcards')">🃏 Flashcards (${s.flashcards.length})</button>
+    </div>
+    ${bodyHtml}
+    <div style="display:flex;justify-content:space-between;margin-top:26px;gap:10px;flex-wrap:wrap;">
+      ${prev ? `<button class="pill-btn" onclick="openSubtopic('${prev.id}')">← ${prev.code}: ${prev.shortTitle}</button>` : '<span></span>'}
+      ${next ? `<button class="pill-btn primary" onclick="openSubtopic('${next.id}')">${next.code}: ${next.shortTitle} →</button>` : '<span></span>'}
+    </div>`;
+
+  if (currentTab === 'flashcards') mountFlashcards(s);
+}
+
+function filterRecall(q) {
+  const term = q.trim().toLowerCase();
+  document.querySelectorAll('#recallList .qa-card').forEach(c => {
+    c.style.display = (!term || c.dataset.qtext.includes(term)) ? '' : 'none';
+  });
+}
+
+let quizState = {};
+function shuffleArr(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function startQuizMode(subId, mode) {
+  const s = APP_DATA.subtopics.find(x => x.id === subId);
+  if (!s) return;
+  const host = document.getElementById('quizMount');
+  if (host) host.outerHTML = renderQuizMarkup(s, mode);
+}
+function renderQuizMarkup(s, mode = 'full') {
+  let pool = s.quiz.map((q, idx) => Object.assign({ _origIdx: idx }, q));
+  if (mode === 'sprint' && pool.length > 10) pool = shuffleArr(pool).slice(0, 10);
+  else if (mode === 'missed' && quizState.missed && quizState.missed.length) pool = quizState.missed.slice();
+  quizState = { id: s.id, mode, pool, answered: {}, correct: 0, total: pool.length, missed: [] };
+  const best = state.quizScores[s.id] ? `Best score: ${state.quizScores[s.id].best}%` : 'No attempts yet';
+  return `
+    <div id="quizMount">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+        <div>
+          <h3 style="margin:0;">Sub-Topic Knowledge Quiz (${pool.length} Questions)</h3>
+          <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;" id="quizProgText">0 of ${pool.length} answered</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button class="pill-btn ${mode==='full'?'primary':''}" onclick="startQuizMode('${s.id}','full')">All (${s.quiz.length})</button>
+          ${s.quiz.length > 10 ? `<button class="pill-btn ${mode==='sprint'?'primary':''}" onclick="startQuizMode('${s.id}','sprint')">⚡ 10-Q Sprint</button>` : ''}
+          <span class="badge" id="quizScoreBadge">${best}</span>
+        </div>
+      </div>
+      ${pool.map((q, qi) => `
+        <div class="quiz-card" id="qcard-${qi}">
+          <div style="font-weight:700;margin-bottom:10px;">Q${qi+1}. ${q.q}</div>
+          ${q.opts.map((opt, oi) => `<button class="quiz-opt" onclick="answerQuiz('${s.id}',${qi},${oi})">${String.fromCharCode(65+oi)}. ${opt}</button>`).join('')}
+          <div class="quiz-exp" id="qexp-${qi}"><strong>Explanation:</strong> ${q.exp}</div>
+        </div>`).join('')}
+      <div style="display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap;" id="quizFooter">
+        <button class="pill-btn" onclick="startQuizMode('${s.id}','${mode}')">🔄 Restart Quiz</button>
+      </div>
+    </div>`;
+}
+
+function answerQuiz(subId, qi, chosen) {
+  if (quizState.answered[qi] !== undefined) return;
+  const q = quizState.pool[qi];
+  quizState.answered[qi] = chosen;
+  const card = document.getElementById('qcard-' + qi);
+  const btns = card.querySelectorAll('.quiz-opt');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.ans) b.classList.add('correct');
+    else if (i === chosen) b.classList.add('wrong');
+  });
+  if (chosen === q.ans) quizState.correct++;
+  else quizState.missed.push(q);
+  document.getElementById('qexp-' + qi).classList.add('show');
+  const doneCount = Object.keys(quizState.answered).length;
+  const pct = Math.round((quizState.correct / quizState.total) * 100);
+  document.getElementById('quizScoreBadge').textContent = `Score: ${quizState.correct}/${quizState.total} (${pct}%)`;
+  document.getElementById('quizProgText').textContent = `${doneCount} of ${quizState.total} answered`;
+  if (doneCount === quizState.total) {
+    const prevBest = state.quizScores[subId] ? state.quizScores[subId].best : 0;
+    state.quizScores[subId] = { best: Math.max(prevBest, pct), last: pct };
+    save();
+    if (quizState.missed.length) {
+      document.getElementById('quizFooter').innerHTML += `<button class="pill-btn primary" onclick="startQuizMode('${subId}','missed')">🎯 Retry Missed (${quizState.missed.length})</button>`;
+    }
+  }
+}
+
+let fcIndex = 0;
+let fcOrder = [];
+let fcUnmasteredOnly = false;
+function mountFlashcards(s) {
+  fcIndex = 0; fcUnmasteredOnly = false;
+  fcOrder = s.flashcards.map((_, i) => i);
+  drawFlashcard(s);
+}
+function toggleFcFilter(subId, unmasteredOnly) {
+  const s = APP_DATA.subtopics.find(x => x.id === subId);
+  fcUnmasteredOnly = unmasteredOnly;
+  const mastered = new Set(state.fcMastered[subId] || []);
+  fcOrder = s.flashcards.map((_, i) => i).filter(i => !unmasteredOnly || !mastered.has(i));
+  fcIndex = 0; drawFlashcard(s);
+}
+function shuffleFc(subId) {
+  const s = APP_DATA.subtopics.find(x => x.id === subId);
+  fcOrder = shuffleArr(fcOrder); fcIndex = 0; drawFlashcard(s);
+}
+function drawFlashcard(s) {
+  const m = document.getElementById('fcMount');
+  if (!m || !s.flashcards.length) return;
+  const mastered = new Set(state.fcMastered[s.id] || []);
+  if (!fcOrder.length) {
+    m.innerHTML = `<div class="prose-card" style="text-align:center;"><h3>🎉 All ${s.flashcards.length} Flashcards Mastered!</h3><p>You have marked every card in this deck as mastered.</p><button class="pill-btn primary" onclick="toggleFcFilter('${s.id}',false)">Review Full Deck Again</button></div>`;
+    return;
+  }
+  if (fcIndex >= fcOrder.length) fcIndex = 0;
+  const realIdx = fcOrder[fcIndex];
+  const card = s.flashcards[realIdx];
+  m.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+      <span class="badge">Card ${fcIndex+1} of ${fcOrder.length}</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <button class="pill-btn ${!fcUnmasteredOnly?'primary':''}" onclick="toggleFcFilter('${s.id}',false)">All (${s.flashcards.length})</button>
+        <button class="pill-btn ${fcUnmasteredOnly?'primary':''}" onclick="toggleFcFilter('${s.id}',true)">Unmastered (${s.flashcards.length - mastered.size})</button>
+        <button class="pill-btn" onclick="shuffleFc('${s.id}')">🔀 Shuffle</button>
+        <span class="badge" style="background:#d1fae5;color:#047857;">Mastered: ${mastered.size}/${s.flashcards.length}</span>
+      </div>
+    </div>
+    <div class="fc-stage">
+      <div class="fc-card" id="fcCard" onclick="this.classList.toggle('flipped')">
+        <div class="fc-face"><div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;font-weight:700;">Click to Flip ${mastered.has(realIdx)?'· ✅ Mastered':''}</div><div style="font-size:20px;font-weight:800;">${card.front}</div></div>
+        <div class="fc-face fc-back"><div style="font-size:12px;color:var(--accent);margin-bottom:8px;text-transform:uppercase;font-weight:700;">Definition / Significance</div><div style="font-size:16px;font-weight:500;">${card.back}</div></div>
+      </div>
+    </div>
+    <div class="fc-controls">
+      <button class="pill-btn" onclick="stepFc('${s.id}',-1)">← Previous</button>
+      <button class="pill-btn" style="background:#d1fae5;color:#047857;border-color:#6ee7b7;" onclick="markFc('${s.id}',${realIdx},true)">✅ Got It!</button>
+      <button class="pill-btn" style="background:#fef3c7;color:#b45309;border-color:#fcd34d;" onclick="markFc('${s.id}',${realIdx},false)">🔁 Review Again</button>
+      <button class="pill-btn" onclick="stepFc('${s.id}',1)">Next →</button>
+    </div>`;
+}
+function stepFc(subId, delta) {
+  const s = APP_DATA.subtopics.find(x => x.id === subId);
+  if (!fcOrder.length) return;
+  fcIndex = (fcIndex + delta + fcOrder.length) % fcOrder.length;
+  drawFlashcard(s);
+}
+function markFc(subId, realIdx, gotIt) {
+  const s = APP_DATA.subtopics.find(x => x.id === subId);
+  const set = new Set(state.fcMastered[subId] || []);
+  if (gotIt) set.add(realIdx); else set.delete(realIdx);
+  state.fcMastered[subId] = Array.from(set);
+  save();
+  if (fcUnmasteredOnly && gotIt) {
+    fcOrder = fcOrder.filter(i => i !== realIdx);
+    if (fcIndex >= fcOrder.length) fcIndex = 0;
+    drawFlashcard(s);
+  } else {
+    stepFc(subId, 1);
+  }
+}
+
+function openLightbox(src, cap) {
+  document.getElementById('lbImg').src = src;
+  document.getElementById('lbCap').textContent = cap;
+  document.getElementById('lightbox').classList.add('open');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open'); });
+
+function openView(type) {
+  stopTTS();
+  currentView = { type };
+  document.getElementById('sidebar').classList.remove('open');
+  renderNav();
+  if (type === 'dashboard') renderDashboard();
+  else if (type === 'timeline') renderTimeline();
+  else if (type === 'breadth') renderBreadth();
+  else if (type === 'historiography') renderHistoriography();
+  else if (type === 'exams') renderExams();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderTimeline() {
+  document.getElementById('crumb').textContent = 'Master Timeline (1485–1603)';
+  document.getElementById('app').innerHTML = `
+    <div class="prose-card" id="ttsTarget">
+      <h1 style="margin-top:0;">Master Chronological Timeline (1918–1945)</h1>
+      <h3>Year 12: Henry VII &amp; Henry VIII (1485–1547)</h3>
+      ${APP_DATA.timelineY12}
+      <hr style="border:none;border-top:1px solid var(--border);margin:26px 0;">
+      <h3>Year 13: Mid-Tudors &amp; Elizabeth I (1547–1603)</h3>
+      ${APP_DATA.timelineY13}
+    </div>`;
+}
+
+function renderBreadth() {
+  document.getElementById('crumb').textContent = 'Cross-Reign Breadth Matrices (1485–1603)';
+  document.getElementById('app').innerHTML = `<div class="prose-card" id="ttsTarget"><h1 style="margin-top:0;">Cross-Reign Breadth Synthesis Matrices (1485–1603)</h1>${APP_DATA.breadthMatrices}</div>`;
+}
+
+function renderHistoriography() {
+  document.getElementById('crumb').textContent = 'A* Historiography Hub';
+  document.getElementById('app').innerHTML = `
+    <div class="prose-card" id="ttsTarget">
+      <h1 style="margin-top:0;">A* Historiography &amp; Key Debates (1485–1603)</h1>
+      <h3>Part 1: Debates on Henry VII &amp; Henry VIII (1485–1547)</h3>
+      ${APP_DATA.historiographyY12}
+      <hr style="border:none;border-top:1px solid var(--border);margin:26px 0;">
+      <h3>Part 2: Debates on Mid-Tudors &amp; Elizabeth I (1547–1603)</h3>
+      ${APP_DATA.historiographyY13}
+    </div>`;
+}
+
+function renderExams(filterYr = 'ALL') {
+  document.getElementById('crumb').textContent = 'Exam Skills & Verified Past Questions';
+  const qs = APP_DATA.pastQuestions.filter(q => filterYr === 'ALL' || q.yr === filterYr);
+  document.getElementById('app').innerHTML = `
+    <div class="prose-card" style="margin-bottom:20px;" id="ttsTarget">
+      <h1 style="margin-top:0;">AQA 7042/1C Exam Skills Toolkit (AO3 &amp; Breadth)</h1>
+      ${APP_DATA.examToolkit}
+    </div>
+    <div class="prose-card" style="margin-bottom:20px;">
+      <h2 style="margin-top:0;">10-Minute A* Skeleton Essay Plans</h2>
+      ${APP_DATA.skeletonPlans.map(p => `
+        <div class="qa-card">
+          <div class="qa-q"><span class="badge" style="margin-right:8px;">${p.yr}</span>${p.title}</div>
+          <button class="pill-btn" onclick="this.nextElementSibling.classList.toggle('show')">Expand / Collapse Skeleton Plan</button>
+          <div class="qa-a">
+            <p><strong>Nuanced Thesis:</strong> ${p.thesis}</p>
+            <ul>${p.paras.map(x => `<li>${x}</li>`).join('')}</ul>
+            <p><strong>Substantiated Judgement:</strong> ${p.judgement}</p>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="prose-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <h2 style="margin:0;">Verified AQA 7042/1C Past Breadth Essays (2017–2025)</h2>
+        <div style="display:flex;gap:6px;">
+          <button class="pill-btn ${filterYr==='ALL'?'primary':''}" onclick="renderExams('ALL')">All</button>
+          <button class="pill-btn ${filterYr==='Y12'?'primary':''}" onclick="renderExams('Y12')">Y12 (1485–1547)</button>
+          <button class="pill-btn ${filterYr==='Y13'?'primary':''}" onclick="renderExams('Y13')">Y13 (1547–1603)</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Series</th><th>Q</th><th>Theme</th><th>Exact Essay Question</th></tr></thead>
+        <tbody>${qs.map(q => `<tr><td><strong>${q.year}</strong></td><td>${q.q}</td><td><span class="badge">${q.theme}</span></td><td>${q.prompt}</td></tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+}
+
+/* Text-to-Speech */
+function stopTTS() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  speaking = false;
+  const b = document.getElementById('ttsBtn');
+  if (b) { b.classList.remove('speaking'); b.textContent = '🔊 Read'; }
+}
+document.getElementById('ttsBtn').addEventListener('click', () => {
+  if (!('speechSynthesis' in window)) return alert('Read Aloud is not supported in this browser.');
+  if (speaking) return stopTTS();
+  const target = document.getElementById('ttsTarget') || document.getElementById('app');
+  const text = target.innerText.trim();
+  if (!text) return;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-GB';
+  utter.rate = state.prefs.ttsRate || 1.0;
+  utter.onend = stopTTS;
+  speaking = true;
+  document.getElementById('ttsBtn').classList.add('speaking');
+  document.getElementById('ttsBtn').textContent = '⏹ Stop';
+  window.speechSynthesis.speak(utter);
+});
+
+/* Reading Ruler */
+document.addEventListener('mousemove', e => {
+  if (state.prefs.ruler) document.getElementById('reading-ruler').style.top = e.clientY + 'px';
+});
+document.getElementById('rulerBtn').addEventListener('click', () => {
+  state.prefs.ruler = !state.prefs.ruler; save(); applyPrefs();
+});
+
+/* Drawer & Controls */
+const drawer = document.getElementById('drawer'), backdrop = document.getElementById('drawerBackdrop');
+function toggleDrawer(open) { drawer.classList.toggle('open', open); backdrop.classList.toggle('open', open); }
+document.getElementById('a11yBtn').onclick = () => toggleDrawer(true);
+document.getElementById('closeDrawer').onclick = () => toggleDrawer(false);
+backdrop.onclick = () => toggleDrawer(false);
+document.getElementById('menuBtn').onclick = () => document.getElementById('sidebar').classList.toggle('open');
+
+document.querySelectorAll('#fontChoices .choice-btn').forEach(b => b.onclick = () => { state.prefs.font = b.dataset.font; save(); applyPrefs(); });
+document.querySelectorAll('#themeChoices .choice-btn').forEach(b => b.onclick = () => { state.prefs.theme = b.dataset.theme; save(); applyPrefs(); });
+document.getElementById('fsRange').oninput = e => { state.prefs.fs = +e.target.value; save(); applyPrefs(); };
+document.getElementById('lhRange').oninput = e => { state.prefs.lh = +e.target.value; save(); applyPrefs(); };
+document.getElementById('lsRange').oninput = e => { state.prefs.ls = +e.target.value; save(); applyPrefs(); };
+document.getElementById('ttsRate').oninput = e => { state.prefs.ttsRate = +e.target.value; save(); applyPrefs(); };
+document.getElementById('resetProgress').onclick = () => {
+  if (confirm('Reset all saved RAG ratings, quiz scores, and flashcard progress?')) {
+    state.rag = {}; state.quizScores = {}; state.fcMastered = {}; save(); renderNav(); openView('dashboard');
+  }
+};
+
+document.querySelectorAll('#yrToggle .yr-btn').forEach(b => b.onclick = () => {
+  yrFilter = b.dataset.yr;
+  document.querySelectorAll('#yrToggle .yr-btn').forEach(x => x.classList.toggle('active', x === b));
+  renderNav();
+  if (currentView.type === 'dashboard') renderDashboard();
+});
+document.getElementById('searchBox').oninput = e => {
+  searchTerm = e.target.value.trim();
+  renderNav();
+  if (currentView.type === 'dashboard') renderDashboard();
+};
+
+applyPrefs();
+renderNav();
+renderDashboard();
+</script>
+</body>
+</html>
+
