@@ -438,6 +438,28 @@ body {
   .main { margin: 0 !important; }
   .prose-card { border: none; box-shadow: none; padding: 0; }
 }
+/* Glossary & Vocab Flashcards + A* Writing Lab */
+.gl-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.gl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.gl-card { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 14px 16px; box-shadow: var(--shadow); }
+.gl-term { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.gl-def { font-size: 14.5px; line-height: 1.55; margin-bottom: 8px; color: var(--text); }
+.gl-usage { font-size: 13.5px; line-height: 1.5; background: var(--accent-soft); border-radius: 8px; padding: 8px 10px; color: var(--text); }
+.gl-theme-head { font-size: 17px; font-weight: 800; margin: 20px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.wl-starter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; margin-top: 12px; }
+.wl-starter-card { background: var(--bg); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 14px 16px; }
+.wl-starter-card h3 { margin: 0 0 10px; font-size: 15px; color: var(--accent); }
+.wl-starter-card ul { margin: 0; padding-left: 1.2em; }
+.wl-starter-card li { margin-bottom: 8px; font-size: 14px; line-height: 1.5; }
+.wl-q-banner { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-weight: 700; font-size: 15.5px; }
+.wl-model-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 12px; line-height: 1.7; }
+.wl-commentary-box { background: #ecfdf5; border: 1px solid #a7f3d0; border-left: 4px solid #059669; border-radius: 10px; padding: 13px 16px; margin-bottom: 20px; font-size: 14.5px; line-height: 1.6; color: #064e3b; }
+[data-theme="dark"] .wl-commentary-box { background: #064e3b33; border-color: #059669; color: #d1fae5; }
+.wl-source-box { background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #d97706; border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; font-family: Georgia, serif; font-size: 15px; line-height: 1.68; white-space: pre-line; color: #1f2937; }
+[data-theme="dark"] .wl-source-box { background: #451a0333; border-color: #d97706; color: #fef3c7; }
+.wl-steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.wl-step-card { background: var(--bg); border: 1px solid var(--border); border-top: 3px solid #d97706; border-radius: 10px; padding: 14px 16px; font-size: 14px; line-height: 1.55; }
+.wl-step-card h4 { margin: 0 0 6px; font-size: 14.5px; color: var(--text); }
 
 /* Interactive Tudor Europe Map Styles */
 :root { --eu-sea: #dbeafe; --eu-sea-txt: #1e3a8a; }
@@ -591,7 +613,7 @@ body {
   </div>
 </div>
 
-<script src="tudors_data.js"></script>
+<script src="tudors_data.js?v=202607"></script>
 <script>
 const APP_DATA = window.APP_DATA;
 
@@ -647,6 +669,7 @@ function renderNav() {
     { type:'europemap', icon:'🗺️', label:'Europe Map & Relations Graph' },
     { type:'breadth', icon:'🧭', label:'Breadth Matrices (1485–1603)' },
     { type:'historiography', icon:'📚', label:'A* Historiography Hub' },
+    ...(Array.isArray(APP_DATA.glossaryItems) && APP_DATA.glossaryItems.length ? [{ type:'glossary', icon:'📖', label:'Glossary & Vocab Cards' }] : []),
     { type:'exams', icon:'🎯', label:'Exam Skills & Past Questions' }
   ];
   let html = hubs.map(h => `<button class="nav-hub ${currentView.type===h.type?'active':''}" onclick="openView('${h.type}')"><span>${h.icon}</span><span>${h.label}</span></button>`).join('');
@@ -692,6 +715,7 @@ function renderDashboard(ragOnly = 'ALL') {
       <p>Interactive 2026–2027 Revision Companion · Full A* content, sub-topic quizzes, flashcards, verified 2017–2025 past questions &amp; dyslexia-friendly controls.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <button class="pill-btn" style="background:#fff;color:#4f46e5;border:none;font-weight:700;" onclick="openSubtopic('${subs[0]?subs[0].id:'1A'}')">Start Revising →</button>
+        ${Array.isArray(APP_DATA.glossaryItems) && APP_DATA.glossaryItems.length ? `<button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('glossary')">📖 Glossary &amp; Vocab Cards</button>` : ''}
         <button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('europemap')">🗺️ Europe Map &amp; Graph</button>
         <button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('exams')">🎯 Exam Skills &amp; Past Papers</button>
       </div>
@@ -985,6 +1009,7 @@ function openView(type) {
   else if (type === 'europemap') renderEuropeMap();
   else if (type === 'breadth') renderBreadth();
   else if (type === 'historiography') renderHistoriography();
+  else if (type === 'glossary') renderGlossary();
   else if (type === 'exams') renderExams();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1422,18 +1447,233 @@ function shufflePqDeck() {
 function togglePqMastered(id) {
   state.pqMastered = state.pqMastered || {};
   state.pqMastered[id] = !state.pqMastered[id];
-  saveState(); renderExams(pqState.filterYr);
+  save(); renderExams(pqState.filterYr);
+}
+
+/* Glossary & Subject Vocabulary Flashcards */
+let glState = { mode: 'browse', theme: 'ALL', search: '', idx: 0, flipped: false, order: null };
+function getGlThemes() {
+  const seen = new Map();
+  (APP_DATA.glossaryItems || []).forEach(it => { if (!seen.has(it.themeId)) seen.set(it.themeId, it.themeName); });
+  return Array.from(seen.entries()).map(([id, name]) => ({ id, name }));
+}
+function getGlDeck() {
+  const all = APP_DATA.glossaryItems || [];
+  let list = all.filter(it => glState.theme === 'ALL' || it.themeId === glState.theme);
+  if (glState.order && glState.order.length === list.length) {
+    const byId = {}; list.forEach(c => byId[c.id] = c);
+    const mapped = glState.order.map(id => byId[id]).filter(Boolean);
+    if (mapped.length === list.length) return mapped;
+  }
+  return list;
+}
+function setGlMode(m) { glState.mode = m; glState.flipped = false; renderGlossary(); }
+function setGlTheme(t) { glState.theme = t; glState.idx = 0; glState.flipped = false; glState.order = null; renderGlossary(); }
+function setGlSearch(v) { glState.search = v; renderGlossaryBrowseList(); }
+function flipGlCard() { glState.flipped = !glState.flipped; renderGlossary(); }
+function stepGlCard(d) {
+  const deck = getGlDeck(); if (!deck.length) return;
+  glState.idx = (glState.idx + d + deck.length) % deck.length;
+  glState.flipped = false; renderGlossary();
+}
+function jumpGlCard(i) { glState.idx = i; glState.flipped = false; renderGlossary(); }
+function shuffleGlDeck() {
+  const deck = getGlDeck().map(c => c.id);
+  for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  glState.order = deck; glState.idx = 0; glState.flipped = false; renderGlossary();
+}
+function toggleGlMastered(id) {
+  state.vocabMastered = state.vocabMastered || {};
+  state.vocabMastered[id] = !state.vocabMastered[id];
+  save(); renderGlossary();
+}
+function renderGlossaryBrowseList() {
+  const host = document.getElementById('glBrowseList');
+  if (!host) return;
+  const all = APP_DATA.glossaryItems || [];
+  const q = (glState.search || '').trim().toLowerCase();
+  const filtered = all.filter(it => {
+    if (glState.theme !== 'ALL' && it.themeId !== glState.theme) return false;
+    if (q && !(it.term + ' ' + it.definition + ' ' + (it.examUsage || '') + ' ' + it.themeName).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (!filtered.length) {
+    host.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:24px 0;">No glossary terms match your filter.</p>`;
+    return;
+  }
+  const byTheme = new Map();
+  filtered.forEach(it => {
+    if (!byTheme.has(it.themeName)) byTheme.set(it.themeName, []);
+    byTheme.get(it.themeName).push(it);
+  });
+  let out = '';
+  byTheme.forEach((items, tName) => {
+    out += `<div class="gl-theme-head"><span>${tName}</span><span class="badge">${items.length} terms</span></div>`;
+    out += `<div class="gl-grid">${items.map(it => `
+      <div class="gl-card">
+        <div class="gl-term"><span>${it.term}</span>${state.vocabMastered && state.vocabMastered[it.id] ? '<span class="badge" style="background:#d1fae5;color:#047857;">✓</span>' : ''}</div>
+        <div class="gl-def">${it.definition}</div>
+        ${it.examUsage ? `<div class="gl-usage"><strong>🎯 Exam Usage:</strong> ${it.examUsage}</div>` : ''}
+      </div>`).join('')}</div>`;
+  });
+  host.innerHTML = out;
+}
+function renderGlossary() {
+  document.getElementById('crumb').textContent = 'Glossary & Vocabulary Flashcards';
+  const all = APP_DATA.glossaryItems || [];
+  const themes = getGlThemes();
+  state.vocabMastered = state.vocabMastered || {};
+  const totalMast = all.filter(c => state.vocabMastered[c.id]).length;
+  const modeBar = `
+    <div class="exam-mode-bar">
+      <button class="exam-mode-btn ${glState.mode==='browse'?'active':''}" onclick="setGlMode('browse')">📚 Browse Glossary by Theme (${all.length} Terms)</button>
+      <button class="exam-mode-btn ${glState.mode==='flashcards'?'active':''}" onclick="setGlMode('flashcards')">🃏 Vocabulary Flashcards (${totalMast}/${all.length} Mastered)</button>
+    </div>`;
+  const themePills = `
+    <div class="gl-pills">
+      <button class="pill-btn ${glState.theme==='ALL'?'primary':''}" onclick="setGlTheme('ALL')">All Themes (${all.length})</button>
+      ${themes.map(t => `<button class="pill-btn ${glState.theme===t.id?'primary':''}" onclick="setGlTheme('${t.id}')">${t.name}</button>`).join('')}
+    </div>`;
+
+  if (glState.mode === 'flashcards') {
+    const deck = getGlDeck();
+    if (glState.idx >= deck.length) glState.idx = 0;
+    const card = deck[glState.idx];
+    const mastCnt = deck.filter(c => state.vocabMastered[c.id]).length;
+    const isMast = card && !!state.vocabMastered[card.id];
+    const cardBody = !card ? '<p>No cards for this theme.</p>' : (!glState.flipped ? `
+      <div class="pq-card-stage" onclick="flipGlCard()">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <span class="badge">${card.themeName}</span>
+          <span style="font-size:12px;font-weight:800;color:var(--text-muted);">FRONT · Card ${glState.idx+1} of ${deck.length}</span>
+        </div>
+        <h2 style="margin:18px 0 14px;font-size:1.65em;text-align:center;line-height:1.3;">${card.term}</h2>
+        <div class="pq-prompt-box" style="text-align:center;">
+          <strong>🧠 Test Yourself:</strong> Define this term precisely in your own words, then think of one way you could deploy it accurately in an A* essay.
+        </div>
+        <div style="margin-top:16px;text-align:center;font-size:12.5px;font-weight:700;color:var(--accent);">👆 Tap anywhere on this card to reveal definition &amp; exam usage</div>
+      </div>` : `
+      <div class="pq-card-stage back" onclick="flipGlCard()">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <span class="badge">${card.themeName}</span>
+          <span style="font-size:12px;font-weight:800;color:#059669;">BACK · Definition &amp; A* Exam Usage</span>
+        </div>
+        <h3 style="margin:4px 0 10px;font-size:1.3em;">${card.term}</h3>
+        <div class="pq-sec-title">📖 Precise Definition</div>
+        <p style="margin:0 0 12px;font-size:1.02em;line-height:1.6;">${card.definition}</p>
+        ${card.examUsage ? `<div class="pq-judge"><strong>🎯 A* Exam Usage:</strong> ${card.examUsage}</div>` : ''}
+        <div style="margin-top:12px;text-align:center;font-size:12px;color:var(--text-muted);">👆 Tap card to flip back to term</div>
+      </div>`);
+
+    document.getElementById('app').innerHTML = modeBar + `
+      <div class="prose-card" id="ttsTarget">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <h1 style="margin:0 0 4px;font-size:1.45em;">🃏 Subject Vocabulary Flashcards</h1>
+            <div style="font-size:.9em;color:var(--text-muted);">Mastered in this deck: <strong>${mastCnt} / ${deck.length}</strong></div>
+          </div>
+          <button class="pill-btn" onclick="shuffleGlDeck()">🔀 Shuffle Deck</button>
+        </div>
+        ${themePills}
+        ${cardBody}
+        <div class="pq-nav-row">
+          <button class="pill-btn" onclick="stepGlCard(-1)">← Previous</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="pill-btn primary" onclick="flipGlCard()">🔄 Flip Card</button>
+            ${card ? `<button class="pill-btn" style="${isMast?'background:#d1fae5;color:#047857;border-color:#059669;':''}" onclick="toggleGlMastered('${card.id}')">${isMast?'✓ Mastered':'○ Mark Mastered'}</button>` : ''}
+          </div>
+          <button class="pill-btn" onclick="stepGlCard(1)">Next →</button>
+        </div>
+        <div class="pq-idx-grid">
+          ${deck.map((c, i) => `<button class="pq-idx-btn ${i===glState.idx?'cur':(state.vocabMastered[c.id]?'done':'')}" onclick="jumpGlCard(${i})" title="${c.term.replace(/"/g,'&quot;')}">${i+1}</button>`).join('')}
+        </div>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('app').innerHTML = modeBar + `
+    <div class="prose-card" id="ttsTarget">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <h1 style="margin:0 0 4px;font-size:1.5em;">📖 Subject-Specific Glossary</h1>
+          <div style="font-size:.9em;color:var(--text-muted);">Essential A-Level terminology grouped by theme, with exam-ready usage examples.</div>
+        </div>
+        <input type="search" class="search-box" style="width:240px;padding:7px 12px;" placeholder="Filter vocabulary..." value="${(glState.search||'').replace(/"/g,'&quot;')}" oninput="setGlSearch(this.value)">
+      </div>
+      ${themePills}
+      <div id="glBrowseList"></div>
+    </div>`;
+  renderGlossaryBrowseList();
+}
+
+function renderWritingLabHtml(wl) {
+  const sA = wl.sectionAModel;
+  const mE = wl.modelEssaySlice;
+  return `
+    <div class="prose-card" style="margin-bottom:20px;" id="ttsTarget">
+      <h1 style="margin:0 0 6px;font-size:1.5em;">✍️ A* Sentence Starters Bank</h1>
+      <p style="margin:0 0 12px;color:var(--text-muted);">High-level analytical stems to lift essays and Section A answers from narrative description into Level 5 evaluation.</p>
+      <div class="wl-starter-grid">
+        ${(wl.sentenceStarters || []).map(cat => `
+          <div class="wl-starter-card">
+            <h3>${cat.category}</h3>
+            <ul>${(cat.stems || []).map(st => `<li>${st}</li>`).join('')}</ul>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="prose-card" style="margin-bottom:20px;">
+      <h2 style="margin:0 0 10px;">📝 Model Essay Introduction &amp; Complete Analytical Theme (with Examiner Commentary)</h2>
+      <div class="wl-q-banner">Essay Question: ${mE.question}</div>
+
+      <h3 style="margin:14px 0 8px;">1. A* Model Introduction (Defining Criteria &amp; Nuanced Thesis)</h3>
+      <div class="wl-model-box">${mE.introText}</div>
+      <div class="wl-commentary-box"><strong>🧠 Examiner Commentary — Thinking Behind the Introduction:</strong><br>${mE.introCommentary}</div>
+
+      <h3 style="margin:14px 0 8px;">2. Complete A* Analytical Theme with Interim Judgement — ${mE.themeTitle}</h3>
+      <div class="wl-model-box">${mE.themeText}</div>
+      <div class="wl-commentary-box"><strong>🧠 Examiner Commentary — Thinking Behind the Theme &amp; Judgement:</strong><br>${mE.themeCommentary}</div>
+    </div>
+
+    <div class="prose-card">
+      <div style="margin-bottom:8px;"><span class="badge" style="background:var(--accent-soft);color:var(--accent);font-weight:800;">${sA.badge}</span></div>
+      <h2 style="margin:0 0 10px;">🔍 Model Section A Question, Walkthrough &amp; A* Response</h2>
+      <div class="wl-q-banner">${sA.question}</div>
+
+      <h3 style="margin:12px 0 6px;">${sA.extractTitle}</h3>
+      <div class="wl-source-box">${sA.extractText}</div>
+
+      <h3 style="margin:14px 0 8px;">🧭 Step-by-Step Examiner Walkthrough: How to Approach This Question</h3>
+      <div class="wl-steps-grid">
+        ${(sA.howToSteps || []).map(st => `
+          <div class="wl-step-card">
+            <h4>${st.step}</h4>
+            <div>${st.guidance}</div>
+          </div>`).join('')}
+      </div>
+
+      <h3 style="margin:14px 0 8px;">⭐ Full A* Model Response</h3>
+      <div class="wl-model-box">${sA.modelResponseHtml}</div>
+      <div class="wl-commentary-box"><strong>🧠 Examiner Commentary — Why This Hits Level 5:</strong><br>${sA.examinerCommentary}</div>
+    </div>`;
 }
 
 function renderExams(filterYr = 'ALL') {
   pqState.filterYr = filterYr;
   document.getElementById('crumb').textContent = 'Exam Skills & Verified Past Questions';
   const hasPqCards = Array.isArray(APP_DATA.pastQuestionCards) && APP_DATA.pastQuestionCards.length > 0;
-  const modeBar = hasPqCards ? `
+  const hasWl = !!APP_DATA.writingLab;
+  const modeBar = (hasPqCards || hasWl) ? `
     <div class="exam-mode-bar">
-      <button class="exam-mode-btn ${pqState.mode==='toolkit'?'active':''}" onclick="setExamMode('toolkit')">📚 Exam Toolkit, Skeleton Plans &amp; Past Papers</button>
-      <button class="exam-mode-btn ${pqState.mode==='flashcards'?'active':''}" onclick="setExamMode('flashcards')">🃏 Past-Question Flashcards (Key Terms, Criteria &amp; Themes · ${APP_DATA.pastQuestionCards.length})</button>
+      <button class="exam-mode-btn ${pqState.mode==='toolkit'?'active':''}" onclick="setExamMode('toolkit')">📚 Exam Toolkit &amp; Past Papers</button>
+      ${hasWl ? `<button class="exam-mode-btn ${pqState.mode==='writinglab'?'active':''}" onclick="setExamMode('writinglab')">✍️ A* Writing Lab (Starters, Models &amp; Section A)</button>` : ''}
+      ${hasPqCards ? `<button class="exam-mode-btn ${pqState.mode==='flashcards'?'active':''}" onclick="setExamMode('flashcards')">🃏 Past-Question Flashcards (${APP_DATA.pastQuestionCards.length})</button>` : ''}
     </div>` : '';
+
+  if (hasWl && pqState.mode === 'writinglab') {
+    document.getElementById('app').innerHTML = modeBar + renderWritingLabHtml(APP_DATA.writingLab);
+    return;
+  }
 
   if (hasPqCards && pqState.mode === 'flashcards') {
     const deck = getPqDeck();
@@ -1587,7 +1827,7 @@ document.getElementById('lsRange').oninput = e => { state.prefs.ls = +e.target.v
 document.getElementById('ttsRate').oninput = e => { state.prefs.ttsRate = +e.target.value; save(); applyPrefs(); };
 document.getElementById('resetProgress').onclick = () => {
   if (confirm('Reset all saved RAG ratings, quiz scores, and flashcard progress?')) {
-    state.rag = {}; state.quizScores = {}; state.fcMastered = {}; save(); renderNav(); openView('dashboard');
+    state.rag = {}; state.quizScores = {}; state.fcMastered = {}; state.pqMastered = {}; state.vocabMastered = {}; save(); renderNav(); openView('dashboard');
   }
 };
 
