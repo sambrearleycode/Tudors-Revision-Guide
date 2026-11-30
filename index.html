@@ -460,6 +460,34 @@ body {
 .wl-steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 18px; }
 .wl-step-card { background: var(--bg); border: 1px solid var(--border); border-top: 3px solid #d97706; border-radius: 10px; padding: 14px 16px; font-size: 14px; line-height: 1.55; }
 .wl-step-card h4 { margin: 0 0 6px; font-size: 14.5px; color: var(--text); }
+/* Additional Resources & Reading Log */
+.res-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
+.res-tab { border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 7px 11px; border-radius: 9px; cursor: pointer; transition: all .14s; }
+.res-tab:hover { border-color: var(--accent); }
+.res-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.res-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.res-prog-wrap { background: var(--surface-2); border-radius: 999px; height: 9px; overflow: hidden; margin: 8px 0 12px; }
+.res-prog-fill { background: #10b981; height: 100%; transition: width .25s ease; }
+.res-caution { background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #d97706; border-radius: 9px; padding: 9px 13px; font-size: 13px; color: #78350f; margin-bottom: 14px; }
+[data-theme="dark"] .res-caution { background: #451a0333; border-color: #d97706; color: #fef3c7; }
+.res-list { display: grid; gap: 14px; }
+.res-card { background: var(--surface); border: 1.5px solid var(--border); border-left: 5px solid var(--accent); border-radius: 12px; padding: 15px 18px; box-shadow: var(--shadow); transition: border-color .15s; }
+.res-card.done { border-left-color: #10b981; }
+.res-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.res-check-lbl { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); user-select: none; }
+.res-card.done .res-check-lbl { background: #d1fae5; color: #047857; border-color: #6ee7b7; }
+.res-meta-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.res-lib-badge { background: #dbeafe; color: #1d4ed8; font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+.res-free-badge { background: #d1fae5; color: #047857; font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+.res-sub-pill { border: 1px solid var(--border); background: var(--surface-2); color: var(--accent); font-size: 11.5px; font-weight: 800; padding: 2px 7px; border-radius: 6px; cursor: pointer; font-family: inherit; }
+.res-sub-pill:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.res-acc-note { background: var(--surface-2); border-left: 3px solid #f59e0b; border-radius: 7px; padding: 8px 11px; font-size: 13px; margin: 8px 0; }
+.res-notes-box { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+.res-textarea { width: 100%; min-height: 82px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 9px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 14px; line-height: 1.55; resize: vertical; }
+.res-mic-btn.listening { background: #ef4444; color: #fff; border-color: #ef4444; animation: resPulse 1.2s infinite; }
+@keyframes resPulse { 0%,100% { opacity: 1; } 50% { opacity: .65; } }
+.res-modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.65); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 18px; }
+.res-modal { background: var(--surface); color: var(--text); max-width: 780px; width: 100%; max-height: 86vh; overflow-y: auto; border-radius: 14px; padding: 22px 24px; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
 
 /* Interactive Tudor Europe Map Styles */
 :root { --eu-sea: #dbeafe; --eu-sea-txt: #1e3a8a; }
@@ -613,7 +641,7 @@ body {
   </div>
 </div>
 
-<script src="tudors_data.js?v=202607"></script>
+<script src="tudors_data.js?v=202610"></script>
 <script>
 const APP_DATA = window.APP_DATA;
 
@@ -670,6 +698,7 @@ function renderNav() {
     { type:'breadth', icon:'🧭', label:'Breadth Matrices (1485–1603)' },
     { type:'historiography', icon:'📚', label:'A* Historiography Hub' },
     ...(Array.isArray(APP_DATA.glossaryItems) && APP_DATA.glossaryItems.length ? [{ type:'glossary', icon:'📖', label:'Glossary & Vocab Cards' }] : []),
+    ...(Array.isArray(APP_DATA.additionalResources) && APP_DATA.additionalResources.length ? [{ type:'resources', icon:'🎬', label:'Additional Resources & Log' }] : []),
     { type:'exams', icon:'🎯', label:'Exam Skills & Past Questions' }
   ];
   let html = hubs.map(h => `<button class="nav-hub ${currentView.type===h.type?'active':''}" onclick="openView('${h.type}')"><span>${h.icon}</span><span>${h.label}</span></button>`).join('');
@@ -716,6 +745,7 @@ function renderDashboard(ragOnly = 'ALL') {
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <button class="pill-btn" style="background:#fff;color:#4f46e5;border:none;font-weight:700;" onclick="openSubtopic('${subs[0]?subs[0].id:'1A'}')">Start Revising →</button>
         ${Array.isArray(APP_DATA.glossaryItems) && APP_DATA.glossaryItems.length ? `<button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('glossary')">📖 Glossary &amp; Vocab Cards</button>` : ''}
+        ${Array.isArray(APP_DATA.additionalResources) && APP_DATA.additionalResources.length ? `<button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('resources')">🎬 Additional Resources</button>` : ''}
         <button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('europemap')">🗺️ Europe Map &amp; Graph</button>
         <button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('exams')">🎯 Exam Skills &amp; Past Papers</button>
       </div>
@@ -758,6 +788,7 @@ function setRag(id, val) {
 
 function openSubtopic(id, tab = 'notes') {
   stopTTS();
+  document.getElementById('app').classList.remove('wide-view');
   currentView = { type: 'subtopic', id };
   currentTab = tab;
   state.lastView = currentView; save();
@@ -1001,6 +1032,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') document.get
 
 function openView(type) {
   stopTTS();
+  document.getElementById('app').classList.remove('wide-view');
   currentView = { type };
   document.getElementById('sidebar').classList.remove('open');
   renderNav();
@@ -1010,6 +1042,7 @@ function openView(type) {
   else if (type === 'breadth') renderBreadth();
   else if (type === 'historiography') renderHistoriography();
   else if (type === 'glossary') renderGlossary();
+  else if (type === 'resources') renderResources();
   else if (type === 'exams') renderExams();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1606,6 +1639,327 @@ function renderGlossary() {
   renderGlossaryBrowseList();
 }
 
+/* Additional Resources, Checklist, Notes + Dictation & Export Log */
+let resState = { cat: 'ALL', yr: 'ALL', status: 'ALL', search: '', openNotes: {} };
+let resRec = null, resRecId = null;
+
+const RES_CATS = [
+  { id: 'ALL', icon: '📚', label: 'All' },
+  { id: 'academic', icon: '📖', label: 'Academic Books' },
+  { id: 'popular', icon: '📗', label: 'Popular History' },
+  { id: 'documentary', icon: '🎬', label: 'Documentaries' },
+  { id: 'film_tv', icon: '🎞️', label: 'Films & TV' },
+  { id: 'podcast', icon: '🎙️', label: 'Podcasts' },
+  { id: 'fiction', icon: '📜', label: 'Fiction & Memoirs' },
+  { id: 'archive', icon: '🏛️', label: 'Archives & Museums' }
+];
+
+function stopResDictate() {
+  if (resRec) { try { resRec.stop(); } catch(e) {} resRec = null; }
+  if (resRecId) {
+    const b = document.getElementById('mic-' + resRecId);
+    if (b) { b.classList.remove('listening'); b.textContent = '🎙️ Dictate'; }
+    resRecId = null;
+  }
+}
+function toggleResDictate(id) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Voice dictation requires Chrome, Edge, or Safari. You can still type your notes directly in the box below.'); return; }
+  if (resRecId === id) { stopResDictate(); return; }
+  stopResDictate();
+  const rec = new SR();
+  rec.lang = 'en-GB';
+  rec.continuous = true;
+  rec.interimResults = false;
+  resRec = rec; resRecId = id;
+  const btn = document.getElementById('mic-' + id);
+  if (btn) { btn.classList.add('listening'); btn.textContent = '⏹ Stop Dictating'; }
+  rec.onresult = ev => {
+    let spoken = '';
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      if (ev.results[i].isFinal) spoken += ev.results[i][0].transcript + ' ';
+    }
+    if (spoken.trim()) {
+      const ta = document.getElementById('note-' + id);
+      const cur = (state.resNotes && state.resNotes[id]) || '';
+      const updated = (cur ? cur.trimEnd() + ' ' : '') + spoken.trim();
+      state.resNotes = state.resNotes || {};
+      state.resNotes[id] = updated;
+      save();
+      if (ta) ta.value = updated;
+    }
+  };
+  rec.onerror = () => stopResDictate();
+  rec.onend = () => stopResDictate();
+  try { rec.start(); } catch(e) { stopResDictate(); }
+}
+function setResCat(c) { stopResDictate(); resState.cat = c; renderResources(); }
+function setResYr(y) { resState.yr = y; renderResources(); }
+function setResStatus(s) { resState.status = s; renderResources(); }
+function setResSearch(v) { resState.search = v; renderResourcesList(); }
+function toggleResChecked(id) {
+  state.resChecked = state.resChecked || {};
+  state.resChecked[id] = !state.resChecked[id];
+  save(); renderResources();
+}
+function toggleResNotesBox(id) {
+  if (resRecId === id) stopResDictate();
+  resState.openNotes[id] = !resState.openNotes[id];
+  renderResourcesList();
+}
+function saveResNote(id, val) {
+  state.resNotes = state.resNotes || {};
+  state.resNotes[id] = val;
+  save();
+}
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function renderResourcesList() {
+  const host = document.getElementById('resListMount');
+  if (!host) return;
+  const all = APP_DATA.additionalResources || [];
+  state.resChecked = state.resChecked || {};
+  state.resNotes = state.resNotes || {};
+  const q = (resState.search || '').trim().toLowerCase();
+  const list = all.filter(r => {
+    if (resState.cat !== 'ALL' && r.category !== resState.cat) return false;
+    if (resState.yr !== 'ALL' && r.yr !== 'Both' && r.yr !== resState.yr) return false;
+    if (resState.status === 'DONE' && !state.resChecked[r.id]) return false;
+    if (resState.status === 'TODO' && state.resChecked[r.id]) return false;
+    if (resState.status === 'LIB' && !r.inLibrary) return false;
+    if (q && !(r.title + ' ' + r.creator + ' ' + r.description + ' ' + r.relevance + ' ' + (r.subtopics||[]).join(' ')).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (!list.length) {
+    host.innerHTML = `<p style="text-align:center;color:var(--text-muted);padding:26px 0;">No resources match this filter. Try switching category tabs or clearing the search box.</p>`;
+    return;
+  }
+  host.innerHTML = `<div class="res-list">${list.map(r => {
+    const done = !!state.resChecked[r.id];
+    const note = state.resNotes[r.id] || '';
+    const hasNote = note.trim().length > 0;
+    const isOpen = !!resState.openNotes[r.id];
+    return `
+      <div class="res-card ${done?'done':''}">
+        <div class="res-head">
+          <div style="flex:1;min-width:220px;">
+            <div class="res-meta-row">
+              <span class="badge">${escHtml(r.categoryLabel || r.category)}</span>
+              <span class="badge">${escHtml(r.yr)}</span>
+              ${r.inLibrary ? `<span class="res-lib-badge">🏫 In FAC History Library</span>` : ''}
+              ${r.isFree ? `<span class="res-free-badge">🆓 Free Access</span>` : ''}
+            </div>
+            <h3 style="margin:2px 0 3px;font-size:1.12em;">${escHtml(r.title)}</h3>
+            <div style="font-size:13px;color:var(--text-muted);font-weight:600;">${escHtml(r.creator)}</div>
+          </div>
+          <label class="res-check-lbl">
+            <input type="checkbox" ${done?'checked':''} onchange="toggleResChecked('${r.id}')" style="accent-color:#059669;width:15px;height:15px;">
+            <span>${done?'✓ Used / Completed':'Mark as Used'}</span>
+          </label>
+        </div>
+        <p style="margin:8px 0;font-size:14.5px;line-height:1.58;">${escHtml(r.description)}</p>
+        ${r.accuracyNote ? `<div class="res-acc-note"><strong>⚖️ Accuracy &amp; Viewing Note:</strong> ${escHtml(r.accuracyNote)}</div>` : ''}
+        <div style="font-size:13.5px;margin:7px 0;"><strong>📍 Where to find:</strong> ${escHtml(r.whereToFind)}</div>
+        <div style="font-size:13.5px;margin:7px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+          <strong>🎯 Course relevance:</strong> <span>${escHtml(r.relevance)}</span>
+          ${(r.subtopics||[]).map(st => `<button class="res-sub-pill" title="Open subtopic ${st}" onclick="openSubtopic('${st}')">${st}</button>`).join('')}
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="pill-btn" onclick="toggleResNotesBox('${r.id}')">${isOpen?'▾ Hide Notes':'▸ My Notes'}${hasNote?' · ✓ Saved':''}</button>
+        </div>
+        ${isOpen ? `
+          <div class="res-notes-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:7px;">
+              <span style="font-size:12.5px;font-weight:700;color:var(--text-muted);">Type or dictate key arguments, quotes, or essay links (auto-saved):</span>
+              <button class="pill-btn res-mic-btn ${resRecId===r.id?'listening':''}" id="mic-${r.id}" onclick="toggleResDictate('${r.id}')">${resRecId===r.id?'⏹ Stop Dictating':'🎙️ Dictate'}</button>
+            </div>
+            <textarea class="res-textarea" id="note-${r.id}" placeholder="e.g. Useful historian quote, key argument, or link to an essay question..." oninput="saveResNote('${r.id}', this.value)">${escHtml(note)}</textarea>
+          </div>` : ''}
+      </div>`;
+  }).join('')}</div>`;
+}
+function openResExportModal() {
+  const all = APP_DATA.additionalResources || [];
+  state.resChecked = state.resChecked || {};
+  state.resNotes = state.resNotes || {};
+  const entries = all.filter(r => state.resChecked[r.id] || (state.resNotes[r.id] && state.resNotes[r.id].trim()));
+  const courseTitle = document.title || 'A-Level History Revision Companion';
+  const today = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+  const doneCnt = all.filter(r => state.resChecked[r.id]).length;
+  const plainLines = [
+    `${courseTitle} — Wider Reading & Viewing Log`,
+    `Exported: ${today} | Completed: ${doneCnt} / ${all.length} resources`,
+    '============================================================',
+    ''
+  ];
+  entries.forEach((r, i) => {
+    plainLines.push(`${i+1}. ${r.title} — ${r.creator} [${r.categoryLabel || r.category}] ${state.resChecked[r.id] ? '(✓ Completed)' : '(Notes Added)'}`);
+    plainLines.push(`   Course Relevance: ${r.relevance}`);
+    if (state.resNotes[r.id] && state.resNotes[r.id].trim()) {
+      plainLines.push(`   My Notes: ${state.resNotes[r.id].trim()}`);
+    }
+    plainLines.push('');
+  });
+  window._resExportPlain = plainLines.join('\n');
+  const old = document.getElementById('resExportModal');
+  if (old) old.remove();
+  const modal = document.createElement('div');
+  modal.id = 'resExportModal';
+  modal.className = 'res-modal-bg';
+  modal.onclick = e => { if (e.target === modal) modal.remove(); };
+  modal.innerHTML = `
+    <div class="res-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;font-size:1.3em;">📄 My Reading &amp; Viewing Log</h2>
+          <div style="font-size:13px;color:var(--text-muted);">${today} · Completed: <strong>${doneCnt} / ${all.length}</strong></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="pill-btn primary" onclick="copyResExport()">📋 Copy for UCAS / Docs</button>
+          <button class="pill-btn" onclick="printResExport()">🖨️ Print / Save PDF</button>
+          <button class="pill-btn" onclick="document.getElementById('resExportModal').remove()">✕ Close</button>
+        </div>
+      </div>
+      ${!entries.length ? `<p style="color:var(--text-muted);padding:18px 0;">You haven't ticked any resources or added notes yet. Tick off resources as you read, watch, or listen to build your personal wider-reading log!</p>` : `
+        <div id="resExportPrintable">
+          ${entries.map((r, i) => `
+            <div style="border-bottom:1px solid var(--border);padding:10px 0;">
+              <div style="font-weight:800;">${i+1}. ${escHtml(r.title)} <span style="font-weight:500;color:var(--text-muted);">— ${escHtml(r.creator)}</span></div>
+              <div style="font-size:12.5px;color:var(--text-muted);margin:3px 0;">${escHtml(r.categoryLabel || r.category)} · ${escHtml(r.relevance)} · ${state.resChecked[r.id]?'✅ Completed':'📝 Notes in progress'}</div>
+              ${state.resNotes[r.id] && state.resNotes[r.id].trim() ? `<div style="margin-top:5px;background:var(--surface-2);padding:8px 10px;border-radius:7px;font-size:13.5px;white-space:pre-wrap;">${escHtml(state.resNotes[r.id].trim())}</div>` : ''}
+            </div>`).join('')}
+        </div>`}
+    </div>`;
+  document.body.appendChild(modal);
+}
+function copyResExport() {
+  if (!window._resExportPlain) return;
+  navigator.clipboard.writeText(window._resExportPlain).then(() => alert('Reading & Viewing Log copied to clipboard!')).catch(() => alert('Could not copy automatically — please use Print / Save PDF.'));
+}
+function printResExport() {
+  const el = document.getElementById('resExportPrintable');
+  const w = window.open('', '_blank', 'width=820,height=700');
+  if (!w) { window.print(); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Reading &amp; Viewing Log</title><style>body{font-family:system-ui,sans-serif;max-width:740px;margin:28px auto;color:#111;line-height:1.55;}h1{font-size:20px;margin-bottom:4px;}.meta{color:#555;font-size:13px;margin-bottom:18px;}
+/* Interactive Tudor Europe Map Styles */
+:root { --eu-sea: #dbeafe; --eu-sea-txt: #1e3a8a; }
+[data-theme="dark"] { --eu-sea: #0f2942; --eu-sea-txt: #93c5fd; }
+[data-theme="cream"] { --eu-sea: #e6eef5; }
+.eu-monarch-bar { display:grid; grid-template-columns:repeat(5, 1fr); gap:7px; margin:14px 0 12px; }
+@media (max-width:740px) { .eu-monarch-bar { grid-template-columns:repeat(2, 1fr); } }
+.eu-m-btn {
+  border:1.5px solid var(--border); background:var(--surface-2); color:var(--text);
+  border-radius:11px; padding:9px 8px; cursor:pointer; font-family:inherit;
+  display:flex; flex-direction:column; align-items:center; gap:2px; transition:all .15s;
+}
+.eu-m-btn strong { font-size:13px; }
+.eu-m-btn span { font-size:11px; opacity:.8; }
+.eu-m-btn:hover { border-color:var(--accent); }
+.eu-m-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:0 3px 10px rgba(0,0,0,.14); }
+.eu-dynastic-banner {
+  background:var(--accent-soft); border-left:4px solid var(--accent);
+  border-radius:9px; padding:10px 14px; font-size:.9em; line-height:1.45;
+}
+.eu-layout { display:grid; grid-template-columns:1.12fr 1fr; gap:16px; align-items:start; }
+@media (max-width:960px) { .eu-layout { grid-template-columns:1fr; } }
+.eu-svg-wrap svg { width:100%; max-width:520px; margin:0 auto; height:auto; display:block; }
+.eu-pin { cursor:pointer; }
+.eu-pin circle { transition:r .15s, filter .15s; filter:drop-shadow(0 3px 5px rgba(0,0,0,.45)); }
+.eu-pin:hover circle { filter:drop-shadow(0 4px 8px rgba(0,0,0,.65)) brightness(1.12); }
+.eu-legend { display:flex; flex-wrap:wrap; gap:10px; font-size:11.5px; color:var(--text-muted); margin-top:10px; }
+.eu-legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:middle; }
+.eu-quick-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.eu-c-pill {
+  border:1px solid var(--border); background:var(--surface-2); color:var(--text);
+  font-family:inherit; font-size:12px; font-weight:700; padding:5px 10px; border-radius:999px; cursor:pointer;
+}
+.eu-c-pill.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+.eu-badge { display:inline-block; font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:999px; text-transform:uppercase; letter-spacing:.04em; }
+.eu-sec { margin-bottom:14px; }
+.eu-sec h4 { margin:0 0 5px; font-size:.98em; color:var(--accent); }
+.eu-sec li { margin-bottom:5px; font-size:.93em; }
+.eu-cc-box { background:var(--surface-2); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:10px; padding:11px 14px; font-size:.91em; }
+.eu-compare-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px 22px; margin-top:16px; box-shadow:var(--shadow); }
+.eu-compare-grid { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; }
+@media (max-width:960px) { .eu-compare-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media (max-width:540px) { .eu-compare-grid { grid-template-columns:1fr; } }
+.eu-cmp-col {
+  background:var(--surface-2); border:1.5px solid var(--border); border-radius:11px;
+  padding:11px 12px; cursor:pointer; transition:border-color .15s;
+}
+.eu-cmp-col.active { border-color:var(--accent); background:var(--surface); box-shadow:var(--shadow); }
+.fp-map-cta {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  background:var(--accent-soft); border:1.5px solid var(--accent); border-radius:12px;
+  padding:12px 16px; margin:0 0 18px;
+}
+.fp-hub-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+.fp-hub-tab {
+  border:1.5px solid var(--border); background:var(--surface); color:var(--text-muted);
+  font-family:inherit; font-size:14px; font-weight:800; padding:11px 14px; border-radius:12px; cursor:pointer;
+}
+.fp-hub-tab.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:var(--shadow); }
+.fp-chip {
+  border:1.5px solid var(--border); background:var(--surface); font-family:inherit;
+  font-size:12px; font-weight:800; padding:5px 11px; border-radius:999px; cursor:pointer; transition:all .12s;
+}
+.fp-node { cursor:pointer; }
+.fp-node circle { transition:r .12s; filter:drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+.fp-node:hover circle { r:7.5; }
+
+</style></head><body><h1>${escHtml(document.title)} — Wider Reading &amp; Viewing Log</h1><div class="meta">Printed ${new Date().toLocaleDateString('en-GB')}</div>${el ? el.innerHTML : '<p>No entries logged yet.</p>'}</body></html>`);
+  w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
+}
+function renderResources() {
+  stopResDictate();
+  document.getElementById('crumb').textContent = 'Additional Resources & Reading Log';
+  const all = APP_DATA.additionalResources || [];
+  state.resChecked = state.resChecked || {};
+  const doneCnt = all.filter(r => state.resChecked[r.id]).length;
+  const pct = all.length ? Math.round((doneCnt / all.length) * 100) : 0;
+  const libCnt = all.filter(r => r.inLibrary).length;
+
+  const tabsHtml = RES_CATS.map(c => {
+    const cnt = c.id === 'ALL' ? all.length : all.filter(r => r.category === c.id).length;
+    if (c.id !== 'ALL' && cnt === 0) return '';
+    return `<button class="res-tab ${resState.cat===c.id?'active':''}" onclick="setResCat('${c.id}')">${c.icon} ${c.label} (${cnt})</button>`;
+  }).join('');
+
+  document.getElementById('app').innerHTML = `
+    <div class="prose-card" id="ttsTarget">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h1 style="margin:0 0 4px;font-size:1.5em;">🎬 Additional Resources &amp; Wider Reading Log</h1>
+          <div style="font-size:.92em;color:var(--text-muted);">Curated books, documentaries, films, podcasts &amp; archives — track what you explore and type or dictate your own notes.</div>
+        </div>
+        <button class="pill-btn primary" onclick="openResExportModal()">📄 Export / Print My Reading &amp; Viewing Log</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-top:12px;">
+        <span>Your Wider-Reading Progress: <strong style="color:#059669;">${doneCnt} / ${all.length}</strong> resources explored (${pct}%)</span>
+        <span style="color:var(--text-muted);">🏫 ${libCnt} titles in FAC History Library</span>
+      </div>
+      <div class="res-prog-wrap"><div class="res-prog-fill" style="width:${pct}%;"></div></div>
+      <div class="res-caution"><strong>ℹ️ UK Availability Note:</strong> Streaming, broadcast, and podcast catalogues change frequently. Platform suggestions below are indicative — always check BBC iPlayer, Channel 4, Spotify, YouTube, or the <strong>Fine Arts College History Department Library</strong> for current access.</div>
+      <div class="res-tabs">${tabsHtml}</div>
+      <div class="res-filters">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <button class="pill-btn ${resState.yr==='ALL'?'primary':''}" onclick="setResYr('ALL')">All Years</button>
+          <button class="pill-btn ${resState.yr==='Y12'?'primary':''}" onclick="setResYr('Y12')">Y12</button>
+          <button class="pill-btn ${resState.yr==='Y13'?'primary':''}" onclick="setResYr('Y13')">Y13</button>
+          <span style="opacity:.35;">|</span>
+          <button class="pill-btn ${resState.status==='ALL'?'primary':''}" onclick="setResStatus('ALL')">All</button>
+          <button class="pill-btn ${resState.status==='DONE'?'primary':''}" onclick="setResStatus('DONE')">✓ Completed (${doneCnt})</button>
+          <button class="pill-btn ${resState.status==='TODO'?'primary':''}" onclick="setResStatus('TODO')">○ To Explore</button>
+          <button class="pill-btn ${resState.status==='LIB'?'primary':''}" onclick="setResStatus('LIB')">🏫 FAC Library (${libCnt})</button>
+        </div>
+        <input type="search" class="search-box" style="width:230px;padding:7px 11px;" placeholder="Search title, author, topic..." value="${escHtml(resState.search)}" oninput="setResSearch(this.value)">
+      </div>
+      <div id="resListMount"></div>
+    </div>`;
+  renderResourcesList();
+}
+
 function renderWritingLabHtml(wl) {
   const sA = wl.sectionAModel;
   const mE = wl.modelEssaySlice;
@@ -1827,7 +2181,7 @@ document.getElementById('lsRange').oninput = e => { state.prefs.ls = +e.target.v
 document.getElementById('ttsRate').oninput = e => { state.prefs.ttsRate = +e.target.value; save(); applyPrefs(); };
 document.getElementById('resetProgress').onclick = () => {
   if (confirm('Reset all saved RAG ratings, quiz scores, and flashcard progress?')) {
-    state.rag = {}; state.quizScores = {}; state.fcMastered = {}; state.pqMastered = {}; state.vocabMastered = {}; save(); renderNav(); openView('dashboard');
+    state.rag = {}; state.quizScores = {}; state.fcMastered = {}; state.pqMastered = {}; state.vocabMastered = {}; state.resChecked = {}; state.resNotes = {}; save(); renderNav(); openView('dashboard');
   }
 };
 
