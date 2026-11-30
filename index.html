@@ -300,6 +300,43 @@ body {
   .flow-grid.cols-2, .flow-grid.cols-3, .flow-vs-wrap { grid-template-columns: 1fr; }
   .flow-vs-badge { justify-self: center; }
 }
+/* Past-Question Key-Terms, Criteria & Themes Flashcards */
+.exam-mode-bar { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px; }
+@media (max-width:580px) { .exam-mode-bar { grid-template-columns:1fr; } }
+.exam-mode-btn {
+  border:1.5px solid var(--border); background:var(--surface); color:var(--text-muted);
+  font-family:inherit; font-size:13.5px; font-weight:800; padding:12px 14px; border-radius:12px;
+  cursor:pointer; box-shadow:var(--shadow); transition:all .15s;
+}
+.exam-mode-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+.pq-card-stage {
+  background:var(--surface); border:2px solid var(--accent); border-radius:16px;
+  padding:24px 26px; min-height:270px; cursor:pointer; box-shadow:var(--shadow);
+  transition:transform .12s;
+}
+.pq-card-stage:hover { transform:translateY(-1px); }
+.pq-card-stage.back { border-color:#059669; background:var(--surface); }
+.pq-prompt-box {
+  margin-top:18px; padding:13px 16px; border-radius:11px;
+  background:var(--accent-soft); border-left:4px solid var(--accent); font-size:.93em;
+}
+.pq-term-pill {
+  display:inline-block; background:var(--accent); color:#fff; font-size:12px; font-weight:800;
+  padding:3px 10px; border-radius:999px; margin:0 6px 6px 0;
+}
+.pq-sec-title { font-size:.94em; font-weight:800; color:var(--accent); margin:12px 0 6px; text-transform:uppercase; letter-spacing:.03em; }
+.pq-judge {
+  margin-top:12px; padding:11px 14px; border-radius:10px;
+  background:var(--surface-2); border-left:4px solid #059669; font-size:.92em;
+}
+.pq-nav-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:14px; }
+.pq-idx-grid { display:flex; flex-wrap:wrap; gap:5px; margin-top:14px; }
+.pq-idx-btn {
+  border:1px solid var(--border); background:var(--surface-2); color:var(--text);
+  font-family:inherit; font-size:11.5px; font-weight:700; padding:4px 9px; border-radius:7px; cursor:pointer;
+}
+.pq-idx-btn.cur { background:var(--accent); color:#fff; border-color:var(--accent); }
+.pq-idx-btn.done { border-color:#059669; color:#047857; background:#d1fae5; }
 .lightbox {
   position: fixed; inset: 0; background: rgba(15,23,42,.88); z-index: 100;
   display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out;
@@ -423,10 +460,10 @@ body {
 }
 .eu-layout { display:grid; grid-template-columns:1.12fr 1fr; gap:16px; align-items:start; }
 @media (max-width:960px) { .eu-layout { grid-template-columns:1fr; } }
-.eu-svg-wrap svg { width:100%; height:auto; display:block; }
-.eu-region { cursor:pointer; transition:opacity .15s, filter .15s; }
-.eu-region:hover { opacity:.9; filter:brightness(1.08); }
-.eu-region.selected { filter:drop-shadow(0 0 6px rgba(15,23,42,.5)); }
+.eu-svg-wrap svg { width:100%; max-width:520px; margin:0 auto; height:auto; display:block; }
+.eu-pin { cursor:pointer; }
+.eu-pin circle { transition:r .15s, filter .15s; filter:drop-shadow(0 3px 5px rgba(0,0,0,.45)); }
+.eu-pin:hover circle { filter:drop-shadow(0 4px 8px rgba(0,0,0,.65)) brightness(1.12); }
 .eu-legend { display:flex; flex-wrap:wrap; gap:10px; font-size:11.5px; color:var(--text-muted); margin-top:10px; }
 .eu-legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:middle; }
 .eu-quick-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
@@ -1016,13 +1053,40 @@ function renderEuropeMapInner(tabsHtml) {
   const selKey = cur.countries[mapState.country] ? mapState.country : 'france';
   const sel = cur.countries[selKey];
 
-  const col = (k) => (cur.countries[k] && cur.countries[k].mapColor) || '#64748b';
-  const isSel = (k) => k === selKey;
-  const strokeFor = (k) => isSel(k) ? '#0f172a' : (cur.habsburgUnion === 'charles5' && (k==='spain'||k==='burgundy'||k==='hre') ? '#f59e0b' : (cur.habsburgUnion === 'philip2' && (k==='spain'||k==='burgundy') ? '#f59e0b' : '#ffffff'));
-  const swFor = (k) => isSel(k) ? '3.5' : (cur.habsburgUnion !== 'none' && (k==='spain'||k==='burgundy'||(cur.habsburgUnion==='charles5'&&k==='hre')) ? '2.6' : '1.6');
+  const mapFiles = {
+    h7: { file: 'images/map_h7_1485.jpg', label: 'Europe in 1485 (Henry VII)' },
+    h8: { file: 'images/map_h8_1520.jpg', label: 'Europe in 1520 (Henry VIII & Charles V)' },
+    e6: { file: 'images/map_e6_1550.jpg', label: 'Europe in 1550 (Edward VI)' },
+    m1: { file: 'images/map_m1_1556.jpg', label: 'Europe in 1556–58 (Mary I & Habsburg Split)' },
+    e1: { file: 'images/map_e1_1588.jpg', label: 'Europe in 1588 (Elizabeth I & Dutch Revolt)' }
+  };
+  const mf = mapFiles[cur.id] || mapFiles.h7;
 
-  const brittanyFill = cur.brittanyIndependent ? col('brittany') : col('france');
-  const brittanyDash = cur.brittanyIndependent ? '' : '4,3';
+  // Pixel-locked numbered markers (1-9) matching Sam's 1485 pin aesthetic (viewBox 0 0 600 800)
+  const pins = [
+    { num: 1, key: 'england',  x: 244, y: 298 },
+    { num: 2, key: 'brittany', x: 202, y: 410 },
+    { num: 3, key: 'france',   x: 298, y: 486 },
+    { num: 4, key: 'ireland',  x: 138, y: 266 },
+    { num: 5, key: 'spain',    x: 162, y: 626 },
+    { num: 6, key: 'scotland', x: 214, y: 158 },
+    { num: 7, key: 'burgundy', x: 344, y: 342 },
+    { num: 8, key: 'hre',      x: 468, y: 368 },
+    { num: 9, key: 'papacy',   x: 480, y: 556 }
+  ];
+
+  const pinSvg = pins.map(p => {
+    const active = (p.key === selKey);
+    const cObj = cur.countries[p.key];
+    const fill = active ? '#9f1239' : '#1c1917';
+    const stroke = active ? '#ffffff' : '#f3d27a';
+    const r = active ? 22 : 18.5;
+    return `<g class="eu-pin ${active?'selected':''}" onclick="setMapCountry('${p.key}')">
+      <title>${p.num}. ${cObj ? cObj.name : p.key}</title>
+      <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active?3.5:2.8}"/>
+      <text x="${p.x}" y="${p.y+6}" text-anchor="middle" fill="#ffffff" font-size="${active?17:15.5}" font-weight="800">${p.num}</text>
+    </g>`;
+  }).join('');
 
   const statusColors = {
     home:     { bg:'#ffe4e6', fg:'#9f1239' },
@@ -1033,44 +1097,6 @@ function renderEuropeMapInner(tabsHtml) {
     absorbed: { bg:'#e2e8f0', fg:'#334155' }
   };
   const sc = statusColors[sel.status] || statusColors.shifting;
-
-  // Dynamic Burgundy SVG geometry (single block vs split North/South under Elizabeth I)
-  const burgundySvg = cur.dutchSplit ? `
-    <g class="eu-region ${isSel('burgundy')?'selected':''}" onclick="setMapCountry('burgundy')">
-      <title>United Provinces (Northern Netherlands) &amp; Spanish Netherlands (South)</title>
-      <path d="M 358,154 L 398,148 L 408,176 L 368,184 L 350,174 Z" fill="#0d9488" stroke="${isSel('burgundy')?'#0f172a':'#ffffff'}" stroke-width="${isSel('burgundy')?'3.5':'1.8'}"/>
-      <path d="M 350,174 L 368,184 L 408,176 L 414,204 L 372,216 L 344,198 Z" fill="#dc2626" stroke="${isSel('burgundy')?'#0f172a':'#f59e0b'}" stroke-width="${isSel('burgundy')?'3.5':'2.4'}"/>
-      <text x="380" y="168" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">DUTCH REP.</text>
-      <text x="380" y="198" text-anchor="middle" fill="#fff" font-size="8" font-weight="800">SP. NETH.</text>
-    </g>` : `
-    <g class="eu-region ${isSel('burgundy')?'selected':''}" onclick="setMapCountry('burgundy')">
-      <title>Burgundy / Low Countries</title>
-      <path d="M 358,154 L 398,148 L 414,204 L 372,216 L 344,198 Z" fill="${col('burgundy')}" stroke="${strokeFor('burgundy')}" stroke-width="${swFor('burgundy')}"/>
-      <text x="380" y="182" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800">${cur.id==='h7'?'BURGUNDY':(cur.id==='m1'?'SP. NETH.':'LOW CO.')}</text>
-      <text x="380" y="194" text-anchor="middle" fill="rgba(255,255,255,.92)" font-size="7.8" font-weight="700">${cur.id==='h7'?'(Low Countries)':(cur.id==='m1'?'(Philip II)':'(Charles V)')}</text>
-    </g>`;
-
-  // Habsburg dynastic link arcs
-  let habsburgArcs = '';
-  if (cur.habsburgUnion === 'charles5') {
-    habsburgArcs = `
-      <path d="M 225,392 Q 335,340 385,208" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="5,4" opacity="0.9"/>
-      <path d="M 412,186 L 456,205" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="5,4" opacity="0.9"/>`;
-  } else if (cur.habsburgUnion === 'philip2' || cur.habsburgUnion === 'philip2_split') {
-    habsburgArcs = `
-      <path d="M 225,392 Q 335,340 382,208" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="5,4" opacity="0.95"/>`;
-  }
-
-  // Calais marker
-  const calaisSvg = cur.calaisEnglish ? `
-    <g class="eu-region" onclick="setMapCountry('england')">
-      <circle cx="316" cy="204" r="6" fill="#9f1239" stroke="#fde68a" stroke-width="2"/>
-      <text x="316" y="194" text-anchor="middle" fill="#9f1239" font-size="8.5" font-weight="800">Calais (Eng)</text>
-    </g>` : `
-    <g class="eu-region" onclick="setMapCountry('france')">
-      <circle cx="316" cy="204" r="5" fill="#475569" stroke="#fff" stroke-width="1.5"/>
-      <text x="316" y="194" text-anchor="middle" fill="#475569" font-size="8" font-weight="700">Calais (Lost 1558)</text>
-    </g>`;
 
   const compareHtml = mapState.compareAll ? `
     <div class="eu-compare-card">
@@ -1114,98 +1140,21 @@ function renderEuropeMapInner(tabsHtml) {
     </div>
 
     <div class="eu-layout">
-      <div class="prose-card" style="padding:16px;">
+      <div class="prose-card" style="padding:14px;">
         <div class="eu-svg-wrap">
-          <svg viewBox="0 0 740 500" xmlns="http://www.w3.org/2000/svg">
-            <rect x="0" y="0" width="740" height="500" rx="12" fill="var(--eu-sea)"/>
-            <!-- Subtle Map Grid & Compass -->
-            <text x="18" y="28" fill="var(--eu-sea-txt)" font-size="11" font-weight="800" letter-spacing="0.06em">EUROPE IN THE REIGN OF ${cur.name.toUpperCase()} (${cur.years})</text>
-            <text x="18" y="44" fill="var(--eu-sea-txt)" font-size="9.5">Click any country to inspect power, relations &amp; treaties</text>
-            <text x="92" y="295" fill="var(--eu-sea-txt)" font-size="10" font-style="italic" opacity="0.7">ATLANTIC OCEAN</text>
-            <text x="355" y="102" fill="var(--eu-sea-txt)" font-size="9.5" font-style="italic" opacity="0.7">NORTH SEA</text>
-            <text x="415" y="455" fill="var(--eu-sea-txt)" font-size="10" font-style="italic" opacity="0.7">MEDITERRANEAN SEA</text>
-
-            <!-- IRELAND -->
-            <g class="eu-region ${isSel('ireland')?'selected':''}" onclick="setMapCountry('ireland')">
-              <title>Ireland</title>
-              <path d="M 118,124 L 154,116 L 166,142 L 156,178 L 122,188 L 106,162 Z" fill="${col('ireland')}" stroke="${strokeFor('ireland')}" stroke-width="${swFor('ireland')}"/>
-              <text x="136" y="156" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">IRELAND</text>
-            </g>
-
-            <!-- SCOTLAND -->
-            <g class="eu-region ${isSel('scotland')?'selected':''}" onclick="setMapCountry('scotland')">
-              <title>Scotland</title>
-              <path d="M 192,42 L 244,48 L 254,84 L 236,112 L 194,110 L 182,80 Z" fill="${col('scotland')}" stroke="${strokeFor('scotland')}" stroke-width="${swFor('scotland')}"/>
-              <text x="218" y="83" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">SCOTLAND</text>
-            </g>
-
-            <!-- ENGLAND & WALES -->
-            <g class="eu-region ${isSel('england')?'selected':''}" onclick="setMapCountry('england')">
-              <title>England &amp; Wales</title>
-              <path d="M 194,110 L 236,112 L 268,144 L 284,174 L 254,196 L 186,204 L 178,176 L 198,158 L 184,136 Z" fill="${col('england')}" stroke="${strokeFor('england')}" stroke-width="${swFor('england')}"/>
-              <text x="228" y="160" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">ENGLAND</text>
-              <text x="228" y="173" text-anchor="middle" fill="rgba(255,255,255,.9)" font-size="8.5" font-weight="700">&amp; WALES</text>
-            </g>
-
-            <!-- FRANCE -->
-            <g class="eu-region ${isSel('france')?'selected':''}" onclick="setMapCountry('france')">
-              <title>France</title>
-              <path d="M 256,222 L 320,204 L 344,198 L 372,216 L 396,246 L 404,310 L 368,354 L 306,364 L 246,356 L 238,298 L 254,264 Z" fill="${col('france')}" stroke="${strokeFor('france')}" stroke-width="${swFor('france')}"/>
-              <text x="322" y="292" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">FRANCE</text>
-            </g>
-
-            <!-- BRITTANY (Independent 1485, absorbed into France post-1491) -->
-            <g class="eu-region ${isSel('brittany')?'selected':''}" onclick="setMapCountry('brittany')">
-              <title>Brittany</title>
-              <path d="M 194,244 L 254,226 L 256,264 L 214,274 L 190,260 Z" fill="${brittanyFill}" stroke="${strokeFor('brittany')}" stroke-width="${swFor('brittany')}" stroke-dasharray="${brittanyDash}"/>
-              <text x="224" y="254" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">BRITTANY</text>
-            </g>
-
-            <!-- BURGUNDY / LOW COUNTRIES / DUTCH REPUBLIC -->
-            ${burgundySvg}
-
-            <!-- HOLY ROMAN EMPIRE -->
-            <g class="eu-region ${isSel('hre')?'selected':''}" onclick="setMapCountry('hre')">
-              <title>Holy Roman Empire</title>
-              <path d="M 412,116 L 560,104 L 622,148 L 636,248 L 578,308 L 494,306 L 424,290 L 404,246 L 414,204 L 398,148 Z" fill="${col('hre')}" stroke="${strokeFor('hre')}" stroke-width="${swFor('hre')}"/>
-              <text x="518" y="205" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="800">HOLY ROMAN</text>
-              <text x="518" y="222" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="800">EMPIRE</text>
-              <text x="518" y="238" text-anchor="middle" fill="rgba(255,255,255,.88)" font-size="9" font-weight="700">${cur.id==='h7'?'(Maximilian I)':(cur.habsburgUnion==='charles5'?'(Charles V)':(cur.id==='m1'?'(Ferdinand I)':'(Austrian Habsburgs)'))}</text>
-            </g>
-
-            <!-- SPAIN (Castile & Aragon) -->
-            <g class="eu-region ${isSel('spain')?'selected':''}" onclick="setMapCountry('spain')">
-              <title>Spain</title>
-              <path d="M 142,354 L 246,356 L 306,364 L 298,426 L 234,474 L 146,472 L 122,424 Z" fill="${col('spain')}" stroke="${strokeFor('spain')}" stroke-width="${swFor('spain')}"/>
-              <text x="214" y="414" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">SPAIN</text>
-              <text x="214" y="429" text-anchor="middle" fill="rgba(255,255,255,.9)" font-size="9" font-weight="700">${cur.id==='h7'?'(Castile &amp; Aragon)':(cur.habsburgUnion==='charles5'?'(Charles V)':'(Philip II)')}</text>
-            </g>
-
-            <!-- PAPACY / ITALY -->
-            <g class="eu-region ${isSel('papacy')?'selected':''}" onclick="setMapCountry('papacy')">
-              <title>The Papacy / Papal States</title>
-              <path d="M 468,312 L 516,314 L 566,380 L 606,434 L 584,458 L 542,418 L 494,368 L 460,342 Z" fill="${col('papacy')}" stroke="${strokeFor('papacy')}" stroke-width="${swFor('papacy')}"/>
-              <circle cx="526" cy="382" r="5" fill="#fde68a" stroke="#0f172a" stroke-width="1.5"/>
-              <text x="530" y="370" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">PAPACY</text>
-              <text x="526" y="398" text-anchor="middle" fill="#fde68a" font-size="8.5" font-weight="800">Rome</text>
-            </g>
-
-            ${habsburgArcs}
-            ${calaisSvg}
+          <svg viewBox="0 0 600 800" xmlns="http://www.w3.org/2000/svg" style="border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.1);">
+            <image href="${mf.file}" x="0" y="0" width="600" height="800" preserveAspectRatio="xMidYMid slice"/>
+            ${pinSvg}
           </svg>
         </div>
 
-        <div class="eu-legend">
-          <span><i style="background:#9f1239"></i>England</span>
-          <span><i style="background:#047857"></i>Ally</span>
-          <span><i style="background:#dc2626"></i>Rival / War</span>
-          <span><i style="background:#d97706"></i>Shifting / Tenuous</span>
-          <span><i style="background:#b45309;border:2px solid #f59e0b"></i>Habsburg Union</span>
-          <span><i style="background:#0d9488"></i>Dutch Republic (Eliz.)</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:12px;color:var(--text-muted);">
+          <span>Select any numbered marker (1–9) — or choose a realm below.</span>
+          <button class="pill-btn" style="font-size:11.5px;padding:4px 10px;" onclick="openLightbox('${mf.file}','${mf.label}')">🔍 Zoom Full Map</button>
         </div>
 
         <div class="eu-quick-pills">
-          ${cKeys.map(k => `<button class="eu-c-pill ${k===selKey?'active':''}" onclick="setMapCountry('${k}')">${cur.countries[k].name.split('(')[0].trim()}</button>`).join('')}
+          ${pins.map(p => `<button class="eu-c-pill ${p.key===selKey?'active':''}" onclick="setMapCountry('${p.key}')"><strong>${p.num}.</strong> ${cur.countries[p.key].name.split('(')[0].trim()}</button>`).join('')}
         </div>
       </div>
 
@@ -1444,10 +1393,120 @@ function renderHistoriography() {
     </div>`;
 }
 
+let pqState = { mode: 'toolkit', filterYr: 'ALL', idx: 0, flipped: false, order: null };
+
+function getPqDeck() {
+  const all = APP_DATA.pastQuestionCards || [];
+  let list = all.filter(c => pqState.filterYr === 'ALL' || c.yr === pqState.filterYr);
+  if (pqState.order && pqState.order.length === list.length) {
+    const byId = {}; list.forEach(c => byId[c.id] = c);
+    const mapped = pqState.order.map(id => byId[id]).filter(Boolean);
+    if (mapped.length === list.length) return mapped;
+  }
+  return list;
+}
+function setExamMode(m) { pqState.mode = m; pqState.flipped = false; renderExams(pqState.filterYr); }
+function setPqFilter(yr) { pqState.filterYr = yr; pqState.idx = 0; pqState.flipped = false; pqState.order = null; renderExams(yr); }
+function flipPqCard() { pqState.flipped = !pqState.flipped; renderExams(pqState.filterYr); }
+function stepPqCard(d) {
+  const deck = getPqDeck(); if (!deck.length) return;
+  pqState.idx = (pqState.idx + d + deck.length) % deck.length;
+  pqState.flipped = false; renderExams(pqState.filterYr);
+}
+function jumpPqCard(i) { pqState.idx = i; pqState.flipped = false; renderExams(pqState.filterYr); }
+function shufflePqDeck() {
+  const deck = getPqDeck().map(c => c.id);
+  for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  pqState.order = deck; pqState.idx = 0; pqState.flipped = false; renderExams(pqState.filterYr);
+}
+function togglePqMastered(id) {
+  state.pqMastered = state.pqMastered || {};
+  state.pqMastered[id] = !state.pqMastered[id];
+  saveState(); renderExams(pqState.filterYr);
+}
+
 function renderExams(filterYr = 'ALL') {
+  pqState.filterYr = filterYr;
   document.getElementById('crumb').textContent = 'Exam Skills & Verified Past Questions';
+  const hasPqCards = Array.isArray(APP_DATA.pastQuestionCards) && APP_DATA.pastQuestionCards.length > 0;
+  const modeBar = hasPqCards ? `
+    <div class="exam-mode-bar">
+      <button class="exam-mode-btn ${pqState.mode==='toolkit'?'active':''}" onclick="setExamMode('toolkit')">📚 Exam Toolkit, Skeleton Plans &amp; Past Papers</button>
+      <button class="exam-mode-btn ${pqState.mode==='flashcards'?'active':''}" onclick="setExamMode('flashcards')">🃏 Past-Question Flashcards (Key Terms, Criteria &amp; Themes · ${APP_DATA.pastQuestionCards.length})</button>
+    </div>` : '';
+
+  if (hasPqCards && pqState.mode === 'flashcards') {
+    const deck = getPqDeck();
+    if (pqState.idx >= deck.length) pqState.idx = 0;
+    const card = deck[pqState.idx];
+    state.pqMastered = state.pqMastered || {};
+    const mastCnt = deck.filter(c => state.pqMastered[c.id]).length;
+    const isMast = card && !!state.pqMastered[card.id];
+
+    const cardBody = !card ? '<p>No cards for this filter.</p>' : (!pqState.flipped ? `
+      <div class="pq-card-stage" onclick="flipPqCard()">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <div><span class="badge">${card.year} · ${card.q}</span> <span class="badge">${card.yr}</span> <span class="badge">${card.theme}</span></div>
+          <span style="font-size:12px;font-weight:800;color:var(--text-muted);">FRONT · Card ${pqState.idx+1} of ${deck.length}</span>
+        </div>
+        <h2 style="margin:6px 0 12px;font-size:1.3em;line-height:1.4;">${card.question}</h2>
+        <div class="pq-prompt-box">
+          <strong>🧠 Self-Test Prompt (Think before flipping!):</strong>
+          <ol style="margin:6px 0 0;padding-left:1.3em;">
+            <li>What are the <strong>key evaluative term(s)</strong> in this question, and what <strong>criteria</strong> would you apply to test the statement?</li>
+            <li>What <strong>3–4 logical, analytical themes</strong> would you use to structure an A* essay?</li>
+          </ol>
+        </div>
+        <div style="margin-top:16px;text-align:center;font-size:12.5px;font-weight:700;color:var(--accent);">👆 Tap anywhere on this card to reveal possible criteria &amp; themes</div>
+      </div>` : `
+      <div class="pq-card-stage back" onclick="flipPqCard()">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <div><span class="badge">${card.year} · ${card.q}</span> <span class="badge">${card.theme}</span></div>
+          <span style="font-size:12px;font-weight:800;color:#059669;">BACK · Possible A* Criteria &amp; Themes</span>
+        </div>
+        <div style="font-size:.9em;color:var(--text-muted);margin-bottom:10px;font-style:italic;">${card.question}</div>
+        <div class="pq-sec-title">🔑 Key Evaluative Terms</div>
+        <div>${(card.keyTerms||[]).map(t => `<span class="pq-term-pill">${t}</span>`).join('')}</div>
+        <div class="pq-sec-title">📏 Possible Criteria to Test the Statement</div>
+        <ul style="margin:0 0 8px;padding-left:1.35em;">${(card.criteria||[]).map(c => `<li style="margin-bottom:4px;">${c}</li>`).join('')}</ul>
+        <div class="pq-sec-title">📐 Logical A* Essay Themes</div>
+        <ul style="margin:0 0 8px;padding-left:1.35em;">${(card.themes||[]).map(t => `<li style="margin-bottom:4px;">${t}</li>`).join('')}</ul>
+        <div class="pq-judge"><strong>⚖️ A* Judgement Hook:</strong> ${card.judgementHook}</div>
+        <div style="margin-top:12px;text-align:center;font-size:12px;color:var(--text-muted);">👆 Tap card to flip back to the question</div>
+      </div>`);
+
+    document.getElementById('app').innerHTML = modeBar + `
+      <div class="prose-card" id="ttsTarget">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div>
+            <h1 style="margin:0 0 4px;font-size:1.45em;">🃏 Past-Question Deconstruction Flashcards</h1>
+            <div style="font-size:.9em;color:var(--text-muted);">Mastered: <strong>${mastCnt} / ${deck.length}</strong> past questions</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="pill-btn ${filterYr==='ALL'?'primary':''}" onclick="setPqFilter('ALL')">All</button>
+            <button class="pill-btn ${filterYr==='Y12'?'primary':''}" onclick="setPqFilter('Y12')">Y12</button>
+            <button class="pill-btn ${filterYr==='Y13'?'primary':''}" onclick="setPqFilter('Y13')">Y13</button>
+            <button class="pill-btn" onclick="shufflePqDeck()">🔀 Shuffle</button>
+          </div>
+        </div>
+        ${cardBody}
+        <div class="pq-nav-row">
+          <button class="pill-btn" onclick="stepPqCard(-1)">← Previous Question</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="pill-btn primary" onclick="flipPqCard()">🔄 Flip Card</button>
+            ${card ? `<button class="pill-btn" style="${isMast?'background:#d1fae5;color:#047857;border-color:#059669;':''}" onclick="togglePqMastered('${card.id}')">${isMast?'✓ Mastered':'○ Mark Mastered'}</button>` : ''}
+          </div>
+          <button class="pill-btn" onclick="stepPqCard(1)">Next Question →</button>
+        </div>
+        <div class="pq-idx-grid">
+          ${deck.map((c, i) => `<button class="pq-idx-btn ${i===pqState.idx?'cur':(state.pqMastered[c.id]?'done':'')}" onclick="jumpPqCard(${i})">${i+1}. ${c.year}</button>`).join('')}
+        </div>
+      </div>`;
+    return;
+  }
+
   const qs = APP_DATA.pastQuestions.filter(q => filterYr === 'ALL' || q.yr === filterYr);
-  document.getElementById('app').innerHTML = `
+  document.getElementById('app').innerHTML = modeBar + `
     <div class="prose-card" style="margin-bottom:20px;" id="ttsTarget">
       <h1 style="margin-top:0;">AQA 7042/1C Exam Skills Toolkit (AO3 &amp; Breadth)</h1>
       ${APP_DATA.examToolkit}
