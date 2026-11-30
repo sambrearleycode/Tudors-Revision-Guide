@@ -7,7 +7,7 @@ Interactive, accessibility-first revision web app companion for **Fine Arts Coll
 ## Features
 - **Complete 2026–27 Specification Coverage:** 24 subtopics spanning Year 12 (Consolidation of the Tudor Dynasty: Henry VII & Henry VIII, 1485–1547) and Year 13 (Turmoil & Triumph: Mid-Tudor Crisis & Elizabeth I, 1547–1603).
 - **Active Recall & Exam Practice:** 481 comprehension recall checks, 384 multiple-choice questions, and 385 interactive flashcards.
-- **Visual & Archive Support:** 9 verified contemporary Tudor portraits and historical artworks (with tap-to-zoom lightbox) and 5 custom visual diagrams/timelines.
+- **Visual & Archive Support:** 9 verified contemporary Tudor portraits and historical artworks (with tap-to-zoom lightbox), 5 custom visual diagrams/timelines, an **Interactive 5-Monarch Europe Foreign Policy Map (1485–1603)** tracking England's changing relations with 9 European powers (including Brittany's absorption, Burgundy → Charles V's HRE → Philip II's Spain → Dutch Revolt split, and a 5-reign comparison view), and an **Interactive Foreign Relations Line Graph** plotting warmth/hostility (`+4` Formal Alliance to `-4` Outright War) with multi-country overlays and 161 clickable hinge-event nodes.
 - **Built-in Accessibility & Dyslexia-Friendly Toolkit:**
   - Switchable fonts (**OpenDyslexic**, **Lexend**, **Atkinson Hyperlegible**, and standard sans-serif)
   - 5 tinted colour overlays (Cream, Blue, Mint, Rose, Dark Mode)
@@ -36,5 +36,5 @@ Interactive, accessibility-first revision web app companion for **Fine Arts Coll
 ---
 
 ## Credits & Copyright
-- **Revision Content & Web App:** © Sam Brearley. All rights reserved. Provided free for educational use by students; please do not redistribute or republish commercially without permission.
+- **Revision Content & Web App:** © Fine Arts College History Department. All rights reserved. Provided free for educational use by students; please do not redistribute or republish commercially without permission.
 - **Historical Artworks:** Public Domain portraits and engravings via Wikimedia Commons; individual attributions appear beneath each image in the app.

@@ -401,6 +401,73 @@ body {
   .main { margin: 0 !important; }
   .prose-card { border: none; box-shadow: none; padding: 0; }
 }
+
+/* Interactive Tudor Europe Map Styles */
+:root { --eu-sea: #dbeafe; --eu-sea-txt: #1e3a8a; }
+[data-theme="dark"] { --eu-sea: #0f2942; --eu-sea-txt: #93c5fd; }
+[data-theme="cream"] { --eu-sea: #e6eef5; }
+.eu-monarch-bar { display:grid; grid-template-columns:repeat(5, 1fr); gap:7px; margin:14px 0 12px; }
+@media (max-width:740px) { .eu-monarch-bar { grid-template-columns:repeat(2, 1fr); } }
+.eu-m-btn {
+  border:1.5px solid var(--border); background:var(--surface-2); color:var(--text);
+  border-radius:11px; padding:9px 8px; cursor:pointer; font-family:inherit;
+  display:flex; flex-direction:column; align-items:center; gap:2px; transition:all .15s;
+}
+.eu-m-btn strong { font-size:13px; }
+.eu-m-btn span { font-size:11px; opacity:.8; }
+.eu-m-btn:hover { border-color:var(--accent); }
+.eu-m-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:0 3px 10px rgba(0,0,0,.14); }
+.eu-dynastic-banner {
+  background:var(--accent-soft); border-left:4px solid var(--accent);
+  border-radius:9px; padding:10px 14px; font-size:.9em; line-height:1.45;
+}
+.eu-layout { display:grid; grid-template-columns:1.12fr 1fr; gap:16px; align-items:start; }
+@media (max-width:960px) { .eu-layout { grid-template-columns:1fr; } }
+.eu-svg-wrap svg { width:100%; height:auto; display:block; }
+.eu-region { cursor:pointer; transition:opacity .15s, filter .15s; }
+.eu-region:hover { opacity:.9; filter:brightness(1.08); }
+.eu-region.selected { filter:drop-shadow(0 0 6px rgba(15,23,42,.5)); }
+.eu-legend { display:flex; flex-wrap:wrap; gap:10px; font-size:11.5px; color:var(--text-muted); margin-top:10px; }
+.eu-legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:middle; }
+.eu-quick-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.eu-c-pill {
+  border:1px solid var(--border); background:var(--surface-2); color:var(--text);
+  font-family:inherit; font-size:12px; font-weight:700; padding:5px 10px; border-radius:999px; cursor:pointer;
+}
+.eu-c-pill.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+.eu-badge { display:inline-block; font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:999px; text-transform:uppercase; letter-spacing:.04em; }
+.eu-sec { margin-bottom:14px; }
+.eu-sec h4 { margin:0 0 5px; font-size:.98em; color:var(--accent); }
+.eu-sec li { margin-bottom:5px; font-size:.93em; }
+.eu-cc-box { background:var(--surface-2); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:10px; padding:11px 14px; font-size:.91em; }
+.eu-compare-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px 22px; margin-top:16px; box-shadow:var(--shadow); }
+.eu-compare-grid { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; }
+@media (max-width:960px) { .eu-compare-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media (max-width:540px) { .eu-compare-grid { grid-template-columns:1fr; } }
+.eu-cmp-col {
+  background:var(--surface-2); border:1.5px solid var(--border); border-radius:11px;
+  padding:11px 12px; cursor:pointer; transition:border-color .15s;
+}
+.eu-cmp-col.active { border-color:var(--accent); background:var(--surface); box-shadow:var(--shadow); }
+.fp-map-cta {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  background:var(--accent-soft); border:1.5px solid var(--accent); border-radius:12px;
+  padding:12px 16px; margin:0 0 18px;
+}
+.fp-hub-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+.fp-hub-tab {
+  border:1.5px solid var(--border); background:var(--surface); color:var(--text-muted);
+  font-family:inherit; font-size:14px; font-weight:800; padding:11px 14px; border-radius:12px; cursor:pointer;
+}
+.fp-hub-tab.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:var(--shadow); }
+.fp-chip {
+  border:1.5px solid var(--border); background:var(--surface); font-family:inherit;
+  font-size:12px; font-weight:800; padding:5px 11px; border-radius:999px; cursor:pointer; transition:all .12s;
+}
+.fp-node { cursor:pointer; }
+.fp-node circle { transition:r .12s; filter:drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+.fp-node:hover circle { r:7.5; }
+
 </style>
 </head>
 <body>
@@ -540,6 +607,7 @@ function renderNav() {
   const hubs = [
     { type:'dashboard', icon:'📊', label:'Revision Dashboard' },
     { type:'timeline', icon:'🗓️', label:'Master Timeline (1485–1603)' },
+    { type:'europemap', icon:'🗺️', label:'Europe Map & Relations Graph' },
     { type:'breadth', icon:'🧭', label:'Breadth Matrices (1485–1603)' },
     { type:'historiography', icon:'📚', label:'A* Historiography Hub' },
     { type:'exams', icon:'🎯', label:'Exam Skills & Past Questions' }
@@ -587,6 +655,7 @@ function renderDashboard(ragOnly = 'ALL') {
       <p>Interactive 2026–2027 Revision Companion · Full A* content, sub-topic quizzes, flashcards, verified 2017–2025 past questions &amp; dyslexia-friendly controls.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <button class="pill-btn" style="background:#fff;color:#4f46e5;border:none;font-weight:700;" onclick="openSubtopic('${subs[0]?subs[0].id:'1A'}')">Start Revising →</button>
+        <button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('europemap')">🗺️ Europe Map &amp; Graph</button>
         <button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('exams')">🎯 Exam Skills &amp; Past Papers</button>
       </div>
     </div>
@@ -876,6 +945,7 @@ function openView(type) {
   renderNav();
   if (type === 'dashboard') renderDashboard();
   else if (type === 'timeline') renderTimeline();
+  else if (type === 'europemap') renderEuropeMap();
   else if (type === 'breadth') renderBreadth();
   else if (type === 'historiography') renderHistoriography();
   else if (type === 'exams') renderExams();
@@ -894,6 +964,467 @@ function renderTimeline() {
       ${APP_DATA.timelineY13}
     </div>`;
 }
+
+/* Interactive 5-Monarch Tudor Europe Foreign Policy Map & Line Graph Hub (1485–1603) */
+let mapState = { tab: 'map', monarch: 'h7', country: 'france', compareAll: false };
+
+function openEuropeMap(monarchId, countryId, tab) {
+  if (monarchId) { mapState.monarch = monarchId; if (typeof graphState !== 'undefined') graphState.reign = monarchId; }
+  if (countryId) mapState.country = countryId;
+  if (tab) mapState.tab = tab;
+  openView('europemap');
+}
+function setEuropeHubTab(t) {
+  mapState.tab = t;
+  renderEuropeHub();
+}
+function setMapMonarch(m) {
+  mapState.monarch = m;
+  if (typeof graphState !== 'undefined') graphState.reign = m;
+  renderEuropeHub();
+}
+function setMapCountry(c) {
+  mapState.country = c;
+  renderEuropeHub();
+}
+function toggleMapCompare() {
+  mapState.compareAll = !mapState.compareAll;
+  renderEuropeHub();
+}
+function renderEuropeMap() { renderEuropeHub(); }
+function renderEuropeHub() {
+  document.getElementById('crumb').textContent = mapState.tab === 'graph'
+    ? 'Foreign Relations Line Graph (1485–1603)'
+    : 'Interactive Europe Foreign Policy Map (1485–1603)';
+  const tabsHtml = `<div class="fp-hub-tabs">
+    <button class="fp-hub-tab ${mapState.tab==='map'?'active':''}" onclick="setEuropeHubTab('map')">🗺️ Interactive Europe Map</button>
+    <button class="fp-hub-tab ${mapState.tab==='graph'?'active':''}" onclick="setEuropeHubTab('graph')">📈 Foreign Relations Line Graph</button>
+  </div>`;
+  if (mapState.tab === 'graph') {
+    document.getElementById('app').innerHTML = tabsHtml + renderForeignGraphHtml();
+    return;
+  }
+  renderEuropeMapInner(tabsHtml);
+}
+
+function renderEuropeMapInner(tabsHtml) {
+  const M = APP_DATA.europeMap;
+  if (!M) { document.getElementById('app').innerHTML = '<div class="prose-card">Map data loading...</div>'; return; }
+  const order = ['h7','h8','e6','m1','e1'];
+  const cur = M[mapState.monarch] || M.h7;
+  const cKeys = ['england','ireland','scotland','brittany','france','burgundy','spain','hre','papacy'];
+  const selKey = cur.countries[mapState.country] ? mapState.country : 'france';
+  const sel = cur.countries[selKey];
+
+  const col = (k) => (cur.countries[k] && cur.countries[k].mapColor) || '#64748b';
+  const isSel = (k) => k === selKey;
+  const strokeFor = (k) => isSel(k) ? '#0f172a' : (cur.habsburgUnion === 'charles5' && (k==='spain'||k==='burgundy'||k==='hre') ? '#f59e0b' : (cur.habsburgUnion === 'philip2' && (k==='spain'||k==='burgundy') ? '#f59e0b' : '#ffffff'));
+  const swFor = (k) => isSel(k) ? '3.5' : (cur.habsburgUnion !== 'none' && (k==='spain'||k==='burgundy'||(cur.habsburgUnion==='charles5'&&k==='hre')) ? '2.6' : '1.6');
+
+  const brittanyFill = cur.brittanyIndependent ? col('brittany') : col('france');
+  const brittanyDash = cur.brittanyIndependent ? '' : '4,3';
+
+  const statusColors = {
+    home:     { bg:'#ffe4e6', fg:'#9f1239' },
+    ally:     { bg:'#d1fae5', fg:'#047857' },
+    rival:    { bg:'#fee2e2', fg:'#b91c1c' },
+    shifting: { bg:'#fef3c7', fg:'#b45309' },
+    union:    { bg:'#ffedd5', fg:'#9a3412' },
+    absorbed: { bg:'#e2e8f0', fg:'#334155' }
+  };
+  const sc = statusColors[sel.status] || statusColors.shifting;
+
+  // Dynamic Burgundy SVG geometry (single block vs split North/South under Elizabeth I)
+  const burgundySvg = cur.dutchSplit ? `
+    <g class="eu-region ${isSel('burgundy')?'selected':''}" onclick="setMapCountry('burgundy')">
+      <title>United Provinces (Northern Netherlands) &amp; Spanish Netherlands (South)</title>
+      <path d="M 358,154 L 398,148 L 408,176 L 368,184 L 350,174 Z" fill="#0d9488" stroke="${isSel('burgundy')?'#0f172a':'#ffffff'}" stroke-width="${isSel('burgundy')?'3.5':'1.8'}"/>
+      <path d="M 350,174 L 368,184 L 408,176 L 414,204 L 372,216 L 344,198 Z" fill="#dc2626" stroke="${isSel('burgundy')?'#0f172a':'#f59e0b'}" stroke-width="${isSel('burgundy')?'3.5':'2.4'}"/>
+      <text x="380" y="168" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">DUTCH REP.</text>
+      <text x="380" y="198" text-anchor="middle" fill="#fff" font-size="8" font-weight="800">SP. NETH.</text>
+    </g>` : `
+    <g class="eu-region ${isSel('burgundy')?'selected':''}" onclick="setMapCountry('burgundy')">
+      <title>Burgundy / Low Countries</title>
+      <path d="M 358,154 L 398,148 L 414,204 L 372,216 L 344,198 Z" fill="${col('burgundy')}" stroke="${strokeFor('burgundy')}" stroke-width="${swFor('burgundy')}"/>
+      <text x="380" y="182" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800">${cur.id==='h7'?'BURGUNDY':(cur.id==='m1'?'SP. NETH.':'LOW CO.')}</text>
+      <text x="380" y="194" text-anchor="middle" fill="rgba(255,255,255,.92)" font-size="7.8" font-weight="700">${cur.id==='h7'?'(Low Countries)':(cur.id==='m1'?'(Philip II)':'(Charles V)')}</text>
+    </g>`;
+
+  // Habsburg dynastic link arcs
+  let habsburgArcs = '';
+  if (cur.habsburgUnion === 'charles5') {
+    habsburgArcs = `
+      <path d="M 225,392 Q 335,340 385,208" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="5,4" opacity="0.9"/>
+      <path d="M 412,186 L 456,205" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="5,4" opacity="0.9"/>`;
+  } else if (cur.habsburgUnion === 'philip2' || cur.habsburgUnion === 'philip2_split') {
+    habsburgArcs = `
+      <path d="M 225,392 Q 335,340 382,208" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="5,4" opacity="0.95"/>`;
+  }
+
+  // Calais marker
+  const calaisSvg = cur.calaisEnglish ? `
+    <g class="eu-region" onclick="setMapCountry('england')">
+      <circle cx="316" cy="204" r="6" fill="#9f1239" stroke="#fde68a" stroke-width="2"/>
+      <text x="316" y="194" text-anchor="middle" fill="#9f1239" font-size="8.5" font-weight="800">Calais (Eng)</text>
+    </g>` : `
+    <g class="eu-region" onclick="setMapCountry('france')">
+      <circle cx="316" cy="204" r="5" fill="#475569" stroke="#fff" stroke-width="1.5"/>
+      <text x="316" y="194" text-anchor="middle" fill="#475569" font-size="8" font-weight="700">Calais (Lost 1558)</text>
+    </g>`;
+
+  const compareHtml = mapState.compareAll ? `
+    <div class="eu-compare-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <h3 style="margin:0;">🔄 1485–1603 Change &amp; Continuity: ${sel.name.split('(')[0].trim()} Across All 5 Tudor Reigns</h3>
+        <button class="pill-btn" onclick="toggleMapCompare()">Hide Comparison ✕</button>
+      </div>
+      <div class="eu-compare-grid">
+        ${order.map(mid => {
+          const rm = M[mid];
+          const rc = rm.countries[selKey];
+          const rsc = statusColors[rc.status] || statusColors.shifting;
+          return `<div class="eu-cmp-col ${mid===mapState.monarch?'active':''}" onclick="setMapMonarch('${mid}')">
+            <div style="font-weight:800;font-size:13px;color:var(--accent);">${rm.name} (${rm.years})</div>
+            <div style="margin:4px 0 6px;"><span class="eu-badge" style="background:${rsc.bg};color:${rsc.fg};">${rc.statusLabel}</span></div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;"><strong>Ruler:</strong> ${rc.ruler}</div>
+            <div style="font-size:12.5px;line-height:1.45;">${rc.changeContinuity}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>` : '';
+
+  document.getElementById('app').innerHTML = tabsHtml + `
+    <div class="prose-card" style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+        <div>
+          <span class="badge" style="margin-bottom:6px;">AQA 7042/1C · Breadth Study Foreign Policy</span>
+          <h1 style="margin:0 0 6px;font-size:1.5em;">Interactive Map of Tudor Europe (1485–1603)</h1>
+          <p style="margin:0;color:var(--text-muted);font-size:.94em;">Switch monarchs to watch European borders and dynastic unions shift (including Brittany's absorption, Burgundy passing from Habsburg HRE to Spain, and the Dutch Revolt), then click any power for A* analysis.</p>
+        </div>
+      </div>
+
+      <div class="eu-monarch-bar">
+        ${order.map(mid => `<button class="eu-m-btn ${mid===mapState.monarch?'active':''}" onclick="setMapMonarch('${mid}')"><strong>${M[mid].name}</strong><span>${M[mid].years}</span></button>`).join('')}
+      </div>
+
+      <div class="eu-dynastic-banner">
+        <strong>👑 ${cur.name} (${cur.years}):</strong> ${cur.dynasticBanner}
+      </div>
+      <p style="margin:8px 0 0;font-size:.93em;color:var(--text);">${cur.overview}</p>
+    </div>
+
+    <div class="eu-layout">
+      <div class="prose-card" style="padding:16px;">
+        <div class="eu-svg-wrap">
+          <svg viewBox="0 0 740 500" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="740" height="500" rx="12" fill="var(--eu-sea)"/>
+            <!-- Subtle Map Grid & Compass -->
+            <text x="18" y="28" fill="var(--eu-sea-txt)" font-size="11" font-weight="800" letter-spacing="0.06em">EUROPE IN THE REIGN OF ${cur.name.toUpperCase()} (${cur.years})</text>
+            <text x="18" y="44" fill="var(--eu-sea-txt)" font-size="9.5">Click any country to inspect power, relations &amp; treaties</text>
+            <text x="92" y="295" fill="var(--eu-sea-txt)" font-size="10" font-style="italic" opacity="0.7">ATLANTIC OCEAN</text>
+            <text x="355" y="102" fill="var(--eu-sea-txt)" font-size="9.5" font-style="italic" opacity="0.7">NORTH SEA</text>
+            <text x="415" y="455" fill="var(--eu-sea-txt)" font-size="10" font-style="italic" opacity="0.7">MEDITERRANEAN SEA</text>
+
+            <!-- IRELAND -->
+            <g class="eu-region ${isSel('ireland')?'selected':''}" onclick="setMapCountry('ireland')">
+              <title>Ireland</title>
+              <path d="M 118,124 L 154,116 L 166,142 L 156,178 L 122,188 L 106,162 Z" fill="${col('ireland')}" stroke="${strokeFor('ireland')}" stroke-width="${swFor('ireland')}"/>
+              <text x="136" y="156" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">IRELAND</text>
+            </g>
+
+            <!-- SCOTLAND -->
+            <g class="eu-region ${isSel('scotland')?'selected':''}" onclick="setMapCountry('scotland')">
+              <title>Scotland</title>
+              <path d="M 192,42 L 244,48 L 254,84 L 236,112 L 194,110 L 182,80 Z" fill="${col('scotland')}" stroke="${strokeFor('scotland')}" stroke-width="${swFor('scotland')}"/>
+              <text x="218" y="83" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">SCOTLAND</text>
+            </g>
+
+            <!-- ENGLAND & WALES -->
+            <g class="eu-region ${isSel('england')?'selected':''}" onclick="setMapCountry('england')">
+              <title>England &amp; Wales</title>
+              <path d="M 194,110 L 236,112 L 268,144 L 284,174 L 254,196 L 186,204 L 178,176 L 198,158 L 184,136 Z" fill="${col('england')}" stroke="${strokeFor('england')}" stroke-width="${swFor('england')}"/>
+              <text x="228" y="160" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">ENGLAND</text>
+              <text x="228" y="173" text-anchor="middle" fill="rgba(255,255,255,.9)" font-size="8.5" font-weight="700">&amp; WALES</text>
+            </g>
+
+            <!-- FRANCE -->
+            <g class="eu-region ${isSel('france')?'selected':''}" onclick="setMapCountry('france')">
+              <title>France</title>
+              <path d="M 256,222 L 320,204 L 344,198 L 372,216 L 396,246 L 404,310 L 368,354 L 306,364 L 246,356 L 238,298 L 254,264 Z" fill="${col('france')}" stroke="${strokeFor('france')}" stroke-width="${swFor('france')}"/>
+              <text x="322" y="292" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">FRANCE</text>
+            </g>
+
+            <!-- BRITTANY (Independent 1485, absorbed into France post-1491) -->
+            <g class="eu-region ${isSel('brittany')?'selected':''}" onclick="setMapCountry('brittany')">
+              <title>Brittany</title>
+              <path d="M 194,244 L 254,226 L 256,264 L 214,274 L 190,260 Z" fill="${brittanyFill}" stroke="${strokeFor('brittany')}" stroke-width="${swFor('brittany')}" stroke-dasharray="${brittanyDash}"/>
+              <text x="224" y="254" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">BRITTANY</text>
+            </g>
+
+            <!-- BURGUNDY / LOW COUNTRIES / DUTCH REPUBLIC -->
+            ${burgundySvg}
+
+            <!-- HOLY ROMAN EMPIRE -->
+            <g class="eu-region ${isSel('hre')?'selected':''}" onclick="setMapCountry('hre')">
+              <title>Holy Roman Empire</title>
+              <path d="M 412,116 L 560,104 L 622,148 L 636,248 L 578,308 L 494,306 L 424,290 L 404,246 L 414,204 L 398,148 Z" fill="${col('hre')}" stroke="${strokeFor('hre')}" stroke-width="${swFor('hre')}"/>
+              <text x="518" y="205" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="800">HOLY ROMAN</text>
+              <text x="518" y="222" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="800">EMPIRE</text>
+              <text x="518" y="238" text-anchor="middle" fill="rgba(255,255,255,.88)" font-size="9" font-weight="700">${cur.id==='h7'?'(Maximilian I)':(cur.habsburgUnion==='charles5'?'(Charles V)':(cur.id==='m1'?'(Ferdinand I)':'(Austrian Habsburgs)'))}</text>
+            </g>
+
+            <!-- SPAIN (Castile & Aragon) -->
+            <g class="eu-region ${isSel('spain')?'selected':''}" onclick="setMapCountry('spain')">
+              <title>Spain</title>
+              <path d="M 142,354 L 246,356 L 306,364 L 298,426 L 234,474 L 146,472 L 122,424 Z" fill="${col('spain')}" stroke="${strokeFor('spain')}" stroke-width="${swFor('spain')}"/>
+              <text x="214" y="414" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">SPAIN</text>
+              <text x="214" y="429" text-anchor="middle" fill="rgba(255,255,255,.9)" font-size="9" font-weight="700">${cur.id==='h7'?'(Castile &amp; Aragon)':(cur.habsburgUnion==='charles5'?'(Charles V)':'(Philip II)')}</text>
+            </g>
+
+            <!-- PAPACY / ITALY -->
+            <g class="eu-region ${isSel('papacy')?'selected':''}" onclick="setMapCountry('papacy')">
+              <title>The Papacy / Papal States</title>
+              <path d="M 468,312 L 516,314 L 566,380 L 606,434 L 584,458 L 542,418 L 494,368 L 460,342 Z" fill="${col('papacy')}" stroke="${strokeFor('papacy')}" stroke-width="${swFor('papacy')}"/>
+              <circle cx="526" cy="382" r="5" fill="#fde68a" stroke="#0f172a" stroke-width="1.5"/>
+              <text x="530" y="370" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">PAPACY</text>
+              <text x="526" y="398" text-anchor="middle" fill="#fde68a" font-size="8.5" font-weight="800">Rome</text>
+            </g>
+
+            ${habsburgArcs}
+            ${calaisSvg}
+          </svg>
+        </div>
+
+        <div class="eu-legend">
+          <span><i style="background:#9f1239"></i>England</span>
+          <span><i style="background:#047857"></i>Ally</span>
+          <span><i style="background:#dc2626"></i>Rival / War</span>
+          <span><i style="background:#d97706"></i>Shifting / Tenuous</span>
+          <span><i style="background:#b45309;border:2px solid #f59e0b"></i>Habsburg Union</span>
+          <span><i style="background:#0d9488"></i>Dutch Republic (Eliz.)</span>
+        </div>
+
+        <div class="eu-quick-pills">
+          ${cKeys.map(k => `<button class="eu-c-pill ${k===selKey?'active':''}" onclick="setMapCountry('${k}')">${cur.countries[k].name.split('(')[0].trim()}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="prose-card" id="ttsTarget">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <span class="eu-badge" style="background:${sc.bg};color:${sc.fg};">${sel.statusLabel}</span>
+          <button class="pill-btn ${mapState.compareAll?'primary':''}" onclick="toggleMapCompare()">🔄 Compare All 5 Reigns</button>
+        </div>
+        <h2 style="margin:0 0 4px;">${sel.name}</h2>
+        <div style="font-size:.9em;color:var(--text-muted);margin-bottom:14px;"><strong>Ruler(s):</strong> ${sel.ruler}</div>
+
+        <div class="eu-sec">
+          <h4>🏛️ Nature &amp; Power (${cur.years.split('–')[0]})</h4>
+          <p style="margin:0;">${sel.nature}</p>
+        </div>
+
+        <div class="eu-sec">
+          <h4>⚔️ Relationship with England (${cur.name})</h4>
+          <ul style="margin:0;padding-left:1.3em;">${sel.relationship.map(x => `<li>${x}</li>`).join('')}</ul>
+        </div>
+
+        <div class="eu-sec">
+          <h4>🕸️ European Interrelationships</h4>
+          <p style="margin:0;">${sel.interrelationships}</p>
+        </div>
+
+        <div class="eu-cc-box">
+          <strong>🎓 AQA 1C Change &amp; Continuity Takeaway:</strong> ${sel.changeContinuity}
+        </div>
+      </div>
+    </div>
+
+    ${compareHtml}
+  `;
+}
+
+
+/* Interactive Foreign Relations Warmth–Hostility Line Graph (1485–1603) */
+let graphState = {
+  reign: 'h7',
+  activePowers: { france: true, spain: true, scotland: false, burgundy: true, hre: false, papacy: false },
+  selectedNode: null // { powerId, idx, reignId }
+};
+
+function setGraphReign(r) {
+  graphState.reign = r;
+  graphState.selectedNode = null;
+  if (r !== 'all') mapState.monarch = r;
+  renderEuropeHub();
+}
+function toggleGraphPower(pid) {
+  graphState.activePowers[pid] = !graphState.activePowers[pid];
+  renderEuropeHub();
+}
+function setGraphPreset(preset) {
+  const all = ['france','spain','scotland','burgundy','hre','papacy'];
+  all.forEach(p => graphState.activePowers[p] = false);
+  if (preset === 'all') all.forEach(p => graphState.activePowers[p] = true);
+  else if (preset === 'fs') { graphState.activePowers.france = true; graphState.activePowers.spain = true; }
+  else if (preset === 'tri') { graphState.activePowers.france = true; graphState.activePowers.spain = true; graphState.activePowers.burgundy = true; }
+  else if (preset === 'rel') { graphState.activePowers.papacy = true; graphState.activePowers.spain = true; graphState.activePowers.scotland = true; }
+  renderEuropeHub();
+}
+function selectGraphNode(pid, idx, rid) {
+  graphState.selectedNode = { powerId: pid, idx: idx, reignId: rid };
+  renderEuropeHub();
+}
+
+function renderForeignGraphHtml() {
+  const G = APP_DATA.fpGraph;
+  if (!G) return '<div class="prose-card">Graph data loading...</div>';
+  const rOrder = ['h7','h8','e6','m1','e1'];
+  const isAll = (graphState.reign === 'all');
+  const minY = isAll ? 1485 : G.reigns[graphState.reign].start;
+  const maxY = isAll ? 1603 : G.reigns[graphState.reign].end;
+  const span = Math.max(1, maxY - minY);
+
+  const W = 780, H = 400;
+  const padL = 132, padR = 24, padT = 26, padB = 46;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const xOf = (yr) => padL + ((yr - minY) / span) * plotW;
+  const yOf = (sc) => padT + ((4 - sc) / 8) * plotH;
+
+  // Horizontal grid lines (+4 to -4)
+  let gridSvg = '';
+  for (let sc = 4; sc >= -4; sc--) {
+    const y = yOf(sc);
+    const isZero = (sc === 0);
+    const stroke = isZero ? 'var(--text-muted)' : 'var(--border)';
+    const dash = isZero ? '' : '3,3';
+    const lblColor = sc >= 3 ? '#047857' : (sc <= -3 ? '#dc2626' : 'var(--text-muted)');
+    gridSvg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="${stroke}" stroke-width="${isZero?1.6:1}" stroke-dasharray="${dash}"/>`;
+    gridSvg += `<text x="${padL-8}" y="${y+3.5}" text-anchor="end" fill="${lblColor}" font-size="9.5" font-weight="${isZero||Math.abs(sc)===4?'800':'600'}">${sc>0?'+'+sc:sc} · ${G.scaleLabels[String(sc)]}</text>`;
+  }
+
+  // Soft background zones (Alliance top, War bottom)
+  const zonesSvg = `
+    <rect x="${padL}" y="${padT}" width="${plotW}" height="${yOf(2)-padT}" fill="rgba(16,185,129,.07)"/>
+    <rect x="${padL}" y="${yOf(-2)}" width="${plotW}" height="${yOf(-4)-yOf(-2)}" fill="rgba(239,68,68,.07)"/>`;
+
+  // Reign boundary lines when viewing All Tudors (1485-1603)
+  let xTicksSvg = '';
+  if (isAll) {
+    const bounds = [{y:1485,l:'H7 (1485)'},{y:1509,l:'H8 (1509)'},{y:1547,l:'E6 (1547)'},{y:1553,l:'M1 (1553)'},{y:1558,l:'E1 (1558)'},{y:1603,l:'1603'}];
+    bounds.forEach((b, i) => {
+      const x = xOf(b.y);
+      xTicksSvg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="var(--border)" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+      xTicksSvg += `<text x="${x}" y="${H-padB+16}" text-anchor="${i===0?'start':(i===bounds.length-1?'end':'middle')}" fill="var(--text-muted)" font-size="9.5" font-weight="700">${b.l}</text>`;
+    });
+  } else {
+    const step = span <= 8 ? 1 : (span <= 25 ? 4 : 5);
+    for (let yr = minY; yr <= maxY; yr += step) {
+      const x = xOf(yr);
+      xTicksSvg += `<line x1="${x}" y1="${H-padB}" x2="${x}" y2="${H-padB+5}" stroke="var(--text-muted)" stroke-width="1.2"/>`;
+      xTicksSvg += `<text x="${x}" y="${H-padB+18}" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-weight="700">${yr}</text>`;
+    }
+    if ((maxY - minY) % step !== 0) {
+      const x = xOf(maxY);
+      xTicksSvg += `<text x="${x}" y="${H-padB+18}" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-weight="700">${maxY}</text>`;
+    }
+  }
+
+  // Build polylines & clickable inflection nodes for each active power
+  let linesSvg = '', nodesSvg = '';
+  let defaultNode = null;
+  G.powers.forEach(pw => {
+    if (!graphState.activePowers[pw.id]) return;
+    let pts = [];
+    if (isAll) {
+      rOrder.forEach(rid => {
+        (G.reigns[rid].series[pw.id] || []).forEach((pt, idx) => pts.push({ ...pt, _rid: rid, _idx: idx }));
+      });
+    } else {
+      (G.reigns[graphState.reign].series[pw.id] || []).forEach((pt, idx) => pts.push({ ...pt, _rid: graphState.reign, _idx: idx }));
+    }
+    if (!pts.length) return;
+    const poly = pts.map(p => `${xOf(p.year).toFixed(1)},${yOf(p.score).toFixed(1)}`).join(' ');
+    linesSvg += `<polyline points="${poly}" fill="none" stroke="${pw.color}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.92"/>`;
+    pts.forEach(p => {
+      const cx = xOf(p.year).toFixed(1), cy = yOf(p.score).toFixed(1);
+      const sel = graphState.selectedNode && graphState.selectedNode.powerId === pw.id && graphState.selectedNode.reignId === p._rid && graphState.selectedNode.idx === p._idx;
+      if (!defaultNode) defaultNode = { powerId: pw.id, idx: p._idx, reignId: p._rid, pt: p, pw };
+      nodesSvg += `<g class="fp-node ${sel?'selected':''}" onclick="selectGraphNode('${pw.id}',${p._idx},'${p._rid}')">
+        <title>${pw.name} (${p.dateLabel}): ${p.title} [${p.score>0?'+'+p.score:p.score}]</title>
+        <circle cx="${cx}" cy="${cy}" r="${sel?8:5.5}" fill="${sel?'#0f172a':pw.color}" stroke="#ffffff" stroke-width="${sel?2.8:2}"/>
+      </g>`;
+    });
+  });
+
+  // Resolve selected node details
+  let activeInfo = null;
+  if (graphState.selectedNode) {
+    const sn = graphState.selectedNode;
+    const pw = G.powers.find(x => x.id === sn.powerId);
+    const pt = G.reigns[sn.reignId] && G.reigns[sn.reignId].series[sn.powerId] && G.reigns[sn.reignId].series[sn.powerId][sn.idx];
+    if (pw && pt) activeInfo = { pw, pt, reignName: G.reigns[sn.reignId].name };
+  } else if (defaultNode) {
+    activeInfo = { pw: defaultNode.pw, pt: defaultNode.pt, reignName: G.reigns[defaultNode.reignId].name };
+  }
+
+  const hingeCard = activeInfo ? `
+    <div class="prose-card" style="border-left:5px solid ${activeInfo.pw.color};margin-top:14px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="eu-badge" style="background:${activeInfo.pw.color};color:#fff;">${activeInfo.pw.name}</span>
+          <span class="badge">${activeInfo.reignName} · ${activeInfo.pt.dateLabel}</span>
+        </div>
+        <span class="eu-badge" style="background:${activeInfo.pt.score>=2?'#d1fae5':(activeInfo.pt.score<=-2?'#fee2e2':'#fef3c7')};color:${activeInfo.pt.score>=2?'#047857':(activeInfo.pt.score<=-2?'#b91c1c':'#b45309')};">
+          Warmth Rating: ${activeInfo.pt.score>0?'+'+activeInfo.pt.score:activeInfo.pt.score} (${G.scaleLabels[String(activeInfo.pt.score)]})
+        </span>
+      </div>
+      <h3 style="margin:4px 0 8px;">📌 Hinge Event: ${activeInfo.pt.title}</h3>
+      <p style="margin:0 0 10px;">${activeInfo.pt.detail}</p>
+      <div class="eu-cc-box"><strong>🕸️ Ripple Effect on Wider Europe:</strong> ${activeInfo.pt.ripple}</div>
+    </div>` : '<div class="prose-card" style="margin-top:14px;">Toggle at least one foreign power above, then click any node on the graph to inspect the turning point.</div>';
+
+  return `
+    <div class="prose-card" style="margin-bottom:14px;">
+      <span class="badge" style="margin-bottom:6px;">AQA 7042/1C · Foreign Policy Turning Points</span>
+      <h1 style="margin:0 0 6px;font-size:1.5em;">Tudor Foreign Relations Over Time (Warmth–Hostility Graph)</h1>
+      <p style="margin:0;color:var(--text-muted);font-size:.93em;">Overlay two or more countries to see how rivalries and alliances shifted inversely across each reign—then <strong>click any node</strong> to inspect the hinge event and its ripple effect.</p>
+
+      <div class="eu-monarch-bar" style="grid-template-columns:repeat(6, 1fr);">
+        ${rOrder.map(rid => `<button class="eu-m-btn ${graphState.reign===rid?'active':''}" onclick="setGraphReign('${rid}')"><strong>${G.reigns[rid].name}</strong><span>${G.reigns[rid].start}–${G.reigns[rid].end}</span></button>`).join('')}
+        <button class="eu-m-btn ${isAll?'active':''}" onclick="setGraphReign('all')"><strong>All Tudors</strong><span>1485–1603</span></button>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;">
+        <span style="font-size:12px;font-weight:800;color:var(--text-muted);margin-right:4px;">OVERLAY POWERS:</span>
+        ${G.powers.map(pw => {
+          const on = !!graphState.activePowers[pw.id];
+          return `<button class="fp-chip ${on?'on':''}" style="${on?`background:${pw.color};border-color:${pw.color};color:#fff;`:`border-color:${pw.color};color:${pw.color};`}" onclick="toggleGraphPower('${pw.id}')">${on?'✓ ':''}${pw.name}</button>`;
+        }).join('')}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+        <button class="pill-btn" style="font-size:11.5px;padding:4px 10px;" onclick="setGraphPreset('fs')">Quick: France vs. Spain</button>
+        <button class="pill-btn" style="font-size:11.5px;padding:4px 10px;" onclick="setGraphPreset('tri')">Quick: France, Spain &amp; Burgundy</button>
+        <button class="pill-btn" style="font-size:11.5px;padding:4px 10px;" onclick="setGraphPreset('rel')">Quick: Papacy, Spain &amp; Scotland</button>
+        <button class="pill-btn" style="font-size:11.5px;padding:4px 10px;" onclick="setGraphPreset('all')">Show All 6</button>
+      </div>
+    </div>
+
+    <div class="prose-card" style="padding:16px;">
+      <div style="overflow-x:auto;">
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:620px;height:auto;display:block;" xmlns="http://www.w3.org/2000/svg">
+          ${zonesSvg}
+          ${gridSvg}
+          ${xTicksSvg}
+          ${linesSvg}
+          ${nodesSvg}
+          <text x="${(padL+W-padR)/2}" y="${H-6}" text-anchor="middle" fill="var(--text-muted)" font-size="10.5" font-weight="700">Click any coloured node to inspect the hinge event below</text>
+        </svg>
+      </div>
+    </div>
+
+    ${hingeCard}
+  `;
+}
+
 
 function renderBreadth() {
   document.getElementById('crumb').textContent = 'Cross-Reign Breadth Matrices (1485–1603)';
