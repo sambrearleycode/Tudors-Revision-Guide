@@ -2255,44 +2255,50 @@ document.getElementById('searchBox').oninput = e => {
 /* Gamification: Active Study Timer, 16-Tier Historical Social Hierarchy & Trophy Cabinet */
 const TUDOR_RANKS = [
   { xp: 0,    icon: '🌾', title: 'Labourer / Peasant', desc: 'At the base of the Tudor Great Chain of Being' },
-  { xp: 30,   icon: '🧑‍🌾', title: 'Husbandman', desc: 'Small tenant farmer working the parish strips' },
-  { xp: 75,   icon: '🔨', title: 'Apprentice', desc: 'Learning a guild craft in a Tudor market town' },
-  { xp: 140,  icon: '⚒️', title: 'Journeyman', desc: 'Skilled wage-earning craftsman travelling the realm' },
-  { xp: 220,  icon: '🏡', title: 'Yeoman', desc: 'Prosperous freehold farmer — backbone of the shire' },
-  { xp: 320,  icon: '⚓', title: 'Master Craftsman / Merchant', desc: 'Guild leader trading English wool and cloth' },
-  { xp: 450,  icon: '🔔', title: 'Parish Constable / Churchwarden', desc: 'Maintaining local order and poor relief in the parish' },
-  { xp: 600,  icon: '📜', title: 'Gentleman', desc: 'Entered the minor gentry with a coat of arms' },
-  { xp: 780,  icon: '🛡️', title: 'Esquire', desc: 'Established landed gentry family in the county' },
-  { xp: 1000, icon: '⚖️', title: 'Justice of the Peace (JP)', desc: 'Enforcing Tudor statutes and order across the shires' },
-  { xp: 1250, icon: '⚔️', title: 'Knight of the Shire', desc: 'Representing the county in the House of Commons' },
-  { xp: 1550, icon: '🏰', title: 'Baron', desc: 'Summoned by royal writ to the House of Lords' },
-  { xp: 1900, icon: '🦅', title: 'Viscount', desc: 'Rising peer of the Tudor realm' },
-  { xp: 2300, icon: '🦁', title: 'Earl', desc: 'Great magnate commanding regional affinity and patronage' },
-  { xp: 2750, icon: '🏛️', title: 'Duke & Privy Councillor', desc: 'Inner-circle statesman advising the Crown at Court' },
-  { xp: 3300, icon: '👑', title: 'Tudor Monarch', desc: 'Supreme Governor at the summit of the Tudor realm' }
+  { xp: 100,  icon: '🧑‍🌾', title: 'Husbandman', desc: 'Small tenant farmer working the parish strips' },
+  { xp: 220,  icon: '🔨', title: 'Apprentice', desc: 'Learning a guild craft in a Tudor market town' },
+  { xp: 360,  icon: '⚒️', title: 'Journeyman', desc: 'Skilled wage-earning craftsman travelling the realm' },
+  { xp: 520,  icon: '🏡', title: 'Yeoman', desc: 'Prosperous freehold farmer — backbone of the shire' },
+  { xp: 700,  icon: '⚓', title: 'Master Craftsman / Merchant', desc: 'Guild leader trading English wool and cloth' },
+  { xp: 900,  icon: '🔔', title: 'Parish Constable / Churchwarden', desc: 'Maintaining local order and poor relief in the parish' },
+  { xp: 1120, icon: '📜', title: 'Gentleman', desc: 'Entered the minor gentry with a coat of arms' },
+  { xp: 1360, icon: '🛡️', title: 'Esquire', desc: 'Established landed gentry family in the county' },
+  { xp: 1620, icon: '⚖️', title: 'Justice of the Peace (JP)', desc: 'Enforcing Tudor statutes and order across the shires' },
+  { xp: 1900, icon: '⚔️', title: 'Knight of the Shire', desc: 'Representing the county in the House of Commons' },
+  { xp: 2200, icon: '🏰', title: 'Baron', desc: 'Summoned by royal writ to the House of Lords' },
+  { xp: 2500, icon: '🦅', title: 'Viscount', desc: 'Rising peer of the Tudor realm' },
+  { xp: 2800, icon: '🦁', title: 'Earl', desc: 'Great magnate commanding regional affinity and patronage' },
+  { xp: 3100, icon: '🏛️', title: 'Duke & Privy Councillor', desc: 'Inner-circle statesman advising the Crown at Court' },
+  { xp: 3450, icon: '👑', title: 'Tudor Monarch', desc: 'Supreme Governor at the summit of the Tudor realm' }
 ];
 
 const GERMAN_RANKS = [
   { xp: 0,    icon: '🌾', title: 'Farm Labourer', desc: 'Starting out at the base of the social ladder' },
-  { xp: 30,   icon: '🔧', title: 'Factory Worker', desc: 'Part of the industrial workforce in the cities and Ruhr' },
-  { xp: 75,   icon: '📐', title: 'Apprentice', desc: 'Learning a skilled trade in a workshop' },
-  { xp: 140,  icon: '⚙️', title: 'Skilled Tradesman', desc: 'Qualified specialist in industry and manufacturing' },
-  { xp: 220,  icon: '🔨', title: 'Master Craftsman', desc: 'Independent artisan running a workshop' },
-  { xp: 320,  icon: '🏪', title: 'Shopkeeper', desc: 'Small business owner in the lower middle class' },
-  { xp: 450,  icon: '📋', title: 'Civil Servant', desc: 'Trusted official in state administration' },
-  { xp: 600,  icon: '🎓', title: 'University Scholar', desc: 'Educated member of the professional classes' },
-  { xp: 780,  icon: '⚖️', title: 'Senior Judge', desc: 'High-ranking magistrate of the national courts' },
-  { xp: 1000, icon: '🏦', title: 'Banker & Financier', desc: 'Directing capital and national finance' },
-  { xp: 1250, icon: '🏭', title: 'Major Industrialist', desc: 'Titan of steel, coal, and heavy engineering' },
-  { xp: 1550, icon: '🏛️', title: 'Junker Landowner', desc: 'Influential Prussian estate owner with political clout' },
-  { xp: 1900, icon: '🎖️', title: 'Army General', desc: 'Senior commander of the armed forces' },
-  { xp: 2300, icon: '⭐', title: 'Field Marshal', desc: 'Supreme military strategist at the highest command' },
-  { xp: 2750, icon: '📜', title: 'Chancellor', desc: 'Head of government steering national and foreign policy' },
-  { xp: 3300, icon: '👑', title: 'Kaiser', desc: 'Sovereign at the summit of the Empire' }
+  { xp: 100,  icon: '🔧', title: 'Factory Worker', desc: 'Part of the industrial workforce in the cities and Ruhr' },
+  { xp: 220,  icon: '📐', title: 'Apprentice', desc: 'Learning a skilled trade in a workshop' },
+  { xp: 360,  icon: '⚙️', title: 'Skilled Tradesman', desc: 'Qualified specialist in industry and manufacturing' },
+  { xp: 520,  icon: '🔨', title: 'Master Craftsman', desc: 'Independent artisan running a workshop' },
+  { xp: 700,  icon: '🏪', title: 'Shopkeeper', desc: 'Small business owner in the lower middle class' },
+  { xp: 900,  icon: '📋', title: 'Civil Servant', desc: 'Trusted official in state administration' },
+  { xp: 1120, icon: '🎓', title: 'University Scholar', desc: 'Educated member of the professional classes' },
+  { xp: 1360, icon: '⚖️', title: 'Senior Judge', desc: 'High-ranking magistrate of the national courts' },
+  { xp: 1620, icon: '🏦', title: 'Banker & Financier', desc: 'Directing capital and national finance' },
+  { xp: 1900, icon: '🏭', title: 'Major Industrialist', desc: 'Titan of steel, coal, and heavy engineering' },
+  { xp: 2200, icon: '🏛️', title: 'Junker Landowner', desc: 'Influential Prussian estate owner with political clout' },
+  { xp: 2500, icon: '🎖️', title: 'Army General', desc: 'Senior commander of the armed forces' },
+  { xp: 2800, icon: '⭐', title: 'Field Marshal', desc: 'Supreme military strategist at the highest command' },
+  { xp: 3100, icon: '📜', title: 'Chancellor', desc: 'Head of government steering national and foreign policy' },
+  { xp: 3450, icon: '👑', title: 'Kaiser', desc: 'Sovereign at the summit of the Empire' }
 ];
 
+const IGCSE_XP_STEPS = [0, 70, 150, 240, 340, 460, 590, 730, 880, 1040, 1210, 1390, 1570, 1750, 1950, 2150];
+
 function getCourseRanks() {
-  return (STORE_KEY && STORE_KEY.indexOf('tudors') >= 0) ? TUDOR_RANKS : GERMAN_RANKS;
+  if (STORE_KEY && STORE_KEY.indexOf('tudors') >= 0) return TUDOR_RANKS;
+  if (STORE_KEY && STORE_KEY.indexOf('igcse') >= 0) {
+    return GERMAN_RANKS.map((r, i) => Object.assign({}, r, { xp: IGCSE_XP_STEPS[i] }));
+  }
+  return GERMAN_RANKS;
 }
 function formatDur(secs) {
   const s = Math.max(0, Math.floor(secs || 0));
@@ -2362,9 +2368,9 @@ function computeGamification() {
   ].map(t => Object.assign(t, { unlocked: t.cur >= t.goal }));
 
   const unlockedCount = trophies.filter(t => t.unlocked).length;
-  const quizCorrectXP = Math.max((state.quizCorrectTotal || 0) * 5, quizzesPassed * 30);
-  const totalXP = (totalMins * 2) + quizCorrectXP + (quizzesPassed * 25) + (totalCardsMastered * 3)
-                + (resDone * 15) + (greenCnt * 10) + ((state.studyDays || []).length * 15) + (unlockedCount * 50);
+  const quizCorrectXP = Math.max((state.quizCorrectTotal || 0) * 2, quizzesPassed * 15);
+  const totalXP = (totalMins * 2) + quizCorrectXP + (quizzesPassed * 15) + (totalCardsMastered * 2)
+                + (resDone * 10) + (greenCnt * 5) + ((state.studyDays || []).length * 10) + (unlockedCount * 25);
 
   const ranks = getCourseRanks();
   let rankIdx = 0;
@@ -2396,7 +2402,7 @@ function checkGamificationMilestones() {
   const newT = g.trophies.filter(t => t.unlocked && !state.seenTrophies.includes(t.id));
   if (newT.length) {
     newT.forEach(t => state.seenTrophies.push(t.id));
-    showGmToast(`<strong>🏆 Trophy Unlocked!</strong><br>${newT[0].icon} ${newT[0].name} (+50 XP)`);
+    showGmToast(`<strong>🏆 Trophy Unlocked!</strong><br>${newT[0].icon} ${newT[0].name} (+25 XP)`);
     changed = true;
   }
   if (g.rankIdx > (state.lastRankIdx || 0)) {
@@ -2492,13 +2498,13 @@ function renderProgress() {
         <span class="gm-kpi-chip">🏆 Trophies Unlocked: ${g.unlockedCount} / ${g.trophies.length}</span>
       </div>
       <div style="margin-top:10px;font-size:12.5px;color:var(--text-muted);">
-        <strong>How XP is earned:</strong> +2 XP/active minute · +5 XP/correct quiz answer (+25 XP for 75%+) · +3 XP/flashcard or glossary card mastered · +10 XP/Green RAG · +15 XP/study day or resource logged · +50 XP/trophy unlocked.
+        <strong>How XP is earned:</strong> +2 XP/active minute (progressive ranks from ${(STORE_KEY && STORE_KEY.indexOf('igcse') >= 0) ? '35m to 100m' : '50m to 150m'}) · +2 XP/correct quiz answer (+15 XP for 75%+) · +2 XP/flashcard or glossary card mastered · +5 XP/Green RAG · +10 XP/study day or resource logged · +25 XP/trophy unlocked.
       </div>
     </div>
 
     <div class="prose-card" style="margin-bottom:18px;">
       <h2 style="margin:0 0 4px;">🏆 Trophy Cabinet (${g.unlockedCount} / ${g.trophies.length} Unlocked)</h2>
-      <p style="margin:0 0 10px;font-size:13.5px;color:var(--text-muted);">Each unlocked trophy awards a <strong>+50 XP</strong> bonus towards your next rank!</p>
+      <p style="margin:0 0 10px;font-size:13.5px;color:var(--text-muted);">Each unlocked trophy awards a <strong>+25 XP</strong> bonus towards your next rank!</p>
       <div class="gm-trophy-grid">
         ${g.trophies.map(t => {
           const pct = Math.min(100, Math.round((t.cur / t.goal) * 100));
@@ -2508,7 +2514,7 @@ function renderProgress() {
                 <span class="gm-trophy-icon">${t.icon}</span>
                 <div>
                   <div style="font-weight:800;font-size:14px;">${t.name}</div>
-                  <div style="font-size:11.5px;font-weight:700;color:${t.unlocked?'#059669':'var(--text-muted)'};">${t.unlocked ? '✓ Unlocked (+50 XP)' : `${Math.min(t.cur, t.goal)} / ${t.goal}`}</div>
+                  <div style="font-size:11.5px;font-weight:700;color:${t.unlocked?'#059669':'var(--text-muted)'};">${t.unlocked ? '✓ Unlocked (+25 XP)' : `${Math.min(t.cur, t.goal)} / ${t.goal}`}</div>
                 </div>
               </div>
               <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:6px;">${t.desc}</div>
