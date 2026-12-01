@@ -513,6 +513,17 @@ body {
 .gm-tier.current { background: var(--accent-soft); border: 2px solid #d97706; opacity: 1; box-shadow: var(--shadow); }
 #gmToast { position: fixed; bottom: 22px; right: 22px; z-index: 300; background: #1e293b; color: #fff; border-left: 5px solid #f59e0b; border-radius: 12px; padding: 13px 18px; box-shadow: 0 12px 32px rgba(0,0,0,.35); max-width: 340px; font-size: 13.5px; line-height: 1.45; transform: translateY(120px); opacity: 0; pointer-events: none; transition: all .3s ease; }
 #gmToast.show { transform: translateY(0); opacity: 1; }
+/* Interactive Weimar Economy Data Charts */
+.econ-widget { background: var(--surface); border: 1.5px solid var(--border); border-top: 4px solid var(--accent); border-radius: 14px; padding: 16px 18px; margin: 16px 0 22px; box-shadow: var(--shadow); }
+.econ-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+.econ-tab { border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 8px; cursor: pointer; }
+.econ-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.econ-pane { display: none; }
+.econ-pane.active { display: block; }
+.econ-svg-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 10px; overflow-x: auto; }
+.econ-svg-box svg { width: 100%; height: auto; display: block; min-width: 480px; }
+.econ-exp { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 13px; font-size: 13.5px; line-height: 1.55; }
+.econ-src { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; }
 
 /* Interactive Tudor Europe Map Styles */
 :root { --eu-sea: #dbeafe; --eu-sea-txt: #1e3a8a; }
@@ -666,7 +677,7 @@ body {
   </div>
 </div>
 
-<script src="tudors_data.js?v=202611"></script>
+<script src="tudors_data.js?v=202612"></script>
 <script>
 const APP_DATA = window.APP_DATA;
 
@@ -1061,6 +1072,12 @@ function openLightbox(src, cap) {
   document.getElementById('lbImg').src = src;
   document.getElementById('lbCap').textContent = cap;
   document.getElementById('lightbox').classList.add('open');
+}
+function switchEconTab(groupId, tabId) {
+  const wrap = document.getElementById(groupId);
+  if (!wrap) return;
+  wrap.querySelectorAll('.econ-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  wrap.querySelectorAll('.econ-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === tabId));
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open'); });
 
@@ -2256,22 +2273,22 @@ const TUDOR_RANKS = [
 ];
 
 const GERMAN_RANKS = [
-  { xp: 0,    icon: '🌾', title: 'Landarbeiter (Rural Labourer)', desc: 'Starting out at the base of German society' },
-  { xp: 30,   icon: '🔧', title: 'Fabrikarbeiter (Factory Worker)', desc: 'Industrial workforce of the Ruhr and Berlin' },
-  { xp: 75,   icon: '📐', title: 'Lehrling (Trade Apprentice)', desc: 'Training in a German workshop or trade' },
-  { xp: 140,  icon: '⚙️', title: 'Facharbeiter (Skilled Tradesman)', desc: 'Qualified specialist in German manufacturing' },
-  { xp: 220,  icon: '🔨', title: 'Handwerker (Master Artisan)', desc: 'Independent craftsman of the traditional Mittelstand' },
-  { xp: 320,  icon: '🏪', title: 'Kleinhändler (Shopkeeper)', desc: 'Lower middle-class proprietor and merchant' },
-  { xp: 450,  icon: '📋', title: 'Beamter (Civil Servant)', desc: 'Pillar of the German state administration' },
-  { xp: 600,  icon: '🎓', title: 'Akademiker (Scholar)', desc: 'Educated member of the Bildungsbürgertum' },
-  { xp: 780,  icon: '⚖️', title: 'Richter (Judge)', desc: 'Senior magistrate of the German judicial system' },
-  { xp: 1000, icon: '🏦', title: 'Bankier (Financier)', desc: 'Directing capital and credit in Berlin and Frankfurt' },
-  { xp: 1250, icon: '🏭', title: 'Großindustrieller (Industrialist)', desc: 'Titan of Ruhr steel, coal, and heavy engineering' },
-  { xp: 1550, icon: '🏛️', title: 'Reichstagsabgeordneter (Deputy)', desc: 'Elected voice debating policy in the Reichstag' },
-  { xp: 1900, icon: '🎖️', title: 'General der Reichswehr (General)', desc: 'Senior commander of the German armed forces' },
-  { xp: 2300, icon: '⭐', title: 'Generalfeldmarschall (Field Marshal)', desc: 'Supreme military strategist at the highest command' },
-  { xp: 2750, icon: '📜', title: 'Reichskanzler (Imperial Chancellor)', desc: 'Head of government steering national and foreign policy' },
-  { xp: 3300, icon: '👑', title: 'Kaiser', desc: 'Sovereign at the pinnacle of the German Empire' }
+  { xp: 0,    icon: '🌾', title: 'Farm Labourer', desc: 'Starting out at the base of the social ladder' },
+  { xp: 30,   icon: '🔧', title: 'Factory Worker', desc: 'Part of the industrial workforce in the cities and Ruhr' },
+  { xp: 75,   icon: '📐', title: 'Apprentice', desc: 'Learning a skilled trade in a workshop' },
+  { xp: 140,  icon: '⚙️', title: 'Skilled Tradesman', desc: 'Qualified specialist in industry and manufacturing' },
+  { xp: 220,  icon: '🔨', title: 'Master Craftsman', desc: 'Independent artisan running a workshop' },
+  { xp: 320,  icon: '🏪', title: 'Shopkeeper', desc: 'Small business owner in the lower middle class' },
+  { xp: 450,  icon: '📋', title: 'Civil Servant', desc: 'Trusted official in state administration' },
+  { xp: 600,  icon: '🎓', title: 'University Scholar', desc: 'Educated member of the professional classes' },
+  { xp: 780,  icon: '⚖️', title: 'Senior Judge', desc: 'High-ranking magistrate of the national courts' },
+  { xp: 1000, icon: '🏦', title: 'Banker & Financier', desc: 'Directing capital and national finance' },
+  { xp: 1250, icon: '🏭', title: 'Major Industrialist', desc: 'Titan of steel, coal, and heavy engineering' },
+  { xp: 1550, icon: '🏛️', title: 'Junker Landowner', desc: 'Influential Prussian estate owner with political clout' },
+  { xp: 1900, icon: '🎖️', title: 'Army General', desc: 'Senior commander of the armed forces' },
+  { xp: 2300, icon: '⭐', title: 'Field Marshal', desc: 'Supreme military strategist at the highest command' },
+  { xp: 2750, icon: '📜', title: 'Chancellor', desc: 'Head of government steering national and foreign policy' },
+  { xp: 3300, icon: '👑', title: 'Kaiser', desc: 'Sovereign at the summit of the Empire' }
 ];
 
 function getCourseRanks() {
