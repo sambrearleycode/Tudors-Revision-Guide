@@ -488,6 +488,31 @@ body {
 @keyframes resPulse { 0%,100% { opacity: 1; } 50% { opacity: .65; } }
 .res-modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.65); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 18px; }
 .res-modal { background: var(--surface); color: var(--text); max-width: 780px; width: 100%; max-height: 86vh; overflow-y: auto; border-radius: 14px; padding: 22px 24px; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+/* Gamification: Active Timer, 16-Tier Historical Ranks & Trophy Cabinet */
+.gm-banner { background: var(--surface); border: 1.5px solid var(--border); border-left: 5px solid #d97706; border-radius: 14px; padding: 16px 20px; margin-bottom: 18px; box-shadow: var(--shadow); }
+.gm-banner-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
+.gm-rank-pill { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #fef3c7, #fde68a); color: #78350f; border: 1px solid #f59e0b; border-radius: 999px; padding: 4px 12px; font-size: 12.5px; font-weight: 800; }
+[data-theme="dark"] .gm-rank-pill { background: #78350f; color: #fef3c7; border-color: #f59e0b; }
+.gm-bar-track { background: var(--surface-2); border-radius: 999px; height: 11px; overflow: hidden; margin: 6px 0 6px; border: 1px solid var(--border); }
+.gm-bar-fill { background: linear-gradient(90deg, #f59e0b, #10b981); height: 100%; transition: width .35s ease; }
+.gm-kpis { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 13px; color: var(--text-muted); }
+.gm-kpi-chip { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; font-weight: 700; color: var(--text); }
+.gm-trophy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin: 14px 0 22px; }
+.gm-trophy { background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 12px; padding: 13px 14px; opacity: .76; transition: all .15s; }
+.gm-trophy.unlocked { background: var(--surface); border-color: #f59e0b; box-shadow: 0 3px 12px rgba(245,158,11,.15); opacity: 1; }
+.gm-trophy-head { display: flex; align-items: center; gap: 9px; margin-bottom: 5px; }
+.gm-trophy-icon { font-size: 24px; filter: grayscale(1); }
+.gm-trophy.unlocked .gm-trophy-icon { filter: none; }
+.gm-time-row { display: grid; grid-template-columns: 220px 1fr 68px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 13px; }
+@media (max-width:640px) { .gm-time-row { grid-template-columns: 1fr 56px; } .gm-time-bar-wrap { grid-column: 1 / -1; } }
+.gm-time-bar-wrap { background: var(--surface-2); height: 10px; border-radius: 999px; overflow: hidden; }
+.gm-time-bar { background: var(--accent); height: 100%; border-radius: 999px; }
+.gm-ladder { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin-top: 12px; }
+.gm-tier { background: var(--surface-2); border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 13px; font-size: 13px; opacity: .72; }
+.gm-tier.reached { background: var(--surface); border-color: #10b981; opacity: 1; }
+.gm-tier.current { background: var(--accent-soft); border: 2px solid #d97706; opacity: 1; box-shadow: var(--shadow); }
+#gmToast { position: fixed; bottom: 22px; right: 22px; z-index: 300; background: #1e293b; color: #fff; border-left: 5px solid #f59e0b; border-radius: 12px; padding: 13px 18px; box-shadow: 0 12px 32px rgba(0,0,0,.35); max-width: 340px; font-size: 13.5px; line-height: 1.45; transform: translateY(120px); opacity: 0; pointer-events: none; transition: all .3s ease; }
+#gmToast.show { transform: translateY(0); opacity: 1; }
 
 /* Interactive Tudor Europe Map Styles */
 :root { --eu-sea: #dbeafe; --eu-sea-txt: #1e3a8a; }
@@ -641,7 +666,7 @@ body {
   </div>
 </div>
 
-<script src="tudors_data.js?v=202610"></script>
+<script src="tudors_data.js?v=202611"></script>
 <script>
 const APP_DATA = window.APP_DATA;
 
@@ -650,6 +675,12 @@ let state = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
 state.rag = state.rag || {};
 state.quizScores = state.quizScores || {};
 state.fcMastered = state.fcMastered || {};
+state.timeLog = state.timeLog || {};
+state.studyDays = state.studyDays || [];
+state.quizCorrectTotal = state.quizCorrectTotal || 0;
+state.seenTrophies = state.seenTrophies || [];
+state.lastRankIdx = state.lastRankIdx || 0;
+state.visitedAtlas = !!state.visitedAtlas;
 state.prefs = Object.assign({ font:'inter', theme:'light', fs:16, lh:1.65, ls:0, ruler:false, ttsRate:1.0 }, state.prefs || {});
 state.lastView = state.lastView || { type:'dashboard' };
 
@@ -693,6 +724,7 @@ function renderNav() {
   const nav = document.getElementById('navBody');
   const hubs = [
     { type:'dashboard', icon:'📊', label:'Revision Dashboard' },
+    { type:'progress', icon:'🏆', label:'Progress, Timer & Trophies' },
     { type:'timeline', icon:'🗓️', label:'Master Timeline (1485–1603)' },
     { type:'europemap', icon:'🗺️', label:'Europe Map & Relations Graph' },
     { type:'breadth', icon:'🧭', label:'Breadth Matrices (1485–1603)' },
@@ -750,6 +782,7 @@ function renderDashboard(ragOnly = 'ALL') {
         <button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('exams')">🎯 Exam Skills &amp; Past Papers</button>
       </div>
     </div>
+    ${renderDashRankBanner()}
     <div class="stats-grid">
       <div class="stat-card">${ringSVG(overall, '#4f46e5')}<div class="stat-meta"><h3>Overall Mastery</h3><div class="big">${overall}%</div></div></div>
       <div class="stat-card">${ringSVG(Math.round(greenCnt/total*100), '#10b981')}<div class="stat-meta"><h3>Rated Green (RAG)</h3><div class="big">${greenCnt} / ${subs.length}</div></div></div>
@@ -783,7 +816,7 @@ function renderDashboard(ragOnly = 'ALL') {
 }
 
 function setRag(id, val) {
-  state.rag[id] = val; save(); renderNav(); renderSubtopic(id);
+  state.rag[id] = val; save(); checkGamificationMilestones(); renderNav(); renderSubtopic(id);
 }
 
 function openSubtopic(id, tab = 'notes') {
@@ -932,7 +965,7 @@ function answerQuiz(subId, qi, chosen) {
     if (i === q.ans) b.classList.add('correct');
     else if (i === chosen) b.classList.add('wrong');
   });
-  if (chosen === q.ans) quizState.correct++;
+  if (chosen === q.ans) { quizState.correct++; state.quizCorrectTotal = (state.quizCorrectTotal || 0) + 1; save(); checkGamificationMilestones(); }
   else quizState.missed.push(q);
   document.getElementById('qexp-' + qi).classList.add('show');
   const doneCount = Object.keys(quizState.answered).length;
@@ -1014,6 +1047,7 @@ function markFc(subId, realIdx, gotIt) {
   if (gotIt) set.add(realIdx); else set.delete(realIdx);
   state.fcMastered[subId] = Array.from(set);
   save();
+  checkGamificationMilestones();
   if (fcUnmasteredOnly && gotIt) {
     fcOrder = fcOrder.filter(i => i !== realIdx);
     if (fcIndex >= fcOrder.length) fcIndex = 0;
@@ -1036,7 +1070,11 @@ function openView(type) {
   currentView = { type };
   document.getElementById('sidebar').classList.remove('open');
   renderNav();
+  if (type === 'ww2atlas' || type === 'europemap' || type === 'ww2map') {
+    if (!state.visitedAtlas) { state.visitedAtlas = true; save(); checkGamificationMilestones(); }
+  }
   if (type === 'dashboard') renderDashboard();
+  else if (type === 'progress') renderProgress();
   else if (type === 'timeline') renderTimeline();
   else if (type === 'europemap') renderEuropeMap();
   else if (type === 'breadth') renderBreadth();
@@ -1700,7 +1738,7 @@ function setResSearch(v) { resState.search = v; renderResourcesList(); }
 function toggleResChecked(id) {
   state.resChecked = state.resChecked || {};
   state.resChecked[id] = !state.resChecked[id];
-  save(); renderResources();
+  save(); checkGamificationMilestones(); renderResources();
 }
 function toggleResNotesBox(id) {
   if (resRecId === id) stopResDictate();
@@ -2181,7 +2219,7 @@ document.getElementById('lsRange').oninput = e => { state.prefs.ls = +e.target.v
 document.getElementById('ttsRate').oninput = e => { state.prefs.ttsRate = +e.target.value; save(); applyPrefs(); };
 document.getElementById('resetProgress').onclick = () => {
   if (confirm('Reset all saved RAG ratings, quiz scores, and flashcard progress?')) {
-    state.rag = {}; state.quizScores = {}; state.fcMastered = {}; state.pqMastered = {}; state.vocabMastered = {}; state.resChecked = {}; state.resNotes = {}; save(); renderNav(); openView('dashboard');
+    state.rag = {}; state.quizScores = {}; state.fcMastered = {}; state.pqMastered = {}; state.vocabMastered = {}; state.resChecked = {}; state.resNotes = {}; state.timeLog = {}; state.studyDays = []; state.quizCorrectTotal = 0; state.seenTrophies = []; state.lastRankIdx = 0; state.visitedAtlas = false; save(); renderNav(); openView('dashboard');
   }
 };
 
@@ -2197,10 +2235,404 @@ document.getElementById('searchBox').oninput = e => {
   if (currentView.type === 'dashboard') renderDashboard();
 };
 
+/* Gamification: Active Study Timer, 16-Tier Historical Social Hierarchy & Trophy Cabinet */
+const TUDOR_RANKS = [
+  { xp: 0,    icon: '🌾', title: 'Labourer / Peasant', desc: 'At the base of the Tudor Great Chain of Being' },
+  { xp: 30,   icon: '🧑‍🌾', title: 'Husbandman', desc: 'Small tenant farmer working the parish strips' },
+  { xp: 75,   icon: '🔨', title: 'Apprentice', desc: 'Learning a guild craft in a Tudor market town' },
+  { xp: 140,  icon: '⚒️', title: 'Journeyman', desc: 'Skilled wage-earning craftsman travelling the realm' },
+  { xp: 220,  icon: '🏡', title: 'Yeoman', desc: 'Prosperous freehold farmer — backbone of the shire' },
+  { xp: 320,  icon: '⚓', title: 'Master Craftsman / Merchant', desc: 'Guild leader trading English wool and cloth' },
+  { xp: 450,  icon: '🔔', title: 'Parish Constable / Churchwarden', desc: 'Maintaining local order and poor relief in the parish' },
+  { xp: 600,  icon: '📜', title: 'Gentleman', desc: 'Entered the minor gentry with a coat of arms' },
+  { xp: 780,  icon: '🛡️', title: 'Esquire', desc: 'Established landed gentry family in the county' },
+  { xp: 1000, icon: '⚖️', title: 'Justice of the Peace (JP)', desc: 'Enforcing Tudor statutes and order across the shires' },
+  { xp: 1250, icon: '⚔️', title: 'Knight of the Shire', desc: 'Representing the county in the House of Commons' },
+  { xp: 1550, icon: '🏰', title: 'Baron', desc: 'Summoned by royal writ to the House of Lords' },
+  { xp: 1900, icon: '🦅', title: 'Viscount', desc: 'Rising peer of the Tudor realm' },
+  { xp: 2300, icon: '🦁', title: 'Earl', desc: 'Great magnate commanding regional affinity and patronage' },
+  { xp: 2750, icon: '🏛️', title: 'Duke & Privy Councillor', desc: 'Inner-circle statesman advising the Crown at Court' },
+  { xp: 3300, icon: '👑', title: 'Tudor Monarch', desc: 'Supreme Governor at the summit of the Tudor realm' }
+];
+
+const GERMAN_RANKS = [
+  { xp: 0,    icon: '🌾', title: 'Landarbeiter (Rural Labourer)', desc: 'Starting out at the base of German society' },
+  { xp: 30,   icon: '🔧', title: 'Fabrikarbeiter (Factory Worker)', desc: 'Industrial workforce of the Ruhr and Berlin' },
+  { xp: 75,   icon: '📐', title: 'Lehrling (Trade Apprentice)', desc: 'Training in a German workshop or trade' },
+  { xp: 140,  icon: '⚙️', title: 'Facharbeiter (Skilled Tradesman)', desc: 'Qualified specialist in German manufacturing' },
+  { xp: 220,  icon: '🔨', title: 'Handwerker (Master Artisan)', desc: 'Independent craftsman of the traditional Mittelstand' },
+  { xp: 320,  icon: '🏪', title: 'Kleinhändler (Shopkeeper)', desc: 'Lower middle-class proprietor and merchant' },
+  { xp: 450,  icon: '📋', title: 'Beamter (Civil Servant)', desc: 'Pillar of the German state administration' },
+  { xp: 600,  icon: '🎓', title: 'Akademiker (Scholar)', desc: 'Educated member of the Bildungsbürgertum' },
+  { xp: 780,  icon: '⚖️', title: 'Richter (Judge)', desc: 'Senior magistrate of the German judicial system' },
+  { xp: 1000, icon: '🏦', title: 'Bankier (Financier)', desc: 'Directing capital and credit in Berlin and Frankfurt' },
+  { xp: 1250, icon: '🏭', title: 'Großindustrieller (Industrialist)', desc: 'Titan of Ruhr steel, coal, and heavy engineering' },
+  { xp: 1550, icon: '🏛️', title: 'Reichstagsabgeordneter (Deputy)', desc: 'Elected voice debating policy in the Reichstag' },
+  { xp: 1900, icon: '🎖️', title: 'General der Reichswehr (General)', desc: 'Senior commander of the German armed forces' },
+  { xp: 2300, icon: '⭐', title: 'Generalfeldmarschall (Field Marshal)', desc: 'Supreme military strategist at the highest command' },
+  { xp: 2750, icon: '📜', title: 'Reichskanzler (Imperial Chancellor)', desc: 'Head of government steering national and foreign policy' },
+  { xp: 3300, icon: '👑', title: 'Kaiser', desc: 'Sovereign at the pinnacle of the German Empire' }
+];
+
+function getCourseRanks() {
+  return (STORE_KEY && STORE_KEY.indexOf('tudors') >= 0) ? TUDOR_RANKS : GERMAN_RANKS;
+}
+function formatDur(secs) {
+  const s = Math.max(0, Math.floor(secs || 0));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (h > 0) return `${h}h ${m}m`;
+  if (m > 0) return `${m}m`;
+  return s > 0 ? `${s}s` : '0m';
+}
+function calcStudyStreak(days) {
+  if (!days || !days.length) return 0;
+  const set = new Set(days);
+  const d = new Date();
+  const fmt = dt => dt.toISOString().slice(0, 10);
+  if (!set.has(fmt(d))) d.setDate(d.getDate() - 1);
+  let streak = 0;
+  while (set.has(fmt(d))) { streak++; d.setDate(d.getDate() - 1); }
+  return streak;
+}
+function computeGamification() {
+  const subs = APP_DATA.subtopics || [];
+  const timeLog = state.timeLog || {};
+  const totalSecs = Object.values(timeLog).reduce((a, b) => a + (Number(b) || 0), 0);
+  const totalMins = Math.floor(totalSecs / 60);
+  const streak = calcStudyStreak(state.studyDays || []);
+  const quizzesPassed = subs.filter(s => state.quizScores[s.id] && state.quizScores[s.id].best >= 75).length;
+  const perfectQuiz = subs.some(s => state.quizScores[s.id] && state.quizScores[s.id].best === 100);
+  const greenCnt = subs.filter(s => state.rag[s.id] === 'green').length;
+  const subFcMastered = Object.values(state.fcMastered || {}).reduce((a, arr) => a + (Array.isArray(arr) ? arr.length : 0), 0);
+  const vocabMastered = Object.values(state.vocabMastered || {}).filter(Boolean).length;
+  const pqMastered = Object.values(state.pqMastered || {}).filter(Boolean).length;
+  const totalCardsMastered = subFcMastered + vocabMastered + pqMastered;
+  const resDone = Object.values(state.resChecked || {}).filter(Boolean).length;
+
+  const themeSecs = {};
+  subs.forEach(s => { themeSecs[s.themeId] = (themeSecs[s.themeId] || 0) + (timeLog[s.id] || 0); });
+  const themesStudied = Object.values(themeSecs).filter(sec => sec >= 300).length;
+  const targetThemes = Math.min(4, (APP_DATA.themes || []).length || 4);
+
+  const hasExtras = (Array.isArray(APP_DATA.additionalResources) && APP_DATA.additionalResources.length > 0) ||
+                    (Array.isArray(APP_DATA.glossaryItems) && APP_DATA.glossaryItems.length > 0);
+  const craftCur = (Array.isArray(APP_DATA.additionalResources) && APP_DATA.additionalResources.length > 0)
+    ? resDone : (Array.isArray(APP_DATA.glossaryItems) && APP_DATA.glossaryItems.length > 0 ? vocabMastered : quizzesPassed);
+  const craftGoal = (Array.isArray(APP_DATA.additionalResources) && APP_DATA.additionalResources.length > 0)
+    ? 3 : (Array.isArray(APP_DATA.glossaryItems) && APP_DATA.glossaryItems.length > 0 ? 15 : 10);
+  const craftTitle = (Array.isArray(APP_DATA.additionalResources) && APP_DATA.additionalResources.length > 0)
+    ? 'Wider Reader' : (hasExtras ? 'Vocabulary Virtuoso' : 'Exam Veteran');
+  const craftDesc = (Array.isArray(APP_DATA.additionalResources) && APP_DATA.additionalResources.length > 0)
+    ? 'Explore & tick off 3 Additional Resources' : (hasExtras ? 'Master 15 Glossary Vocabulary cards' : 'Pass 10 sub-topic quizzes at 75%+');
+
+  const trophies = [
+    { id:'t_15m',    icon:'⏱️', name:'First Steps',           desc:'Log 15 minutes of active revision',            cur: totalMins,          goal: 15 },
+    { id:'t_60m',    icon:'📖', name:'Focused Scholar',       desc:'Log 1 full hour of active revision',           cur: totalMins,          goal: 60 },
+    { id:'t_180m',   icon:'🕯️', name:'Dedicated Historian',   desc:'Log 3 hours of active revision',               cur: totalMins,          goal: 180 },
+    { id:'t_600m',   icon:'🏛️', name:'Master of the Archive', desc:'Log 10 hours of active revision',              cur: totalMins,          goal: 600 },
+    { id:'t_str3',   icon:'🔥', name:'3-Day Study Streak',    desc:'Revise actively on 3 consecutive days',        cur: streak,             goal: 3 },
+    { id:'t_str7',   icon:'⚡', name:'7-Day Revision Streak', desc:'Revise actively on 7 consecutive days',        cur: streak,             goal: 7 },
+    { id:'t_q1',     icon:'✅', name:'First Quiz Victory',    desc:'Score 75%+ on your first sub-topic quiz',      cur: quizzesPassed,      goal: 1 },
+    { id:'t_q5',     icon:'🎯', name:'Quiz Sharpshooter',     desc:'Score 75%+ on 5 different sub-topic quizzes',  cur: quizzesPassed,      goal: 5 },
+    { id:'t_q100',   icon:'💯', name:'Flawless Recall',       desc:'Achieve 100% on any sub-topic quiz',           cur: perfectQuiz ? 1 : 0, goal: 1 },
+    { id:'t_fc25',   icon:'🃏', name:'Card Apprentice',       desc:'Master 25 flashcards across any decks',        cur: totalCardsMastered, goal: 25 },
+    { id:'t_fc100',  icon:'🌟', name:'Flashcard Virtuoso',    desc:'Master 100 flashcards across any decks',       cur: totalCardsMastered, goal: 100 },
+    { id:'t_rag5',   icon:'🟢', name:'Confidence Builder',    desc:'Rate 5 sub-topics Green (RAG confident)',      cur: greenCnt,           goal: 5 },
+    { id:'t_themes', icon:'🧭', name:'Theme All-Rounder',     desc:`Spend 5+ mins in ${targetThemes} different themes`, cur: themesStudied, goal: targetThemes },
+    { id:'t_atlas',  icon:'🗺️', name:'Historical Cartographer', desc:'Explore the Interactive Map / WWII Atlas',   cur: state.visitedAtlas ? 1 : 0, goal: 1 },
+    { id:'t_craft',  icon:'🎓', name: craftTitle,             desc: craftDesc,                                      cur: craftCur,           goal: craftGoal }
+  ].map(t => Object.assign(t, { unlocked: t.cur >= t.goal }));
+
+  const unlockedCount = trophies.filter(t => t.unlocked).length;
+  const quizCorrectXP = Math.max((state.quizCorrectTotal || 0) * 5, quizzesPassed * 30);
+  const totalXP = (totalMins * 2) + quizCorrectXP + (quizzesPassed * 25) + (totalCardsMastered * 3)
+                + (resDone * 15) + (greenCnt * 10) + ((state.studyDays || []).length * 15) + (unlockedCount * 50);
+
+  const ranks = getCourseRanks();
+  let rankIdx = 0;
+  for (let i = 0; i < ranks.length; i++) {
+    if (totalXP >= ranks[i].xp) rankIdx = i;
+  }
+  const rank = ranks[rankIdx];
+  const nextRank = ranks[rankIdx + 1] || null;
+  const pctToNext = nextRank
+    ? Math.min(100, Math.round(((totalXP - rank.xp) / (nextRank.xp - rank.xp)) * 100))
+    : 100;
+  const xpToNext = nextRank ? Math.max(0, nextRank.xp - totalXP) : 0;
+
+  return { totalXP, totalSecs, totalMins, streak, rank, rankIdx, nextRank, pctToNext, xpToNext, trophies, unlockedCount, ranks };
+}
+
+function showGmToast(msg) {
+  let el = document.getElementById('gmToast');
+  if (!el) { el = document.createElement('div'); el.id = 'gmToast'; document.body.appendChild(el); }
+  el.innerHTML = msg;
+  el.classList.add('show');
+  clearTimeout(window._gmToastT);
+  window._gmToastT = setTimeout(() => el.classList.remove('show'), 4500);
+}
+function checkGamificationMilestones() {
+  const g = computeGamification();
+  state.seenTrophies = state.seenTrophies || [];
+  let changed = false;
+  const newT = g.trophies.filter(t => t.unlocked && !state.seenTrophies.includes(t.id));
+  if (newT.length) {
+    newT.forEach(t => state.seenTrophies.push(t.id));
+    showGmToast(`<strong>🏆 Trophy Unlocked!</strong><br>${newT[0].icon} ${newT[0].name} (+50 XP)`);
+    changed = true;
+  }
+  if (g.rankIdx > (state.lastRankIdx || 0)) {
+    state.lastRankIdx = g.rankIdx;
+    showGmToast(`<strong>⬆️ Rank Up! Level ${g.rankIdx+1} / ${g.ranks.length}</strong><br>${g.rank.icon} ${g.rank.title}`);
+    changed = true;
+  }
+  if (changed) save();
+}
+
+function renderDashRankBanner() {
+  const g = computeGamification();
+  const nextHtml = g.nextRank
+    ? `Next Level Up: <strong>${g.nextRank.icon} ${g.nextRank.title}</strong> (${g.xpToNext} XP to go)`
+    : `<strong>👑 Maximum Rank Achieved!</strong> You have reached the summit of the hierarchy.`;
+  return `
+    <div class="gm-banner">
+      <div class="gm-banner-top">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <span class="gm-rank-pill">${g.rank.icon} Rank ${g.rankIdx+1}/${g.ranks.length}: ${g.rank.title}</span>
+            <span class="badge" style="font-weight:800;">⭐ ${g.totalXP} XP</span>
+          </div>
+          <div style="font-size:13px;color:var(--text-muted);">${g.rank.desc}</div>
+        </div>
+        <button class="pill-btn primary" onclick="openView('progress')">🏆 Timer Log, Ranks &amp; Trophies →</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;flex-wrap:wrap;gap:6px;">
+        <span>${nextHtml}</span>
+        <strong>${g.pctToNext}%</strong>
+      </div>
+      <div class="gm-bar-track"><div class="gm-bar-fill" style="width:${g.pctToNext}%;"></div></div>
+      <div class="gm-kpis">
+        <span class="gm-kpi-chip">⏱️ Active Study: ${formatDur(g.totalSecs)}</span>
+        <span class="gm-kpi-chip">🔥 Streak: ${g.streak} day${g.streak===1?'':'s'}</span>
+        <span class="gm-kpi-chip">🏆 Trophies: ${g.unlockedCount} / ${g.trophies.length}</span>
+      </div>
+    </div>`;
+}
+
+function renderProgress() {
+  document.getElementById('crumb').textContent = 'Progress, Active Timer Log & Trophies';
+  const g = computeGamification();
+  const subs = APP_DATA.subtopics || [];
+  const timeLog = state.timeLog || {};
+  const maxSubSec = Math.max(300, ...subs.map(s => timeLog[s.id] || 0));
+
+  const nextText = g.nextRank
+    ? `Next Level Up: <strong>${g.nextRank.icon} ${g.nextRank.title}</strong> (${g.xpToNext} XP needed)`
+    : `<strong>👑 Maximum Rank Achieved!</strong>`;
+
+  let timeByThemeHtml = '';
+  (APP_DATA.themes || []).forEach(th => {
+    const tSubs = subs.filter(s => s.themeId === th.id);
+    const tTotal = tSubs.reduce((a, s) => a + (timeLog[s.id] || 0), 0);
+    timeByThemeHtml += `
+      <div style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid var(--border);">
+          <strong style="font-size:14.5px;"><span class="theme-dot" style="background:${th.color}"></span>${th.shortTitle}</strong>
+          <span class="badge">${formatDur(tTotal)}</span>
+        </div>
+        ${tSubs.map(s => {
+          const sec = timeLog[s.id] || 0;
+          const pct = Math.min(100, Math.round((sec / maxSubSec) * 100));
+          return `
+            <div class="gm-time-row">
+              <button class="sub-btn" style="padding:3px 6px;margin:0;" onclick="openSubtopic('${s.id}')"><span>${s.code} · ${s.shortTitle}</span></button>
+              <div class="gm-time-bar-wrap"><div class="gm-time-bar" style="width:${pct}%;background:${th.color};"></div></div>
+              <div style="text-align:right;font-weight:700;color:${sec>0?'var(--text)':'var(--text-muted)'};">${formatDur(sec)}</div>
+            </div>`;
+        }).join('')}
+      </div>`;
+  });
+
+  document.getElementById('app').innerHTML = `
+    <div class="prose-card" style="margin-bottom:18px;" id="ttsTarget">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
+        <div>
+          <span class="gm-rank-pill" style="margin-bottom:6px;">${g.rank.icon} Rank ${g.rankIdx+1} of ${g.ranks.length} · ${g.rank.title}</span>
+          <h1 style="margin:4px 0 4px;font-size:1.5em;">🏆 Revision Timer Log, Ranks &amp; Trophies</h1>
+          <div style="font-size:13.5px;color:var(--text-muted);">${g.rank.desc} · Active study timer automatically pauses when you switch tabs or go idle (90s).</div>
+        </div>
+        <button class="pill-btn primary" onclick="openProgressReport()">📄 Print / Copy Revision Report</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-top:8px;flex-wrap:wrap;gap:6px;">
+        <span>⭐ <strong>${g.totalXP} XP</strong> · ${nextText}</span>
+        <strong>${g.pctToNext}%</strong>
+      </div>
+      <div class="gm-bar-track"><div class="gm-bar-fill" style="width:${g.pctToNext}%;"></div></div>
+      <div class="gm-kpis">
+        <span class="gm-kpi-chip">⏱️ Total Active Time: ${formatDur(g.totalSecs)}</span>
+        <span class="gm-kpi-chip">🔥 Study Streak: ${g.streak} day${g.streak===1?'':'s'}</span>
+        <span class="gm-kpi-chip">🏆 Trophies Unlocked: ${g.unlockedCount} / ${g.trophies.length}</span>
+      </div>
+      <div style="margin-top:10px;font-size:12.5px;color:var(--text-muted);">
+        <strong>How XP is earned:</strong> +2 XP/active minute · +5 XP/correct quiz answer (+25 XP for 75%+) · +3 XP/flashcard or glossary card mastered · +10 XP/Green RAG · +15 XP/study day or resource logged · +50 XP/trophy unlocked.
+      </div>
+    </div>
+
+    <div class="prose-card" style="margin-bottom:18px;">
+      <h2 style="margin:0 0 4px;">🏆 Trophy Cabinet (${g.unlockedCount} / ${g.trophies.length} Unlocked)</h2>
+      <p style="margin:0 0 10px;font-size:13.5px;color:var(--text-muted);">Each unlocked trophy awards a <strong>+50 XP</strong> bonus towards your next rank!</p>
+      <div class="gm-trophy-grid">
+        ${g.trophies.map(t => {
+          const pct = Math.min(100, Math.round((t.cur / t.goal) * 100));
+          return `
+            <div class="gm-trophy ${t.unlocked?'unlocked':''}">
+              <div class="gm-trophy-head">
+                <span class="gm-trophy-icon">${t.icon}</span>
+                <div>
+                  <div style="font-weight:800;font-size:14px;">${t.name}</div>
+                  <div style="font-size:11.5px;font-weight:700;color:${t.unlocked?'#059669':'var(--text-muted)'};">${t.unlocked ? '✓ Unlocked (+50 XP)' : `${Math.min(t.cur, t.goal)} / ${t.goal}`}</div>
+                </div>
+              </div>
+              <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:6px;">${t.desc}</div>
+              <div class="gm-bar-track" style="height:6px;margin:0;"><div class="gm-bar-fill" style="width:${pct}%;"></div></div>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="prose-card" style="margin-bottom:18px;">
+      <h2 style="margin:0 0 4px;">⏱️ Active Study Time by Topic</h2>
+      <p style="margin:0 0 14px;font-size:13.5px;color:var(--text-muted);">Click any topic with 0m to jump straight in and balance your revision across the whole specification.</p>
+      ${timeByThemeHtml}
+    </div>
+
+    <div class="prose-card">
+      <h2 style="margin:0 0 4px;">👑 Historical Social Hierarchy Ladder (${g.ranks.length} Ranks)</h2>
+      <p style="margin:0 0 10px;font-size:13.5px;color:var(--text-muted);">Climb all ${g.ranks.length} historical tiers from ${g.ranks[0].title} to ${g.ranks[g.ranks.length-1].title}!</p>
+      <div class="gm-ladder">
+        ${g.ranks.map((r, i) => {
+          const cls = i === g.rankIdx ? 'current' : (i < g.rankIdx ? 'reached' : '');
+          const tag = i === g.rankIdx ? '⭐ Current Rank' : (i < g.rankIdx ? '✓ Unlocked' : `🔒 ${r.xp} XP`);
+          return `
+            <div class="gm-tier ${cls}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">
+                <strong>${i+1}. ${r.icon} ${r.title}</strong>
+                <span style="font-size:11px;font-weight:800;color:${i<=g.rankIdx?'#059669':'var(--text-muted)'};">${tag}</span>
+              </div>
+              <div style="font-size:12px;color:var(--text-muted);">${r.desc}</div>
+            </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+function openProgressReport() {
+  const g = computeGamification();
+  const subs = APP_DATA.subtopics || [];
+  const timeLog = state.timeLog || {};
+  const today = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+  const rows = subs.map(s => `<tr><td>${s.code} · ${s.shortTitle}</td><td>${formatDur(timeLog[s.id]||0)}</td><td>${(state.rag[s.id]||'—').toUpperCase()}</td><td>${state.quizScores[s.id]?state.quizScores[s.id].best+'%':'—'}</td></tr>`).join('');
+  const w = window.open('', '_blank', 'width=820,height=740');
+  if (!w) { window.print(); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Revision Progress Report</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:24px auto;color:#111;line-height:1.5;}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px;}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;}th{background:#f1f5f9;}
+/* Interactive Tudor Europe Map Styles */
+:root { --eu-sea: #dbeafe; --eu-sea-txt: #1e3a8a; }
+[data-theme="dark"] { --eu-sea: #0f2942; --eu-sea-txt: #93c5fd; }
+[data-theme="cream"] { --eu-sea: #e6eef5; }
+.eu-monarch-bar { display:grid; grid-template-columns:repeat(5, 1fr); gap:7px; margin:14px 0 12px; }
+@media (max-width:740px) { .eu-monarch-bar { grid-template-columns:repeat(2, 1fr); } }
+.eu-m-btn {
+  border:1.5px solid var(--border); background:var(--surface-2); color:var(--text);
+  border-radius:11px; padding:9px 8px; cursor:pointer; font-family:inherit;
+  display:flex; flex-direction:column; align-items:center; gap:2px; transition:all .15s;
+}
+.eu-m-btn strong { font-size:13px; }
+.eu-m-btn span { font-size:11px; opacity:.8; }
+.eu-m-btn:hover { border-color:var(--accent); }
+.eu-m-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:0 3px 10px rgba(0,0,0,.14); }
+.eu-dynastic-banner {
+  background:var(--accent-soft); border-left:4px solid var(--accent);
+  border-radius:9px; padding:10px 14px; font-size:.9em; line-height:1.45;
+}
+.eu-layout { display:grid; grid-template-columns:1.12fr 1fr; gap:16px; align-items:start; }
+@media (max-width:960px) { .eu-layout { grid-template-columns:1fr; } }
+.eu-svg-wrap svg { width:100%; max-width:520px; margin:0 auto; height:auto; display:block; }
+.eu-pin { cursor:pointer; }
+.eu-pin circle { transition:r .15s, filter .15s; filter:drop-shadow(0 3px 5px rgba(0,0,0,.45)); }
+.eu-pin:hover circle { filter:drop-shadow(0 4px 8px rgba(0,0,0,.65)) brightness(1.12); }
+.eu-legend { display:flex; flex-wrap:wrap; gap:10px; font-size:11.5px; color:var(--text-muted); margin-top:10px; }
+.eu-legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:middle; }
+.eu-quick-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.eu-c-pill {
+  border:1px solid var(--border); background:var(--surface-2); color:var(--text);
+  font-family:inherit; font-size:12px; font-weight:700; padding:5px 10px; border-radius:999px; cursor:pointer;
+}
+.eu-c-pill.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+.eu-badge { display:inline-block; font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:999px; text-transform:uppercase; letter-spacing:.04em; }
+.eu-sec { margin-bottom:14px; }
+.eu-sec h4 { margin:0 0 5px; font-size:.98em; color:var(--accent); }
+.eu-sec li { margin-bottom:5px; font-size:.93em; }
+.eu-cc-box { background:var(--surface-2); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:10px; padding:11px 14px; font-size:.91em; }
+.eu-compare-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px 22px; margin-top:16px; box-shadow:var(--shadow); }
+.eu-compare-grid { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; }
+@media (max-width:960px) { .eu-compare-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media (max-width:540px) { .eu-compare-grid { grid-template-columns:1fr; } }
+.eu-cmp-col {
+  background:var(--surface-2); border:1.5px solid var(--border); border-radius:11px;
+  padding:11px 12px; cursor:pointer; transition:border-color .15s;
+}
+.eu-cmp-col.active { border-color:var(--accent); background:var(--surface); box-shadow:var(--shadow); }
+.fp-map-cta {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  background:var(--accent-soft); border:1.5px solid var(--accent); border-radius:12px;
+  padding:12px 16px; margin:0 0 18px;
+}
+.fp-hub-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+.fp-hub-tab {
+  border:1.5px solid var(--border); background:var(--surface); color:var(--text-muted);
+  font-family:inherit; font-size:14px; font-weight:800; padding:11px 14px; border-radius:12px; cursor:pointer;
+}
+.fp-hub-tab.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:var(--shadow); }
+.fp-chip {
+  border:1.5px solid var(--border); background:var(--surface); font-family:inherit;
+  font-size:12px; font-weight:800; padding:5px 11px; border-radius:999px; cursor:pointer; transition:all .12s;
+}
+.fp-node { cursor:pointer; }
+.fp-node circle { transition:r .12s; filter:drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+.fp-node:hover circle { r:7.5; }
+
+</style></head><body><h1>${document.title} — Revision Progress Report</h1><p><strong>Date:</strong> ${today} &nbsp;|&nbsp; <strong>Rank:</strong> ${g.rank.title} (Level ${g.rankIdx+1}/${g.ranks.length}, ${g.totalXP} XP) &nbsp;|&nbsp; <strong>Active Study Time:</strong> ${formatDur(g.totalSecs)} &nbsp;|&nbsp; <strong>Trophies:</strong> ${g.unlockedCount}/${g.trophies.length}</p><table><thead><tr><th>Sub-Topic</th><th>Active Time</th><th>RAG</th><th>Best Quiz</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
+  w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
+}
+
+/* Silent Anti-Idle Active Timer (pauses on tab hide or 90s inactivity) */
+let _lastAct = Date.now(), _tickUnsaved = 0;
+['mousemove','keydown','scroll','click','touchstart'].forEach(ev =>
+  document.addEventListener(ev, () => { _lastAct = Date.now(); }, { passive: true })
+);
+setInterval(() => {
+  if (document.hidden || (Date.now() - _lastAct > 90000)) return;
+  const key = (currentView && currentView.type === 'subtopic' && currentView.id) ? currentView.id : ((currentView && currentView.type) || 'dashboard');
+  state.timeLog = state.timeLog || {};
+  state.timeLog[key] = (state.timeLog[key] || 0) + 5;
+  const today = new Date().toISOString().slice(0, 10);
+  state.studyDays = state.studyDays || [];
+  if (!state.studyDays.includes(today)) state.studyDays.push(today);
+  _tickUnsaved += 5;
+  if (_tickUnsaved >= 15) {
+    _tickUnsaved = 0;
+    save();
+    checkGamificationMilestones();
+  }
+}, 5000);
+window.addEventListener('beforeunload', () => { if (_tickUnsaved > 0) save(); });
+
 applyPrefs();
 renderNav();
 renderDashboard();
 </script>
 </body>
 </html>
+
 
