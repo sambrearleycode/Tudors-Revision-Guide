@@ -524,6 +524,25 @@ body {
 .econ-svg-box svg { width: 100%; height: auto; display: block; min-width: 480px; }
 .econ-exp { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 13px; font-size: 13.5px; line-height: 1.55; }
 .econ-src { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; }
+/* Cycling Quiz + Practice Writing Studio */
+.qz-dots { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 14px; justify-content: center; }
+.qz-dot { min-width: 30px; height: 28px; padding: 0 6px; border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 7px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.qz-dot.cur { border-color: var(--accent); background: var(--accent); color: #fff; }
+.qz-dot.ok { border-color: #10b981; background: #d1fae5; color: #047857; }
+.qz-dot.bad { border-color: #ef4444; background: #fee2e2; color: #b91c1c; }
+.qz-dot.cur.ok, .qz-dot.cur.bad { box-shadow: 0 0 0 2px var(--accent); }
+.ps-type-bar { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 14px; }
+.ps-type-btn { border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 7px 12px; border-radius: 9px; cursor: pointer; }
+.ps-type-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.ps-meta-grid { display: grid; grid-template-columns: 220px 1fr; gap: 10px; margin-bottom: 12px; }
+@media (max-width:680px) { .ps-meta-grid { grid-template-columns: 1fr; } }
+.ps-input { width: 100%; padding: 8px 11px; border: 1.5px solid var(--border); border-radius: 9px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 13.5px; }
+.ps-para-card { background: var(--surface); border: 1.5px solid var(--border); border-left: 4px solid var(--accent); border-radius: 11px; padding: 14px 16px; margin-bottom: 14px; }
+.ps-stems { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+.ps-stem-btn { border: 1px dashed var(--accent); background: var(--accent-soft); color: var(--text); font-family: inherit; font-size: 12px; padding: 4px 9px; border-radius: 7px; cursor: pointer; text-align: left; }
+.ps-stem-btn:hover { background: var(--accent); color: #fff; }
+.ps-textarea { width: 100%; min-height: 110px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 9px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 14.5px; line-height: 1.6; resize: vertical; }
+.ps-export-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px; margin-top: 16px; }
 
 /* Interactive Tudor Europe Map Styles */
 :root { --eu-sea: #dbeafe; --eu-sea-txt: #1e3a8a; }
@@ -937,60 +956,99 @@ function startQuizMode(subId, mode) {
 function renderQuizMarkup(s, mode = 'full') {
   let pool = s.quiz.map((q, idx) => Object.assign({ _origIdx: idx }, q));
   if (mode === 'sprint' && pool.length > 10) pool = shuffleArr(pool).slice(0, 10);
+  else if (mode === 'shuffle') pool = shuffleArr(pool);
   else if (mode === 'missed' && quizState.missed && quizState.missed.length) pool = quizState.missed.slice();
-  quizState = { id: s.id, mode, pool, answered: {}, correct: 0, total: pool.length, missed: [] };
-  const best = state.quizScores[s.id] ? `Best score: ${state.quizScores[s.id].best}%` : 'No attempts yet';
+  quizState = { id: s.id, mode, pool, idx: 0, answered: {}, correct: 0, total: pool.length, missed: [] };
+  return `<div id="quizMount">${buildQuizCardInner(s)}</div>`;
+}
+function buildQuizCardInner(s) {
+  const q = quizState.pool[quizState.idx];
+  if (!q) return '<p>No quiz questions available.</p>';
+  const qi = quizState.idx;
+  const chosen = quizState.answered[qi];
+  const isAns = chosen !== undefined;
+  const doneCount = Object.keys(quizState.answered).length;
+  const pct = quizState.total ? Math.round((quizState.correct / quizState.total) * 100) : 0;
+  const progPct = quizState.total ? Math.round((doneCount / quizState.total) * 100) : 0;
+  const best = state.quizScores[s.id] ? `Best: ${state.quizScores[s.id].best}%` : 'No attempts yet';
+
+  const completeBanner = doneCount === quizState.total ? `
+    <div style="background:#ecfdf5;border:1.5px solid #10b981;border-radius:11px;padding:13px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;color:#065f46;">
+      <div><strong>🎉 Quiz Complete!</strong> You scored <strong>${quizState.correct} / ${quizState.total} (${pct}%)</strong>.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${quizState.missed.length ? `<button class="pill-btn primary" onclick="startQuizMode('${s.id}','missed')">🎯 Retry Missed (${quizState.missed.length})</button>` : ''}
+        <button class="pill-btn" onclick="startQuizMode('${s.id}','${quizState.mode}')">🔄 Restart Quiz</button>
+      </div>
+    </div>` : '';
+
   return `
-    <div id="quizMount">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
-        <div>
-          <h3 style="margin:0;">Sub-Topic Knowledge Quiz (${pool.length} Questions)</h3>
-          <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;" id="quizProgText">0 of ${pool.length} answered</div>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <button class="pill-btn ${mode==='full'?'primary':''}" onclick="startQuizMode('${s.id}','full')">All (${s.quiz.length})</button>
-          ${s.quiz.length > 10 ? `<button class="pill-btn ${mode==='sprint'?'primary':''}" onclick="startQuizMode('${s.id}','sprint')">⚡ 10-Q Sprint</button>` : ''}
-          <span class="badge" id="quizScoreBadge">${best}</span>
-        </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+      <div>
+        <h3 style="margin:0;">Sub-Topic Knowledge Quiz · Question ${qi+1} of ${quizState.total}</h3>
+        <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">${doneCount} of ${quizState.total} answered · Score: <strong>${quizState.correct}/${doneCount || 0}</strong> (${best})</div>
       </div>
-      ${pool.map((q, qi) => `
-        <div class="quiz-card" id="qcard-${qi}">
-          <div style="font-weight:700;margin-bottom:10px;">Q${qi+1}. ${q.q}</div>
-          ${q.opts.map((opt, oi) => `<button class="quiz-opt" onclick="answerQuiz('${s.id}',${qi},${oi})">${String.fromCharCode(65+oi)}. ${opt}</button>`).join('')}
-          <div class="quiz-exp" id="qexp-${qi}"><strong>Explanation:</strong> ${q.exp}</div>
-        </div>`).join('')}
-      <div style="display:flex;justify-content:center;gap:10px;margin-top:16px;flex-wrap:wrap;" id="quizFooter">
-        <button class="pill-btn" onclick="startQuizMode('${s.id}','${mode}')">🔄 Restart Quiz</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <button class="pill-btn ${quizState.mode==='full'?'primary':''}" onclick="startQuizMode('${s.id}','full')">All (${s.quiz.length})</button>
+        ${s.quiz.length > 10 ? `<button class="pill-btn ${quizState.mode==='sprint'?'primary':''}" onclick="startQuizMode('${s.id}','sprint')">⚡ 10-Q Sprint</button>` : ''}
+        <button class="pill-btn ${quizState.mode==='shuffle'?'primary':''}" onclick="startQuizMode('${s.id}','shuffle')">🔀 Shuffle</button>
       </div>
+    </div>
+    <div class="gm-bar-track" style="height:8px;margin-bottom:14px;"><div class="gm-bar-fill" style="width:${progPct}%;"></div></div>
+    ${completeBanner}
+    <div class="quiz-card" id="qcard-${qi}">
+      <div style="font-weight:700;font-size:1.05em;margin-bottom:12px;line-height:1.45;">Q${qi+1}. ${q.q}</div>
+      ${q.opts.map((opt, oi) => {
+        let cls = 'quiz-opt';
+        if (isAns) {
+          if (oi === q.ans) cls += ' correct';
+          else if (oi === chosen) cls += ' wrong';
+        }
+        return `<button class="${cls}" ${isAns?'disabled':''} onclick="answerQuiz('${s.id}',${qi},${oi})">${String.fromCharCode(65+oi)}. ${opt}</button>`;
+      }).join('')}
+      <div class="quiz-exp ${isAns?'show':''}" id="qexp-${qi}"><strong>Explanation:</strong> ${q.exp}</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;">
+      <button class="pill-btn" onclick="stepQuizCard('${s.id}',-1)">← Previous</button>
+      <button class="pill-btn" onclick="startQuizMode('${s.id}','${quizState.mode}')">🔄 Restart</button>
+      <button class="pill-btn primary" onclick="stepQuizCard('${s.id}',1)">${qi + 1 < quizState.total ? 'Next Question →' : 'Back to Q1 ↺'}</button>
+    </div>
+    <div class="qz-dots">
+      ${quizState.pool.map((item, i) => {
+        const a = quizState.answered[i];
+        const cls = 'qz-dot' + (i === qi ? ' cur' : '') + (a !== undefined ? (a === item.ans ? ' ok' : ' bad') : '');
+        return `<button class="${cls}" onclick="jumpQuizCard('${s.id}',${i})">${i+1}</button>`;
+      }).join('')}
     </div>`;
 }
-
+function redrawQuiz(subId) {
+  const s = APP_DATA.subtopics.find(x => x.id === subId);
+  const host = document.getElementById('quizMount');
+  if (s && host) host.innerHTML = buildQuizCardInner(s);
+}
+function stepQuizCard(subId, delta) {
+  if (!quizState.total) return;
+  quizState.idx = (quizState.idx + delta + quizState.total) % quizState.total;
+  redrawQuiz(subId);
+}
+function jumpQuizCard(subId, idx) {
+  if (!quizState.total) return;
+  quizState.idx = idx;
+  redrawQuiz(subId);
+}
 function answerQuiz(subId, qi, chosen) {
   if (quizState.answered[qi] !== undefined) return;
   const q = quizState.pool[qi];
   quizState.answered[qi] = chosen;
-  const card = document.getElementById('qcard-' + qi);
-  const btns = card.querySelectorAll('.quiz-opt');
-  btns.forEach((b, i) => {
-    b.disabled = true;
-    if (i === q.ans) b.classList.add('correct');
-    else if (i === chosen) b.classList.add('wrong');
-  });
   if (chosen === q.ans) { quizState.correct++; state.quizCorrectTotal = (state.quizCorrectTotal || 0) + 1; save(); checkGamificationMilestones(); }
   else quizState.missed.push(q);
-  document.getElementById('qexp-' + qi).classList.add('show');
   const doneCount = Object.keys(quizState.answered).length;
-  const pct = Math.round((quizState.correct / quizState.total) * 100);
-  document.getElementById('quizScoreBadge').textContent = `Score: ${quizState.correct}/${quizState.total} (${pct}%)`;
-  document.getElementById('quizProgText').textContent = `${doneCount} of ${quizState.total} answered`;
   if (doneCount === quizState.total) {
+    const pct = Math.round((quizState.correct / quizState.total) * 100);
     const prevBest = state.quizScores[subId] ? state.quizScores[subId].best : 0;
     state.quizScores[subId] = { best: Math.max(prevBest, pct), last: pct };
-    save();
-    if (quizState.missed.length) {
-      document.getElementById('quizFooter').innerHTML += `<button class="pill-btn primary" onclick="startQuizMode('${subId}','missed')">🎯 Retry Missed (${quizState.missed.length})</button>`;
-    }
+    save(); checkGamificationMilestones();
   }
+  redrawQuiz(subId);
 }
 
 let fcIndex = 0;
@@ -1087,7 +1145,7 @@ function openView(type) {
   currentView = { type };
   document.getElementById('sidebar').classList.remove('open');
   renderNav();
-  if (type === 'ww2atlas' || type === 'europemap' || type === 'ww2map') {
+  if (type === 'ww2atlas' || type === 'europemap' || type === 'ww2map' || type === 'cwmap') {
     if (!state.visitedAtlas) { state.visitedAtlas = true; save(); checkGamificationMilestones(); }
   }
   if (type === 'dashboard') renderDashboard();
@@ -1896,74 +1954,7 @@ function printResExport() {
   const el = document.getElementById('resExportPrintable');
   const w = window.open('', '_blank', 'width=820,height=700');
   if (!w) { window.print(); return; }
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Reading &amp; Viewing Log</title><style>body{font-family:system-ui,sans-serif;max-width:740px;margin:28px auto;color:#111;line-height:1.55;}h1{font-size:20px;margin-bottom:4px;}.meta{color:#555;font-size:13px;margin-bottom:18px;}
-/* Interactive Tudor Europe Map Styles */
-:root { --eu-sea: #dbeafe; --eu-sea-txt: #1e3a8a; }
-[data-theme="dark"] { --eu-sea: #0f2942; --eu-sea-txt: #93c5fd; }
-[data-theme="cream"] { --eu-sea: #e6eef5; }
-.eu-monarch-bar { display:grid; grid-template-columns:repeat(5, 1fr); gap:7px; margin:14px 0 12px; }
-@media (max-width:740px) { .eu-monarch-bar { grid-template-columns:repeat(2, 1fr); } }
-.eu-m-btn {
-  border:1.5px solid var(--border); background:var(--surface-2); color:var(--text);
-  border-radius:11px; padding:9px 8px; cursor:pointer; font-family:inherit;
-  display:flex; flex-direction:column; align-items:center; gap:2px; transition:all .15s;
-}
-.eu-m-btn strong { font-size:13px; }
-.eu-m-btn span { font-size:11px; opacity:.8; }
-.eu-m-btn:hover { border-color:var(--accent); }
-.eu-m-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:0 3px 10px rgba(0,0,0,.14); }
-.eu-dynastic-banner {
-  background:var(--accent-soft); border-left:4px solid var(--accent);
-  border-radius:9px; padding:10px 14px; font-size:.9em; line-height:1.45;
-}
-.eu-layout { display:grid; grid-template-columns:1.12fr 1fr; gap:16px; align-items:start; }
-@media (max-width:960px) { .eu-layout { grid-template-columns:1fr; } }
-.eu-svg-wrap svg { width:100%; max-width:520px; margin:0 auto; height:auto; display:block; }
-.eu-pin { cursor:pointer; }
-.eu-pin circle { transition:r .15s, filter .15s; filter:drop-shadow(0 3px 5px rgba(0,0,0,.45)); }
-.eu-pin:hover circle { filter:drop-shadow(0 4px 8px rgba(0,0,0,.65)) brightness(1.12); }
-.eu-legend { display:flex; flex-wrap:wrap; gap:10px; font-size:11.5px; color:var(--text-muted); margin-top:10px; }
-.eu-legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:middle; }
-.eu-quick-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
-.eu-c-pill {
-  border:1px solid var(--border); background:var(--surface-2); color:var(--text);
-  font-family:inherit; font-size:12px; font-weight:700; padding:5px 10px; border-radius:999px; cursor:pointer;
-}
-.eu-c-pill.active { background:var(--accent); color:#fff; border-color:var(--accent); }
-.eu-badge { display:inline-block; font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:999px; text-transform:uppercase; letter-spacing:.04em; }
-.eu-sec { margin-bottom:14px; }
-.eu-sec h4 { margin:0 0 5px; font-size:.98em; color:var(--accent); }
-.eu-sec li { margin-bottom:5px; font-size:.93em; }
-.eu-cc-box { background:var(--surface-2); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:10px; padding:11px 14px; font-size:.91em; }
-.eu-compare-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px 22px; margin-top:16px; box-shadow:var(--shadow); }
-.eu-compare-grid { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; }
-@media (max-width:960px) { .eu-compare-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-@media (max-width:540px) { .eu-compare-grid { grid-template-columns:1fr; } }
-.eu-cmp-col {
-  background:var(--surface-2); border:1.5px solid var(--border); border-radius:11px;
-  padding:11px 12px; cursor:pointer; transition:border-color .15s;
-}
-.eu-cmp-col.active { border-color:var(--accent); background:var(--surface); box-shadow:var(--shadow); }
-.fp-map-cta {
-  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
-  background:var(--accent-soft); border:1.5px solid var(--accent); border-radius:12px;
-  padding:12px 16px; margin:0 0 18px;
-}
-.fp-hub-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
-.fp-hub-tab {
-  border:1.5px solid var(--border); background:var(--surface); color:var(--text-muted);
-  font-family:inherit; font-size:14px; font-weight:800; padding:11px 14px; border-radius:12px; cursor:pointer;
-}
-.fp-hub-tab.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:var(--shadow); }
-.fp-chip {
-  border:1.5px solid var(--border); background:var(--surface); font-family:inherit;
-  font-size:12px; font-weight:800; padding:5px 11px; border-radius:999px; cursor:pointer; transition:all .12s;
-}
-.fp-node { cursor:pointer; }
-.fp-node circle { transition:r .12s; filter:drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
-.fp-node:hover circle { r:7.5; }
-
-</style></head><body><h1>${escHtml(document.title)} — Wider Reading &amp; Viewing Log</h1><div class="meta">Printed ${new Date().toLocaleDateString('en-GB')}</div>${el ? el.innerHTML : '<p>No entries logged yet.</p>'}</body></html>`);
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Reading &amp; Viewing Log</title><style>body{font-family:system-ui,sans-serif;max-width:740px;margin:28px auto;color:#111;line-height:1.55;}h1{font-size:20px;margin-bottom:4px;}.meta{color:#555;font-size:13px;margin-bottom:18px;}</style></head><body><h1>${escHtml(document.title)} — Wider Reading &amp; Viewing Log</h1><div class="meta">Printed ${new Date().toLocaleDateString('en-GB')}</div>${el ? el.innerHTML : '<p>No entries logged yet.</p>'}</body></html>`);
   w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
 }
 function renderResources() {
@@ -2013,6 +2004,240 @@ function renderResources() {
       <div id="resListMount"></div>
     </div>`;
   renderResourcesList();
+}
+
+/* Interactive Exam Practice Writing Studio (Scaffolded + Sentence Starters + .txt / .pdf Export) */
+let psState = { typeIdx: 0 };
+
+function getPracticeTemplates() {
+  if (STORE_KEY && STORE_KEY.indexOf('igcse') >= 0) {
+    return [
+      { id:'ig_4m', label:'Paper 1: 4-Mark Describe', hint:'Write 4 crisp, specific factual points (names, dates, events) — 1 mark per accurate point (~5 mins).',
+        sections:[{ key:'p1', title:'4 Specific Factual Points', tip:'Aim for 4 clear, distinct facts without wasting time on long explanations.', starters:['Firstly, in [year], ...', 'Secondly, ...', 'In addition, ...', 'Finally, ...'] }] },
+      { id:'ig_6m', label:'Paper 1: 6-Mark Explain', hint:'Write TWO developed PEEL paragraphs explaining two distinct reasons (~8–10 mins).',
+        sections:[
+          { key:'p1', title:'Reason 1 (Point → Evidence → Explain)', tip:'Identify one clear cause/reason, add a specific fact, and explicitly link back to the question.', starters:['One major reason why [topic] occurred was...', 'This was significant because...', 'As a result, this directly led to...'] },
+          { key:'p2', title:'Reason 2 (Point → Evidence → Explain)', tip:'Develop a second, distinct reason with precise detail.', starters:['A second important factor was...', 'For example, in [year]...', 'Consequently, this meant that...'] }
+        ] },
+      { id:'ig_10m', label:'Paper 1: 10-Mark "How Far"', hint:'Balanced two-sided essay (Agree + Disagree) finishing with a clear, justified judgement (~15 mins).',
+        sections:[
+          { key:'p1', title:'Agree / Named Factor (2 Explained Points)', tip:'Explain how far the named factor/view is supported by specific evidence.', starters:['On one hand, there is strong evidence to agree that...', 'For instance, ...', 'This supports the view because...'] },
+          { key:'p2', title:'Disagree / Other Factors (2 Explained Points)', tip:'Explain counter-evidence or more important alternative factors.', starters:['On the other hand, this view can be challenged because...', 'A more decisive factor was...', 'This mattered more because...'] },
+          { key:'p3', title:'Sustained Judgement (Level 5)', tip:'Answer "How far?" directly and weigh why one side outweighs the other.', starters:['Overall, I agree only partially / to a large extent because...', 'Ultimately, while [Factor A] was important, [Factor B] was decisive because...'] }
+        ] },
+      { id:'ig_p2', label:'Paper 2: Source Evaluation (8/10m)', hint:'Evaluate the source using Content/Message + Provenance (Nature, Origin, Purpose) + Contextual Knowledge.',
+        sections:[
+          { key:'p1', title:'Message & Content (Quote Specific Details)', tip:'Identify the source\'s big message and support it with exact details or quotes from the source.', starters:['The main message of Source [X] is that...', 'This is shown by the detail/quote "..." which suggests...'] },
+          { key:'p2', title:'Provenance (Author, Date, Audience & Purpose)', tip:'Explain how WHO wrote it, WHEN, and WHY affects its reliability or usefulness.', starters:['Given that Source [X] was produced by [author] in [year] for [audience], its purpose was to...', 'This makes it useful/limited because...'] },
+          { key:'p3', title:'Contextual Knowledge & Final Judgement', tip:'Cross-check the source against your own historical knowledge and reach a clear verdict.', starters:['From my contextual knowledge, this is corroborated / contradicted by...', 'Overall, Source [X] is therefore [very / partially] useful because...'] }
+        ] },
+      { id:'ig_p4', label:'Paper 4: 15m Account / 25m Essay', hint:'Multi-facet analytical paragraphs (e.g. Political, Economic, Social/Terror) with a sustained final judgement.',
+        sections:[
+          { key:'p1', title:'Introduction & Facet 1 (Named Factor)', tip:'State your line of argument and analyse the named facet with sharp Germany statistics/events.', starters:['To assess how important [factor] was, it must be weighed against...', 'In the first place, [named factor] had a major impact because...'] },
+          { key:'p2', title:'Facet 2 (Alternative Factor / Counter-Argument)', tip:'Analyse a second facet (e.g. propaganda, economy, terror, opposition) with precise evidence.', starters:['However, [Facet 2] was equally / more significant because...', 'For example, [specific date/statistic]...'] },
+          { key:'p3', title:'Facet 3 & Overall Judgement (Level 5)', tip:'Synthesise a third angle and conclude by weighing which facet was most decisive.', starters:['Furthermore, [Facet 3] reveals that...', 'In conclusion, while [Factor A] mattered, [Factor B] was the decisive driver because...'] }
+        ] }
+    ];
+  }
+  const isTudor = (STORE_KEY && STORE_KEY.indexOf('tudors') >= 0);
+  return [
+    { id:'al_secB', label:'Section B: 25-Mark Essay', hint:'Level 5 AQA Essay: Define criteria in your intro, analyse 3 balanced themes with interim judgements, and conclude with a substantiated verdict.',
+      sections:[
+        { key:'intro', title:'1. Introduction (Define Criteria & Nuanced Thesis)', tip:'Define key evaluative terms in the question, state your 3 themes, and give a nuanced judgement.', starters:['To assess the validity of this view, [key term] must be judged against three criteria: ...', 'While [named factor] was undeniably significant, this view is only partially valid because...'] },
+        { key:'t1', title:'2. Theme 1 — The Named Factor (with Counter-Evaluation & Interim Judgement)', tip:'Deploy precise dates, figures, and policies, then weigh the limits of this factor against your criteria.', starters:['At first glance, [specific evidence] appears to confirm the primacy of [named factor]...', 'Yet the limits of this approach were exposed when...', 'Judged against the criterion of [criterion], therefore...'] },
+        { key:'t2', title:'3. Theme 2 — Competing Factor / Structural Context', tip:'Analyse a major competing theme or historiographical debate and weigh it directly against Theme 1.', starters:['Crucially, [named factor] did not operate in isolation; its impact was shaped by...', 'Weighed directly against [Theme 1], [Theme 2] proved more decisive because...'] },
+        { key:'t3', title:'4. Theme 3 — Change Over Time / Regional or Social Nuance', tip:'Show chronological breadth or social/regional variation across the whole date range.', starters:['Moreover, the balance of these factors shifted significantly across the period...', 'Beneath the surface of apparent [stability/control], [evidence] reveals...'] },
+        { key:'conc', title:'5. Substantiated Conclusion', tip:'Directly answer "Assess the validity" using your opening criteria — no new facts, pure evaluative synthesis.', starters:['Taken in the round, the view is therefore only partially valid...', 'Ultimately, while [Factor A] was a necessary foundation, [Factor B] met the decisive test of...'] }
+      ] },
+    isTudor ? {
+      id:'al_secA_1c', label:'Section A: 30-Mark Extract (AO3 — NO Provenance!)', hint:'GOLDEN AQA 1C RULE: Evaluate HOW CONVINCING the historian\'s arguments are using contextual knowledge ONLY — NEVER mention provenance/author/date!',
+      sections:[
+        { key:'arg', title:'1. Overarching Argument & Initial Judgement', tip:'Summarise the extract\'s core thesis and identify its 2–3 key sub-claims.', starters:['The extract advances the overarching argument that...', 'Tested against the historical context, this interpretation is [largely / partially / un-] convincing because...'] },
+        { key:'conv', title:'2. Convincing Claims (Quote Extract + Corroborating Context)', tip:'Quote exact phrases from the extract and test them with precise Tudor contextual knowledge.', starters:['The historian\'s claim that "[quote]" is highly convincing when tested against...', 'This is strongly corroborated by [specific statute/figure/event]...'] },
+        { key:'lim', title:'3. Unconvincing / Overstated Claims (Quote Extract + Counter-Evidence)', tip:'Pinpoint where the extract exaggerates, flattens nuance, or omits vital counter-evidence.', starters:['However, the argument becomes markedly less convincing when the extract asserts that "[quote]"...', 'This overlooks substantial counter-evidence, most notably...'] },
+        { key:'verd', title:'4. Overall Verdict on Convincingness', tip:'Weigh the convincing and unconvincing elements for a nuanced final AO3 judgement.', starters:['Overall, while the extract offers a sharp diagnosis of [aspect], its sweeping conclusion is undermined by...', 'Consequently, the extract is only moderately convincing overall.'] }
+      ]
+    } : {
+      id:'al_secA_2o', label:'Section A: 30-Mark Primary Source Value (AO2)', hint:'Evaluate VALUE AND LIMITATIONS across Provenance (author/date/audience/purpose), Tone/Emphasis, and Content/Omissions using contextual knowledge.',
+      sections:[
+        { key:'prov', title:'1. Provenance & Purpose (Both Value AND Limits)', tip:'Analyse who produced the source, when, for whom, and why — explaining both why that adds value AND what limits it imposes.', starters:['The provenance of Source [X]—produced by [author] in [date] for [audience]—enhances its value because...', 'However, this very position simultaneously imposes limitations, as the author was likely to...'] },
+        { key:'tone', title:'2. Tone & Emphasis as Historical Evidence', tip:'Analyse the language/tone (candid, alarmed, propagandistic, bureaucratic) and link it to its historical moment.', starters:['The [candid/alarmed/triumphalist] tone of the extract is itself valuable historical evidence, revealing...', 'The emphasis placed on "[quote]" directly reflects [contextual development]...'] },
+        { key:'cont', title:'3. Content, Corroboration & Omissions', tip:'Verify specific claims against contextual knowledge AND highlight significant omissions.', starters:['Contextual knowledge strongly corroborates the source\'s claim that "[quote]", notably...', 'Nevertheless, the source\'s utility is constrained by what it omits—most importantly...'] },
+        { key:'verd', title:'4. Substantiated Judgement on Overall Value', tip:'State clearly what the source IS valuable for and what other evidence an historian would need alongside it.', starters:['Overall, Source [X] is of [very high / moderate] value as a window into...', 'To construct a complete picture, however, an historian would need to corroborate it alongside...'] }
+      ]
+    }
+  ];
+}
+
+function getPsDraftKey(tplId) { return 'ps_' + tplId; }
+function loadPsDraft(tplId) {
+  state.practiceDrafts = state.practiceDrafts || {};
+  return state.practiceDrafts[getPsDraftKey(tplId)] || { student: state.studentName || '', question: '', fields: {} };
+}
+function savePsField(tplId, fieldKey, val) {
+  state.practiceDrafts = state.practiceDrafts || {};
+  const k = getPsDraftKey(tplId);
+  const d = state.practiceDrafts[k] || { student: state.studentName || '', question: '', fields: {} };
+  if (fieldKey === '_student') { d.student = val; state.studentName = val; }
+  else if (fieldKey === '_question') { d.question = val; }
+  else { d.fields = d.fields || {}; d.fields[fieldKey] = val; }
+  state.practiceDrafts[k] = d;
+  save();
+  updatePsWordCount(tplId);
+}
+function insertPsStarter(tplId, fieldKey, stem) {
+  const ta = document.getElementById('ps-ta-' + tplId + '-' + fieldKey);
+  if (!ta) return;
+  const cur = ta.value;
+  ta.value = (cur && !cur.endsWith('\n') && !cur.endsWith(' ') ? cur + ' ' : cur) + stem + ' ';
+  ta.focus();
+  savePsField(tplId, fieldKey, ta.value);
+}
+function pickPsPastQ(tplId, val) {
+  if (!val) return;
+  const inp = document.getElementById('ps-q-' + tplId);
+  if (inp) inp.value = val;
+  savePsField(tplId, '_question', val);
+}
+function updatePsWordCount(tplId) {
+  const d = loadPsDraft(tplId);
+  const allTxt = Object.values(d.fields || {}).join(' ').trim();
+  const wc = allTxt ? allTxt.split(/\s+/).length : 0;
+  const el = document.getElementById('ps-wc-' + tplId);
+  if (el) el.textContent = wc + ' words';
+}
+function clearPsDraft(tplId) {
+  if (!confirm('Clear your current draft for this question type?')) return;
+  state.practiceDrafts = state.practiceDrafts || {};
+  state.practiceDrafts[getPsDraftKey(tplId)] = { student: state.studentName || '', question: '', fields: {} };
+  save();
+  renderExams(pqState.filterYr || 'ALL');
+}
+function setPsType(idx) { psState.typeIdx = idx; renderExams(pqState.filterYr || 'ALL'); }
+
+function buildPracticePlainText(tpl) {
+  const d = loadPsDraft(tpl.id);
+  const today = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+  const lines = [
+    document.title + ' — Exam Practice Response',
+    'Student: ' + (d.student || '[Enter Name]'),
+    'Date: ' + today,
+    'Question Type: ' + tpl.label,
+    'Question: ' + (d.question || '[No question entered]'),
+    '============================================================',
+    ''
+  ];
+  let totalW = 0;
+  tpl.sections.forEach(sec => {
+    const txt = ((d.fields && d.fields[sec.key]) || '').trim();
+    if (txt) totalW += txt.split(/\s+/).length;
+    lines.push('[' + sec.title + ']');
+    lines.push(txt || '(Not yet written)');
+    lines.push('');
+  });
+  lines.push('------------------------------------------------------------');
+  lines.push('Total Word Count: ' + totalW + ' words');
+  return { text: lines.join('\n'), totalW, draft: d, today };
+}
+function downloadPracticeTxt(tplId) {
+  const tpl = getPracticeTemplates().find(t => t.id === tplId);
+  if (!tpl) return;
+  const res = buildPracticePlainText(tpl);
+  const slug = (res.draft.student || 'Student').replace(/[^a-z0-9]+/gi, '_');
+  const fname = `${slug}_${tpl.id}_Practice_${new Date().toISOString().slice(0,10)}.txt`;
+  const blob = new Blob([res.text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = fname;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function copyPracticeText(tplId) {
+  const tpl = getPracticeTemplates().find(t => t.id === tplId);
+  if (!tpl) return;
+  const res = buildPracticePlainText(tpl);
+  navigator.clipboard.writeText(res.text).then(() => alert('Practice answer copied to clipboard!')).catch(() => alert('Could not copy automatically — please use Download .txt or Export .pdf.'));
+}
+function exportPracticePdf(tplId) {
+  const tpl = getPracticeTemplates().find(t => t.id === tplId);
+  if (!tpl) return;
+  const res = buildPracticePlainText(tpl);
+  const d = res.draft;
+  const bodyHtml = tpl.sections.map(sec => {
+    const txt = ((d.fields && d.fields[sec.key]) || '').trim();
+    return `<div style="margin-bottom:14px;"><h3 style="font-size:13.5px;color:#334155;margin:0 0 5px;border-bottom:1px solid #e2e8f0;padding-bottom:3px;">${escHtml(sec.title)}</h3><p style="margin:0;white-space:pre-wrap;line-height:1.65;">${escHtml(txt || '(Not yet written)')}</p></div>`;
+  }).join('');
+  const w = window.open('', '_blank', 'width=820,height=740');
+  if (!w) { window.print(); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escHtml(tpl.label)} — Practice Response</title></head><body style="font-family:Georgia,serif;max-width:740px;margin:28px auto;color:#111;line-height:1.6;"><h1 style="font-family:system-ui,sans-serif;font-size:20px;margin:0 0 6px;">${escHtml(document.title)}</h1><div style="font-family:system-ui,sans-serif;font-size:13px;color:#475569;margin-bottom:14px;"><strong>Student:</strong> ${escHtml(d.student || '—')} &nbsp;|&nbsp; <strong>Date:</strong> ${escHtml(res.today)} &nbsp;|&nbsp; <strong>Type:</strong> ${escHtml(tpl.label)} &nbsp;|&nbsp; <strong>Words:</strong> ${res.totalW}</div><div style="font-family:system-ui,sans-serif;background:#f8fafc;border-left:4px solid #4f46e5;padding:10px 14px;margin-bottom:18px;font-weight:700;">Question: ${escHtml(d.question || '—')}</div>${bodyHtml}</body></html>`);
+  w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
+}
+
+function renderPracticeStudioHtml() {
+  const tpls = getPracticeTemplates();
+  if (psState.typeIdx >= tpls.length) psState.typeIdx = 0;
+  const tpl = tpls[psState.typeIdx];
+  const d = loadPsDraft(tpl.id);
+  const allTxt = Object.values(d.fields || {}).join(' ').trim();
+  const wc = allTxt ? allTxt.split(/\s+/).length : 0;
+  const pqs = (APP_DATA.pastQuestions || []).slice(0, 30);
+
+  return `
+    <div class="prose-card" id="ttsTarget">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:6px;">
+        <div>
+          <h1 style="margin:0 0 4px;font-size:1.48em;">✍️ Practice Writing Studio (Export to Google Classroom)</h1>
+          <div style="font-size:.92em;color:var(--text-muted);">Choose a question type, click sentence starters to insert them into your scaffolded paragraphs, and export as <strong>.txt</strong> or <strong>.pdf</strong>.</div>
+        </div>
+        <span class="badge" id="ps-wc-${tpl.id}" style="font-size:13px;padding:6px 12px;">${wc} words</span>
+      </div>
+
+      <div class="ps-type-bar">
+        ${tpls.map((t, i) => `<button class="ps-type-btn ${i===psState.typeIdx?'active':''}" onclick="setPsType(${i})">${t.label}</button>`).join('')}
+      </div>
+
+      <div style="background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:9px;padding:10px 14px;font-size:13.5px;margin-bottom:14px;">
+        <strong>🎯 Scaffold Guide:</strong> ${tpl.hint}
+      </div>
+
+      <div class="ps-meta-grid">
+        <div>
+          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--text-muted);">Your Name (for Export)</label>
+          <input type="text" class="ps-input" placeholder="e.g. Alex Smith" value="${escHtml(d.student)}" oninput="savePsField('${tpl.id}','_student',this.value)">
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--text-muted);">Question Prompt (type your own or pick below)</label>
+          <input type="text" class="ps-input" id="ps-q-${tpl.id}" placeholder="Paste or type your practice question..." value="${escHtml(d.question)}" oninput="savePsField('${tpl.id}','_question',this.value)">
+        </div>
+      </div>
+
+      ${pqs.length ? `
+        <div style="margin-bottom:14px;">
+          <select class="ps-input" onchange="pickPsPastQ('${tpl.id}', this.value)">
+            <option value="">— Or quick-fill from Past Question Bank (${pqs.length} questions) —</option>
+            ${pqs.map(q => `<option value="${escHtml(q.prompt)}">${escHtml(q.year + ' ' + q.q + ': ' + q.prompt.slice(0, 95))}</option>`).join('')}
+          </select>
+        </div>` : ''}
+
+      ${tpl.sections.map(sec => `
+        <div class="ps-para-card">
+          <div style="font-weight:800;font-size:15px;margin-bottom:3px;">${sec.title}</div>
+          <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:6px;">${sec.tip}</div>
+          <div class="ps-stems">
+            <span style="font-size:11.5px;font-weight:800;color:var(--text-muted);align-self:center;">Click to insert starter:</span>
+            ${sec.starters.map(st => `<button type="button" class="ps-stem-btn" onclick="insertPsStarter('${tpl.id}','${sec.key}',this.dataset.stem)" data-stem="${escHtml(st)}">+ ${escHtml(st)}</button>`).join('')}
+          </div>
+          <textarea class="ps-textarea" id="ps-ta-${tpl.id}-${sec.key}" placeholder="Write this section here (auto-saved in your browser)..." oninput="savePsField('${tpl.id}','${sec.key}',this.value)">${escHtml((d.fields && d.fields[sec.key]) || '')}</textarea>
+        </div>`).join('')}
+
+      <div class="ps-export-bar">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="pill-btn primary" onclick="downloadPracticeTxt('${tpl.id}')">⬇️ Download .txt (for Google Classroom)</button>
+          <button class="pill-btn primary" style="background:#059669;border-color:#059669;" onclick="exportPracticePdf('${tpl.id}')">🖨️ Export / Save as .pdf</button>
+          <button class="pill-btn" onclick="copyPracticeText('${tpl.id}')">📋 Copy Text</button>
+        </div>
+        <button class="pill-btn" style="color:#dc2626;" onclick="clearPsDraft('${tpl.id}')">🗑️ Clear Draft</button>
+      </div>
+    </div>`;
 }
 
 function renderWritingLabHtml(wl) {
@@ -2072,13 +2297,18 @@ function renderExams(filterYr = 'ALL') {
   document.getElementById('crumb').textContent = 'Exam Skills & Verified Past Questions';
   const hasPqCards = Array.isArray(APP_DATA.pastQuestionCards) && APP_DATA.pastQuestionCards.length > 0;
   const hasWl = !!APP_DATA.writingLab;
-  const modeBar = (hasPqCards || hasWl) ? `
+  const modeBar = `
     <div class="exam-mode-bar">
       <button class="exam-mode-btn ${pqState.mode==='toolkit'?'active':''}" onclick="setExamMode('toolkit')">📚 Exam Toolkit &amp; Past Papers</button>
-      ${hasWl ? `<button class="exam-mode-btn ${pqState.mode==='writinglab'?'active':''}" onclick="setExamMode('writinglab')">✍️ A* Writing Lab (Starters, Models &amp; Section A)</button>` : ''}
+      ${hasWl ? `<button class="exam-mode-btn ${pqState.mode==='writinglab'?'active':''}" onclick="setExamMode('writinglab')">🎓 A* Writing Lab (Models &amp; Section A)</button>` : ''}
+      <button class="exam-mode-btn ${pqState.mode==='practice'?'active':''}" onclick="setExamMode('practice')">✍️ Practice Studio (.txt / .pdf)</button>
       ${hasPqCards ? `<button class="exam-mode-btn ${pqState.mode==='flashcards'?'active':''}" onclick="setExamMode('flashcards')">🃏 Past-Question Flashcards (${APP_DATA.pastQuestionCards.length})</button>` : ''}
-    </div>` : '';
+    </div>`;
 
+  if (pqState.mode === 'practice') {
+    document.getElementById('app').innerHTML = modeBar + renderPracticeStudioHtml();
+    return;
+  }
   if (hasWl && pqState.mode === 'writinglab') {
     document.getElementById('app').innerHTML = modeBar + renderWritingLabHtml(APP_DATA.writingLab);
     return;
@@ -2558,74 +2788,7 @@ function openProgressReport() {
   const rows = subs.map(s => `<tr><td>${s.code} · ${s.shortTitle}</td><td>${formatDur(timeLog[s.id]||0)}</td><td>${(state.rag[s.id]||'—').toUpperCase()}</td><td>${state.quizScores[s.id]?state.quizScores[s.id].best+'%':'—'}</td></tr>`).join('');
   const w = window.open('', '_blank', 'width=820,height=740');
   if (!w) { window.print(); return; }
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Revision Progress Report</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:24px auto;color:#111;line-height:1.5;}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px;}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;}th{background:#f1f5f9;}
-/* Interactive Tudor Europe Map Styles */
-:root { --eu-sea: #dbeafe; --eu-sea-txt: #1e3a8a; }
-[data-theme="dark"] { --eu-sea: #0f2942; --eu-sea-txt: #93c5fd; }
-[data-theme="cream"] { --eu-sea: #e6eef5; }
-.eu-monarch-bar { display:grid; grid-template-columns:repeat(5, 1fr); gap:7px; margin:14px 0 12px; }
-@media (max-width:740px) { .eu-monarch-bar { grid-template-columns:repeat(2, 1fr); } }
-.eu-m-btn {
-  border:1.5px solid var(--border); background:var(--surface-2); color:var(--text);
-  border-radius:11px; padding:9px 8px; cursor:pointer; font-family:inherit;
-  display:flex; flex-direction:column; align-items:center; gap:2px; transition:all .15s;
-}
-.eu-m-btn strong { font-size:13px; }
-.eu-m-btn span { font-size:11px; opacity:.8; }
-.eu-m-btn:hover { border-color:var(--accent); }
-.eu-m-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:0 3px 10px rgba(0,0,0,.14); }
-.eu-dynastic-banner {
-  background:var(--accent-soft); border-left:4px solid var(--accent);
-  border-radius:9px; padding:10px 14px; font-size:.9em; line-height:1.45;
-}
-.eu-layout { display:grid; grid-template-columns:1.12fr 1fr; gap:16px; align-items:start; }
-@media (max-width:960px) { .eu-layout { grid-template-columns:1fr; } }
-.eu-svg-wrap svg { width:100%; max-width:520px; margin:0 auto; height:auto; display:block; }
-.eu-pin { cursor:pointer; }
-.eu-pin circle { transition:r .15s, filter .15s; filter:drop-shadow(0 3px 5px rgba(0,0,0,.45)); }
-.eu-pin:hover circle { filter:drop-shadow(0 4px 8px rgba(0,0,0,.65)) brightness(1.12); }
-.eu-legend { display:flex; flex-wrap:wrap; gap:10px; font-size:11.5px; color:var(--text-muted); margin-top:10px; }
-.eu-legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:middle; }
-.eu-quick-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
-.eu-c-pill {
-  border:1px solid var(--border); background:var(--surface-2); color:var(--text);
-  font-family:inherit; font-size:12px; font-weight:700; padding:5px 10px; border-radius:999px; cursor:pointer;
-}
-.eu-c-pill.active { background:var(--accent); color:#fff; border-color:var(--accent); }
-.eu-badge { display:inline-block; font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:999px; text-transform:uppercase; letter-spacing:.04em; }
-.eu-sec { margin-bottom:14px; }
-.eu-sec h4 { margin:0 0 5px; font-size:.98em; color:var(--accent); }
-.eu-sec li { margin-bottom:5px; font-size:.93em; }
-.eu-cc-box { background:var(--surface-2); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:10px; padding:11px 14px; font-size:.91em; }
-.eu-compare-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px 22px; margin-top:16px; box-shadow:var(--shadow); }
-.eu-compare-grid { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; }
-@media (max-width:960px) { .eu-compare-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-@media (max-width:540px) { .eu-compare-grid { grid-template-columns:1fr; } }
-.eu-cmp-col {
-  background:var(--surface-2); border:1.5px solid var(--border); border-radius:11px;
-  padding:11px 12px; cursor:pointer; transition:border-color .15s;
-}
-.eu-cmp-col.active { border-color:var(--accent); background:var(--surface); box-shadow:var(--shadow); }
-.fp-map-cta {
-  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
-  background:var(--accent-soft); border:1.5px solid var(--accent); border-radius:12px;
-  padding:12px 16px; margin:0 0 18px;
-}
-.fp-hub-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
-.fp-hub-tab {
-  border:1.5px solid var(--border); background:var(--surface); color:var(--text-muted);
-  font-family:inherit; font-size:14px; font-weight:800; padding:11px 14px; border-radius:12px; cursor:pointer;
-}
-.fp-hub-tab.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:var(--shadow); }
-.fp-chip {
-  border:1.5px solid var(--border); background:var(--surface); font-family:inherit;
-  font-size:12px; font-weight:800; padding:5px 11px; border-radius:999px; cursor:pointer; transition:all .12s;
-}
-.fp-node { cursor:pointer; }
-.fp-node circle { transition:r .12s; filter:drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
-.fp-node:hover circle { r:7.5; }
-
-</style></head><body><h1>${document.title} — Revision Progress Report</h1><p><strong>Date:</strong> ${today} &nbsp;|&nbsp; <strong>Rank:</strong> ${g.rank.title} (Level ${g.rankIdx+1}/${g.ranks.length}, ${g.totalXP} XP) &nbsp;|&nbsp; <strong>Active Study Time:</strong> ${formatDur(g.totalSecs)} &nbsp;|&nbsp; <strong>Trophies:</strong> ${g.unlockedCount}/${g.trophies.length}</p><table><thead><tr><th>Sub-Topic</th><th>Active Time</th><th>RAG</th><th>Best Quiz</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Revision Progress Report</title><style>body{font-family:system-ui,sans-serif;max-width:760px;margin:24px auto;color:#111;line-height:1.5;}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px;}th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;}th{background:#f1f5f9;}</style></head><body><h1>${document.title} — Revision Progress Report</h1><p><strong>Date:</strong> ${today} &nbsp;|&nbsp; <strong>Rank:</strong> ${g.rank.title} (Level ${g.rankIdx+1}/${g.ranks.length}, ${g.totalXP} XP) &nbsp;|&nbsp; <strong>Active Study Time:</strong> ${formatDur(g.totalSecs)} &nbsp;|&nbsp; <strong>Trophies:</strong> ${g.unlockedCount}/${g.trophies.length}</p><table><thead><tr><th>Sub-Topic</th><th>Active Time</th><th>RAG</th><th>Best Quiz</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
   w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
 }
 
