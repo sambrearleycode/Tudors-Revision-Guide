@@ -538,9 +538,9 @@ body {
 @media (max-width:680px) { .ps-meta-grid { grid-template-columns: 1fr; } }
 .ps-input { width: 100%; padding: 8px 11px; border: 1.5px solid var(--border); border-radius: 9px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 13.5px; }
 .ps-para-card { background: var(--surface); border: 1.5px solid var(--border); border-left: 4px solid var(--accent); border-radius: 11px; padding: 14px 16px; margin-bottom: 14px; }
-.ps-stems { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
-.ps-stem-btn { border: 1px dashed var(--accent); background: var(--accent-soft); color: var(--text); font-family: inherit; font-size: 12px; padding: 4px 9px; border-radius: 7px; cursor: pointer; text-align: left; }
-.ps-stem-btn:hover { background: var(--accent); color: #fff; }
+.ps-stems { background: var(--accent-soft); border-radius: 8px; padding: 9px 12px; margin: 8px 0 10px; font-size: 12.5px; line-height: 1.55; }
+.ps-stems ul { margin: 4px 0 0; padding-left: 1.25em; }
+.ps-stems li { margin-bottom: 3px; color: var(--text); }
 .ps-textarea { width: 100%; min-height: 110px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 9px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 14.5px; line-height: 1.6; resize: vertical; }
 .ps-export-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px; margin-top: 16px; }
 
@@ -2040,14 +2040,27 @@ function getPracticeTemplates() {
     ];
   }
   const isTudor = (STORE_KEY && STORE_KEY.indexOf('tudors') >= 0);
+  const themeStarters = [
+    'It could be argued that [A, B, or C + side of argument].',
+    'One reason why [A, B, or C + side of argument] is that... For example... Therefore... In addition... [Repeat ×2–3]',
+    'However, it could be argued that [A, B, or C + other side of argument].',
+    'One reason why... For example... This meant that... In addition... [Repeat ×2–3]',
+    'Overall, the most convincing answer for this theme is...'
+  ];
   return [
-    { id:'al_secB', label:'Section B: 25-Mark Essay', hint:'Level 5 AQA Essay: Define criteria in your intro, analyse 3 balanced themes with interim judgements, and conclude with a substantiated verdict.',
+    { id:'al_secB', label:'Section B: 25-Mark Essay', hint:'Define your criteria [A, B, C] and combined judgement in the introduction, write 3 balanced two-sided themes with mini-judgements, and finish with an overall conclusion.',
       sections:[
-        { key:'intro', title:'1. Introduction (Define Criteria & Nuanced Thesis)', tip:'Define key evaluative terms in the question, state your 3 themes, and give a nuanced judgement.', starters:['To assess the validity of this view, [key term] must be judged against three criteria: ...', 'While [named factor] was undeniably significant, this view is only partially valid because...'] },
-        { key:'t1', title:'2. Theme 1 — The Named Factor (with Counter-Evaluation & Interim Judgement)', tip:'Deploy precise dates, figures, and policies, then weigh the limits of this factor against your criteria.', starters:['At first glance, [specific evidence] appears to confirm the primacy of [named factor]...', 'Yet the limits of this approach were exposed when...', 'Judged against the criterion of [criterion], therefore...'] },
-        { key:'t2', title:'3. Theme 2 — Competing Factor / Structural Context', tip:'Analyse a major competing theme or historiographical debate and weigh it directly against Theme 1.', starters:['Crucially, [named factor] did not operate in isolation; its impact was shaped by...', 'Weighed directly against [Theme 1], [Theme 2] proved more decisive because...'] },
-        { key:'t3', title:'4. Theme 3 — Change Over Time / Regional or Social Nuance', tip:'Show chronological breadth or social/regional variation across the whole date range.', starters:['Moreover, the balance of these factors shifted significantly across the period...', 'Beneath the surface of apparent [stability/control], [evidence] reveals...'] },
-        { key:'conc', title:'5. Substantiated Conclusion', tip:'Directly answer "Assess the validity" using your opening criteria — no new facts, pure evaluative synthesis.', starters:['Taken in the round, the view is therefore only partially valid...', 'Ultimately, while [Factor A] was a necessary foundation, [Factor B] met the decisive test of...'] }
+        { key:'intro', title:'1. Introduction (Criteria & Line of Argument)', tip:'Set out what would need to be true for the statement to hold [A, B, C] and state your weighed-up combined judgement.', starters:[
+          'For [X] to be true, there would have been [A, B, C — given factors/criteria, possibly with indicative examples].',
+          'This essay will argue that [weighed up and evaluated combined judgement for A, B, C].'
+        ] },
+        { key:'t1', title:'2. Theme 1 (Factor / Criterion A — Both Sides + Interim Judgement)', tip:'Develop 2–3 specific points for one side of the theme, then 2–3 points for the other side, and weigh which is more convincing.', starters: themeStarters },
+        { key:'t2', title:'3. Theme 2 (Factor / Criterion B — Both Sides + Interim Judgement)', tip:'Develop 2–3 specific points for one side of the theme, then 2–3 points for the other side, and weigh which is more convincing.', starters: themeStarters },
+        { key:'t3', title:'4. Theme 3 (Factor / Criterion C — Both Sides + Interim Judgement)', tip:'Develop 2–3 specific points for one side of the theme, then 2–3 points for the other side, and weigh which is more convincing.', starters: themeStarters },
+        { key:'conc', title:'5. Overall Conclusion', tip:'Bring together your weighed-up judgements from A, B, and C to answer the question directly.', starters:[
+          'Overall, the most convincing answer is...',
+          'Measured against the criteria of [A, B, C], [X] is therefore [largely / partially / not] valid because...'
+        ] }
       ] },
     isTudor ? {
       id:'al_secA_1c', label:'Section A: 30-Mark Extract (AO3 — NO Provenance!)', hint:'GOLDEN AQA 1C RULE: Evaluate HOW CONVINCING the historian\'s arguments are using contextual knowledge ONLY — NEVER mention provenance/author/date!',
@@ -2186,7 +2199,7 @@ function renderPracticeStudioHtml() {
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:6px;">
         <div>
           <h1 style="margin:0 0 4px;font-size:1.48em;">✍️ Practice Writing Studio (Export to Google Classroom)</h1>
-          <div style="font-size:.92em;color:var(--text-muted);">Choose a question type, click sentence starters to insert them into your scaffolded paragraphs, and export as <strong>.txt</strong> or <strong>.pdf</strong>.</div>
+          <div style="font-size:.92em;color:var(--text-muted);">Choose a question type, use the reference sentence starters and paragraph scaffold to draft your answer, and export as <strong>.txt</strong> or <strong>.pdf</strong>.</div>
         </div>
         <span class="badge" id="ps-wc-${tpl.id}" style="font-size:13px;padding:6px 12px;">${wc} words</span>
       </div>
@@ -2223,8 +2236,8 @@ function renderPracticeStudioHtml() {
           <div style="font-weight:800;font-size:15px;margin-bottom:3px;">${sec.title}</div>
           <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:6px;">${sec.tip}</div>
           <div class="ps-stems">
-            <span style="font-size:11.5px;font-weight:800;color:var(--text-muted);align-self:center;">Click to insert starter:</span>
-            ${sec.starters.map(st => `<button type="button" class="ps-stem-btn" onclick="insertPsStarter('${tpl.id}','${sec.key}',this.dataset.stem)" data-stem="${escHtml(st)}">+ ${escHtml(st)}</button>`).join('')}
+            <strong style="font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--accent);">📖 Reference Sentence Starters:</strong>
+            <ul>${sec.starters.map(st => `<li>${escHtml(st)}</li>`).join('')}</ul>
           </div>
           <textarea class="ps-textarea" id="ps-ta-${tpl.id}-${sec.key}" placeholder="Write this section here (auto-saved in your browser)..." oninput="savePsField('${tpl.id}','${sec.key}',this.value)">${escHtml((d.fields && d.fields[sec.key]) || '')}</textarea>
         </div>`).join('')}
