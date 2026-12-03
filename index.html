@@ -301,8 +301,9 @@ body {
   .flow-vs-badge { justify-self: center; }
 }
 /* Past-Question Key-Terms, Criteria & Themes Flashcards */
-.exam-mode-bar { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px; }
-@media (max-width:580px) { .exam-mode-bar { grid-template-columns:1fr; } }
+.exam-mode-bar { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-bottom:18px; }
+.exam-mode-bar .exam-mode-btn { flex:0 1 auto; min-width:190px; }
+@media (max-width:580px) { .exam-mode-bar .exam-mode-btn { flex:1 1 100%; } }
 .exam-mode-btn {
   border:1.5px solid var(--border); background:var(--surface); color:var(--text-muted);
   font-family:inherit; font-size:13.5px; font-weight:800; padding:12px 14px; border-radius:12px;
@@ -439,7 +440,7 @@ body {
   .prose-card { border: none; box-shadow: none; padding: 0; }
 }
 /* Glossary & Vocab Flashcards + A* Writing Lab */
-.gl-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.gl-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 14px; }
 .gl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-bottom: 20px; }
 .gl-card { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 14px 16px; box-shadow: var(--shadow); }
 .gl-term { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -531,10 +532,10 @@ body {
 .qz-dot.ok { border-color: #10b981; background: #d1fae5; color: #047857; }
 .qz-dot.bad { border-color: #ef4444; background: #fee2e2; color: #b91c1c; }
 .qz-dot.cur.ok, .qz-dot.cur.bad { box-shadow: 0 0 0 2px var(--accent); }
-.ps-type-bar { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 12px; }
+.ps-type-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 10px 0 12px; }
 .ps-type-btn { border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 7px 12px; border-radius: 9px; cursor: pointer; }
 .ps-type-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-.ps-sub-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 14px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; align-items: center; }
+.ps-sub-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: -2px 0 14px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; align-items: center; }
 .ps-sub-label { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); margin-right: 4px; }
 .ps-sub-btn { border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 99px; cursor: pointer; }
 .ps-sub-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
@@ -806,7 +807,8 @@ function renderNav() {
     { type:'historiography', icon:'📚', label:'A* Historiography Hub' },
     ...(Array.isArray(APP_DATA.glossaryItems) && APP_DATA.glossaryItems.length ? [{ type:'glossary', icon:'📖', label:'Glossary & Vocab Cards' }] : []),
     ...(Array.isArray(APP_DATA.additionalResources) && APP_DATA.additionalResources.length ? [{ type:'resources', icon:'🎬', label:'Additional Resources & Log' }] : []),
-    { type:'exams', icon:'🎯', label:'Exam Skills & Past Questions' }
+    { type:'exams', icon:'🎯', label:'Exam Skills & Past Questions' },
+    ...(APP_DATA.subtopics.some(s => s.quiz && s.quiz.length) ? [{ type:'arena', icon:'🎮', label:'Play with Friends' }] : [])
   ];
   let html = hubs.map(h => `<button class="nav-hub ${currentView.type===h.type?'active':''}" onclick="openView('${h.type}')"><span>${h.icon}</span><span>${h.label}</span></button>`).join('');
 
@@ -854,6 +856,7 @@ function renderDashboard(ragOnly = 'ALL') {
         ${Array.isArray(APP_DATA.additionalResources) && APP_DATA.additionalResources.length ? `<button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('resources')">🎬 Additional Resources</button>` : ''}
         <button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('europemap')">🗺️ Europe Map &amp; Graph</button>
         <button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('exams')">🎯 Exam Skills &amp; Past Papers</button>
+        ${APP_DATA.subtopics.some(s => s.quiz && s.quiz.length) ? `<button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('arena')">🎮 Play with Friends</button>` : ''}
       </div>
     </div>
     ${renderDashRankBanner()}
@@ -1185,6 +1188,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') document.get
 
 function openView(type) {
   stopTTS();
+  if (typeof stopArenaTimer === 'function') stopArenaTimer();
   document.getElementById('app').classList.remove('wide-view');
   currentView = { type };
   document.getElementById('sidebar').classList.remove('open');
@@ -1201,6 +1205,7 @@ function openView(type) {
   else if (type === 'glossary') renderGlossary();
   else if (type === 'resources') renderResources();
   else if (type === 'exams') renderExams();
+  else if (type === 'arena') renderArena();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1799,7 +1804,7 @@ function renderGlossary() {
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
         <div>
           <h1 style="margin:0 0 4px;font-size:1.5em;">📖 Subject-Specific Glossary</h1>
-          <div style="font-size:.9em;color:var(--text-muted);">Essential A-Level terminology grouped by theme, with exam-ready usage examples.</div>
+          <div style="font-size:.9em;color:var(--text-muted);">${(STORE_KEY && STORE_KEY.indexOf('igcse') >= 0) ? 'Essential IGCSE terminology' : 'Essential A-Level terminology'} grouped by theme, with exam-ready usage examples.</div>
         </div>
         <input type="search" class="search-box" style="width:240px;padding:7px 12px;" placeholder="Filter vocabulary..." value="${(glState.search||'').replace(/"/g,'&quot;')}" oninput="setGlSearch(this.value)">
       </div>
@@ -2426,21 +2431,20 @@ const PS_TIMER_CONFIGS = {
     { name:'Write Themes 3 & 4', mins:14, tip:'Cover the remaining themes across the full date range — avoid chronological storytelling.' },
     { name:'Conclusion & Check', mins:7, tip:'Pull interim judgements into a decisive final verdict (no new facts), then proofread.' }
   ]},
-  ig_4m: { baseMins: 6, stages: [
-    { name:'Write 4 Clear Points', mins:5, tip:'Give 4 crisp, specific factual details (names, dates, key terms) — no long intro needed.' },
+  ig_4m: { baseMins: 5, stages: [
+    { name:'Write 4 Clear Points', mins:4, tip:'Write 4 crisp, specific factual sentences (names, dates, key terms) — no intro needed.' },
     { name:'Quick Check', mins:1, tip:'Check you have 4 distinct, accurate points directly answering the question.' }
   ]},
-  ig_6m: { baseMins: 10, stages: [
-    { name:'Plan 2 Reasons', mins:1, tip:'Pick 2 distinct, strong reasons with one specific fact each.' },
-    { name:'Explain Reason 1', mins:4, tip:'Write a clear PEEL paragraph explaining HOW/WHY Reason 1 caused the outcome.' },
-    { name:'Explain Reason 2', mins:4, tip:'Write a second developed PEEL paragraph explaining Reason 2 clearly.' },
-    { name:'Quick Check', mins:1, tip:'Check both paragraphs explicitly link back to the wording of the question.' }
+  ig_6m: { baseMins: 8, stages: [
+    { name:'Explain Reason 1', mins:3.5, tip:'Write 1 crisp paragraph (3–4 sentences) explaining HOW/WHY Reason 1 mattered.' },
+    { name:'Explain Reason 2', mins:3.5, tip:'Write a 2nd crisp paragraph (3–4 sentences) explaining a second distinct reason.' },
+    { name:'Quick Check', mins:1, tip:'Check both paragraphs link directly back to the wording of the question.' }
   ]},
-  ig_10m: { baseMins: 18, stages: [
-    { name:'Quick Plan', mins:2, tip:'Note 2 points supporting the statement and 2 challenging it.' },
-    { name:'Side 1 (Agree)', mins:6, tip:'Explain why the named factor mattered using specific dates and examples.' },
-    { name:'Side 2 (Disagree)', mins:6, tip:'Explain alternative factors or counter-arguments with precise examples.' },
-    { name:'Judgement & Check', mins:4, tip:'Write a clear 2–3 sentence verdict weighing which side was more important and why.' }
+  ig_10m: { baseMins: 23, stages: [
+    { name:'Plan Both Sides', mins:2, tip:'Jot down 2–3 PEEL points supporting the statement and 2–3 challenging it.' },
+    { name:'Side 1 (2–3 PEELs)', mins:8.5, tip:'Explain why the named factor mattered with 2–3 clear PEEL paragraphs and exact facts.' },
+    { name:'Side 2 (2–3 PEELs)', mins:8.5, tip:'Explain alternative factors/counter-arguments with 2–3 clear PEEL paragraphs.' },
+    { name:'Judgement & Check', mins:4, tip:'Write a decisive 2–3 sentence verdict weighing which side was more important and why.' }
   ]},
   ig_p2_comp: { baseMins: 18, stages: [
     { name:'Read Sources A & B', mins:4, tip:'Read both sources carefully; highlight 1–2 agreements and 1–2 sharp disagreements.' },
@@ -2466,8 +2470,8 @@ const PS_TIMER_CONFIGS = {
     { name:'Provenance / Surprise Analysis', mins:6, tip:'Explain how audience, purpose, or changing context explains reliability or surprise.' },
     { name:'Verdict & Check', mins:2, tip:'Finish with a clear direct answer to the command word (useful / surprised / lying).' }
   ]},
-  ig_p2_all: { baseMins: 28, stages: [
-    { name:'Read & Sort Sources A–F', mins:6, tip:'Group Sources A–F into Supporting vs. Challenging, and pick 1–2 sources to evaluate for reliability.' },
+  ig_p2_all: { baseMins: 34, stages: [
+    { name:'Read & Sort All 6 Sources (A–F)', mins:12, tip:'Read Background Info + all 6 sources carefully; group A–F into Supporting vs. Challenging and flag 1–2 for reliability.' },
     { name:'Supporting Sources', mins:8, tip:'Explain which sources support the statement — cite each by letter with a short quote/detail.' },
     { name:'Challenging Sources', mins:8, tip:'Explain which sources challenge the statement — cite each by letter with a short quote/detail.' },
     { name:'Reliability (+2m) & Verdict', mins:6, tip:'Evaluate the purpose/reliability of 1–2 key sources to unlock the +2 bonus, then give your final judgement.' }
@@ -3701,9 +3705,780 @@ setInterval(() => {
 }, 5000);
 window.addEventListener('beforeunload', () => { if (_tickUnsaved > 0) save(); });
 
+/* ============================================================
+   PLAY WITH FRIENDS — QUIZ ARENA (QR Challenge + Pass & Play + Solo)
+   100% Zero-Dependency, Static-Host Ready (GitHub Pages)
+   ============================================================ */
+
+/* --- Compact ISO/IEC 18004 QR Code Generator (Byte Mode, ECC-L, V1–V10) --- */
+const MiniQR = (() => {
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const mul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+  function rsPoly(deg) {
+    let p = [1];
+    for (let i = 0; i < deg; i++) {
+      const q = new Array(p.length + 1).fill(0);
+      for (let j = 0; j < p.length; j++) { q[j] ^= p[j]; q[j + 1] ^= mul(p[j], EXP[i]); }
+      p = q;
+    }
+    return p;
+  }
+  function rsEncode(data, ecLen) {
+    const gen = rsPoly(ecLen);
+    const out = new Uint8Array(data.length + ecLen);
+    out.set(data);
+    for (let i = 0; i < data.length; i++) {
+      const f = out[i];
+      if (!f) continue;
+      for (let j = 1; j < gen.length; j++) out[i + j] ^= mul(gen[j], f);
+    }
+    return out.slice(data.length);
+  }
+  // [ver, totalDataBytes, ecPerBlock, blocksG1, dataG1, blocksG2, dataG2, alignCoords]
+  const VERS = [
+    null,
+    [1,  19,  7, 1, 19, 0,  0, []],
+    [2,  34, 10, 1, 34, 0,  0, [6,18]],
+    [3,  55, 15, 1, 55, 0,  0, [6,22]],
+    [4,  80, 20, 1, 80, 0,  0, [6,26]],
+    [5, 108, 26, 1,108, 0,  0, [6,30]],
+    [6, 136, 18, 2, 68, 0,  0, [6,34]],
+    [7, 156, 20, 2, 78, 0,  0, [6,22,38]],
+    [8, 194, 24, 2, 97, 0,  0, [6,24,42]],
+    [9, 232, 30, 2,116, 0,  0, [6,26,46]],
+    [10,274, 18, 2, 68, 2, 69, [6,28,50]]
+  ];
+  const VER_INFO = [0,0,0,0,0,0,0,0x07c94,0x085bc,0x09a99,0x0a4d3];
+  // Format info for ECC-L (01) + Mask 0 (000) -> 01000 -> BCH+XOR = 0x77c4 (111011111000100)
+  const FMT_L_M0 = 0x77c4;
+
+  function toSvg(text, pxSize = 210) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    let v = null;
+    for (let i = 1; i < VERS.length; i++) {
+      const cap = VERS[i][1] - (i < 10 ? 2 : 3);
+      if (bytes.length <= cap) { v = VERS[i]; break; }
+    }
+    if (!v) return '';
+    const [ver, totData, ecLen, b1, d1, b2, d2, align] = v;
+    const size = ver * 4 + 17;
+
+    // 1. Bit stream (Byte mode 0100)
+    const bits = [];
+    const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+    pushBits(4, 4);
+    pushBits(bytes.length, ver < 10 ? 8 : 16);
+    bytes.forEach(b => pushBits(b, 8));
+    const maxBits = totData * 8;
+    for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    const data = new Uint8Array(totData);
+    for (let i = 0; i < bits.length / 8; i++) {
+      let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i * 8 + j];
+      data[i] = b;
+    }
+    let padIdx = 0;
+    for (let i = bits.length / 8; i < totData; i++) data[i] = (padIdx++ % 2 === 0) ? 0xec : 0x11;
+
+    // 2. Interleave blocks + RS ECC
+    const dBlocks = [], eBlocks = [];
+    let pos = 0;
+    for (let i = 0; i < b1; i++) { const bl = data.slice(pos, pos + d1); pos += d1; dBlocks.push(bl); eBlocks.push(rsEncode(bl, ecLen)); }
+    for (let i = 0; i < b2; i++) { const bl = data.slice(pos, pos + d2); pos += d2; dBlocks.push(bl); eBlocks.push(rsEncode(bl, ecLen)); }
+    const cw = [];
+    const maxD = Math.max(d1, d2);
+    for (let i = 0; i < maxD; i++) dBlocks.forEach(bl => { if (i < bl.length) cw.push(bl[i]); });
+    for (let i = 0; i < ecLen; i++) eBlocks.forEach(bl => cw.push(bl[i]));
+
+    // 3. Matrix & Function Patterns
+    const mat = Array.from({ length: size }, () => new Int8Array(size)); // 0=empty, 1=black, -1=white
+    const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+    const setF = (r, c, dark) => { if (r >= 0 && c >= 0 && r < size && c < size) { mat[r][c] = dark ? 1 : -1; isFunc[r][c] = 1; } };
+    function finder(r0, c0) {
+      for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+        const inB = (r >= 0 && r <= 6 && c >= 0 && c <= 6);
+        const dark = inB && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+        setF(r0 + r, c0 + c, dark);
+      }
+    }
+    finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+    for (let i = 8; i < size - 8; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+    for (const r of align) for (const c of align) {
+      if (isFunc[r][c]) continue;
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+        setF(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+      }
+    }
+    // Format info (ECC-L, Mask 0)
+    const fBits = []; for (let i = 14; i >= 0; i--) fBits.push((FMT_L_M0 >> i) & 1);
+    for (let i = 0; i <= 5; i++) setF(8, i, fBits[i]);
+    setF(8, 7, fBits[6]); setF(8, 8, fBits[7]); setF(7, 8, fBits[8]);
+    for (let i = 9; i < 15; i++) setF(14 - i, 8, fBits[i]);
+    for (let i = 0; i < 8; i++) setF(8, size - 1 - i, fBits[14 - i]);
+    for (let i = 0; i < 7; i++) setF(size - 7 + i, 8, fBits[6 - i]);
+    setF(size - 8, 8, 1); // dark module
+    // Version info for V7+
+    if (ver >= 7) {
+      const vi = VER_INFO[ver];
+      for (let i = 0; i < 18; i++) {
+        const bit = (vi >> i) & 1;
+        const r = Math.floor(i / 3), c = size - 11 + (i % 3);
+        setF(r, c, bit); setF(c, r, bit);
+      }
+    }
+
+    // 4. Place data bits + apply Mask 0 ((r + c) % 2 === 0)
+    let bitIdx = 0;
+    const totalBits = cw.length * 8;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      const up = ((right + 1) & 2) === 0;
+      for (let step = 0; step < size; step++) {
+        const r = up ? (size - 1 - step) : step;
+        for (let k = 0; k < 2; k++) {
+          const c = right - k;
+          if (isFunc[r][c]) continue;
+          let bit = 0;
+          if (bitIdx < totalBits) { bit = (cw[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1; bitIdx++; }
+          if ((r + c) % 2 === 0) bit ^= 1;
+          mat[r][c] = bit ? 1 : -1;
+        }
+      }
+    }
+
+    // 5. Render crisp SVG with 4-module quiet zone
+    const q = 4, dim = size + q * 2;
+    let rects = '';
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (mat[r][c] === 1) rects += `<rect x="${c + q}" y="${r + q}" width="1" height="1"/>`;
+      }
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" width="${pxSize}" height="${pxSize}" style="background:#fff;border-radius:10px;border:1px solid #cbd5e1;display:block;margin:0 auto;" shape-rendering="crispEdges"><rect width="${dim}" height="${dim}" fill="#fff"/><g fill="#0f172a">${rects}</g></svg>`;
+  }
+  return { toSvg };
+})();
+
+/* --- Seeded PRNG (mulberry32) so QR-linked devices draw IDENTICAL questions --- */
+function arenaRng(seed) {
+  let a = (seed >>> 0) || 1;
+  return function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function arenaShuffle(arr, rng) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* --- Arena State --- */
+let arena = {
+  phase: 'lobby',        // 'lobby' | 'qr' | 'play' | 'handoff' | 'results'
+  mode: 'qr',            // 'qr' | 'pass' | 'solo'
+  selectedUnits: null,   // Set of subtopic IDs
+  count: 10,             // 10 | 15 | 20
+  rounds: { mcq: true, pic: true, term: true, chrono: true },
+  seed: Math.floor(1000 + Math.random() * 8999),
+  fromInvite: false,
+  p1Name: 'Player 1',
+  p2Name: 'Player 2',
+  turn: 1,               // 1 or 2 (in pass mode)
+  questions: [],
+  qIdx: 0,
+  answered: false,
+  chosenIdx: -1,
+  timeLeft: 15,
+  qTimer: null,
+  p1: { score: 0, correct: 0, streak: 0, bestStreak: 0, log: [] },
+  p2: { score: 0, correct: 0, streak: 0, bestStreak: 0, log: [] }
+};
+
+function stopArenaTimer() {
+  if (arena.qTimer) { clearInterval(arena.qTimer); arena.qTimer = null; }
+}
+function ensureArenaUnits() {
+  if (!arena.selectedUnits) {
+    arena.selectedUnits = new Set((APP_DATA.subtopics || []).map(s => s.id));
+  }
+}
+
+/* --- Parse Dated Timeline Events for "Earlier or Later?" Round --- */
+let _arenaChronoCache = null;
+function getArenaChronoPool() {
+  if (_arenaChronoCache) return _arenaChronoCache;
+  const raw = (APP_DATA.timelineY12 || '') + '\n' + (APP_DATA.timelineY13 || '');
+  const tmp = document.createElement('div');
+  tmp.innerHTML = raw;
+  const evs = [];
+  const seen = new Set();
+  tmp.querySelectorAll('li').forEach(li => {
+    const txt = (li.textContent || '').replace(/\s+/g, ' ').trim();
+    const m = txt.match(/\b(1[456]\d\d|19[1-9]\d)\b/);
+    if (!m) return;
+    const yr = parseInt(m[1], 10);
+    let label = txt.replace(/^.*?\b(1[456]\d\d|19[1-9]\d)\b[:\s–—-]*/, '').replace(/\[[A-Z]{2,3}\]/g, '').trim();
+    if (label.length < 18) return;
+    if (label.length > 95) label = label.slice(0, 92).replace(/\s+\S*$/, '') + '…';
+    const key = yr + '|' + label.slice(0, 28);
+    if (!seen.has(key)) { seen.add(key); evs.push({ year: yr, text: label }); }
+  });
+  _arenaChronoCache = evs;
+  return evs;
+}
+
+/* --- Build Picture Round Pool from Selected Units + Paper 2 Cartoons --- */
+function getArenaPicturePool(selSet) {
+  const allImgs = [];
+  (APP_DATA.subtopics || []).forEach(s => {
+    if (s.image && s.image.file && s.image.caption) {
+      allImgs.push({
+        subId: s.id,
+        file: s.image.file,
+        label: s.shortTitle + ' (' + s.code + ')',
+        caption: s.image.caption
+      });
+    }
+  });
+  if (Array.isArray(APP_DATA.paper2Bank)) {
+    APP_DATA.paper2Bank.forEach(p => {
+      (p.sources || []).forEach(src => {
+        if (src.image && !allImgs.some(x => x.file === src.image)) {
+          const isEE = /Hungary|Berlin Wall|Czechoslovakia|Poland/i.test(p.tabLabel);
+          allImgs.push({
+            subId: isEE ? 'IR6A' : 'IR3B',
+            file: src.image,
+            label: p.tabLabel + ' — ' + src.heading,
+            caption: p.topic
+          });
+        }
+      });
+    });
+  }
+  const matched = allImgs.filter(x => selSet.has(x.subId));
+  return { matched, allImgs };
+}
+
+/* --- Deterministic Question Builder (Seeded!) --- */
+function buildArenaQuestions() {
+  ensureArenaUnits();
+  const rng = arenaRng(arena.seed);
+  const subs = (APP_DATA.subtopics || []).filter(s => arena.selectedUnits.has(s.id));
+  const pools = { mcq: [], pic: [], term: [], chrono: [] };
+
+  // 1. Rapid-Fire MCQ Pool
+  if (arena.rounds.mcq) {
+    subs.forEach(s => {
+      (s.quiz || []).forEach(q => {
+        if (!q || !q.q || !Array.isArray(q.opts) || q.opts.length < 2) return;
+        const idxOrder = arenaShuffle(q.opts.map((_, i) => i), rng);
+        const newAns = idxOrder.indexOf(q.ans);
+        pools.mcq.push({
+          kind: 'mcq', badge: '⚡ Rapid-Fire MCQ · ' + s.code, time: 15,
+          prompt: q.q, opts: idxOrder.map(i => q.opts[i]), ans: newAns,
+          explain: q.exp || ''
+        });
+      });
+    });
+  }
+
+  // 2. Picture Round Pool
+  if (arena.rounds.pic) {
+    const { matched, allImgs } = getArenaPicturePool(arena.selectedUnits);
+    if (allImgs.length >= 4) {
+      matched.forEach(item => {
+        const distractors = arenaShuffle(allImgs.filter(x => x.file !== item.file && x.label !== item.label), rng).slice(0, 3);
+        if (distractors.length < 3) return;
+        const rawOpts = [item.label, ...distractors.map(d => d.label)];
+        const order = arenaShuffle([0, 1, 2, 3], rng);
+        pools.pic.push({
+          kind: 'pic', badge: '🖼️ Picture Round', time: 16,
+          image: item.file,
+          prompt: 'Which topic, event, or historical scene is shown in this image?',
+          opts: order.map(i => rawOpts[i]), ans: order.indexOf(0),
+          explain: item.caption
+        });
+      });
+    }
+  }
+
+  // 3. Term Blitz (Glossary) Pool
+  if (arena.rounds.term && Array.isArray(APP_DATA.glossaryItems) && APP_DATA.glossaryItems.length >= 4) {
+    const gl = APP_DATA.glossaryItems;
+    gl.forEach(g => {
+      const dist = arenaShuffle(gl.filter(x => x.id !== g.id), rng).slice(0, 3);
+      const rawOpts = [g.term, ...dist.map(d => d.term)];
+      const order = arenaShuffle([0, 1, 2, 3], rng);
+      pools.term.push({
+        kind: 'term', badge: '📖 Term Blitz', time: 14,
+        prompt: 'Which key term matches this definition? "' + g.definition + '"',
+        opts: order.map(i => rawOpts[i]), ans: order.indexOf(0),
+        explain: g.term + ': ' + (g.examUsage || g.definition)
+      });
+    });
+  }
+
+  // 4. Earlier or Later? (Chronology Clash) Pool
+  if (arena.rounds.chrono) {
+    const evs = arenaShuffle(getArenaChronoPool(), rng);
+    for (let i = 0; i + 1 < evs.length && pools.chrono.length < 25; i += 2) {
+      const a = evs[i], b = evs[i + 1];
+      if (a.year === b.year) continue;
+      const askEarlier = rng() < 0.5;
+      const correctIdx = askEarlier ? (a.year < b.year ? 0 : 1) : (a.year > b.year ? 0 : 1);
+      pools.chrono.push({
+        kind: 'chrono', badge: '⏳ Chronology Clash', time: 10,
+        prompt: askEarlier ? 'Which of these happened FIRST (earlier)?' : 'Which of these happened LATER?',
+        opts: [a.text, b.text], ans: correctIdx,
+        explain: `${a.year}: ${a.text} — vs — ${b.year}: ${b.text}`
+      });
+    }
+  }
+
+  // Shuffle each pool & mix proportionally so every match feels varied!
+  Object.keys(pools).forEach(k => { pools[k] = arenaShuffle(pools[k], rng); });
+  const target = arena.count;
+  const picked = [];
+  const quotas = [
+    ['pic',    Math.min(pools.pic.length, Math.max(1, Math.round(target * 0.2)))],
+    ['term',   Math.min(pools.term.length, Math.max(1, Math.round(target * 0.2)))],
+    ['chrono', Math.min(pools.chrono.length, Math.max(1, Math.round(target * 0.2)))]
+  ];
+  quotas.forEach(([k, qn]) => { for (let i = 0; i < qn && picked.length < target; i++) picked.push(pools[k].shift()); });
+  while (picked.length < target && pools.mcq.length) picked.push(pools.mcq.shift());
+  const leftover = [...pools.pic, ...pools.term, ...pools.chrono];
+  while (picked.length < target && leftover.length) picked.push(leftover.shift());
+  return arenaShuffle(picked, rng);
+}
+
+/* --- Shareable QR URL Helpers --- */
+function buildArenaShareUrl() {
+  ensureArenaUnits();
+  const base = location.href.split('#')[0];
+  const allSubs = (APP_DATA.subtopics || []).map(s => s.id);
+  const uStr = (arena.selectedUnits.size === allSubs.length) ? 'ALL' : Array.from(arena.selectedUnits).join(',');
+  const rStr = (arena.rounds.mcq?'1':'0') + (arena.rounds.pic?'1':'0') + (arena.rounds.term?'1':'0') + (arena.rounds.chrono?'1':'0');
+  return `${base}#arena?s=${arena.seed}&n=${arena.count}&r=${rStr}&u=${encodeURIComponent(uStr)}`;
+}
+function handleArenaDeepLink() {
+  const h = location.hash || '';
+  if (!h.startsWith('#arena')) return false;
+  const qIdx = h.indexOf('?');
+  if (qIdx >= 0) {
+    const params = new URLSearchParams(h.slice(qIdx + 1));
+    const s = parseInt(params.get('s'), 10);
+    if (s) arena.seed = s;
+    const n = parseInt(params.get('n'), 10);
+    if (n === 10 || n === 15 || n === 20) arena.count = n;
+    const r = params.get('r') || '1111';
+    arena.rounds = { mcq: r[0]!=='0', pic: r[1]!=='0', term: r[2]!=='0', chrono: r[3]!=='0' };
+    const u = params.get('u');
+    if (u === 'ALL' || !u) arena.selectedUnits = new Set((APP_DATA.subtopics || []).map(x => x.id));
+    else arena.selectedUnits = new Set(u.split(',').filter(Boolean));
+    arena.mode = 'qr';
+    arena.fromInvite = true;
+    arena.phase = 'lobby';
+  }
+  openView('arena');
+  return true;
+}
+
+/* --- Interactive Controls --- */
+function setArenaMode(m) { arena.mode = m; arena.fromInvite = false; renderArena(); }
+function setArenaCount(n) { arena.count = n; renderArena(); }
+function toggleArenaRound(k) {
+  arena.rounds[k] = !arena.rounds[k];
+  if (!arena.rounds.mcq && !arena.rounds.pic && !arena.rounds.term && !arena.rounds.chrono) arena.rounds.mcq = true;
+  renderArena();
+}
+function toggleArenaUnit(id) {
+  ensureArenaUnits();
+  if (arena.selectedUnits.has(id)) arena.selectedUnits.delete(id); else arena.selectedUnits.add(id);
+  renderArena();
+}
+function selectArenaAll(all) {
+  arena.selectedUnits = all ? new Set((APP_DATA.subtopics || []).map(s => s.id)) : new Set();
+  renderArena();
+}
+function toggleArenaTheme(tid) {
+  ensureArenaUnits();
+  const ids = (APP_DATA.subtopics || []).filter(s => s.themeId === tid).map(s => s.id);
+  const allIn = ids.every(id => arena.selectedUnits.has(id));
+  ids.forEach(id => { if (allIn) arena.selectedUnits.delete(id); else arena.selectedUnits.add(id); });
+  renderArena();
+}
+function prepareArenaQR() {
+  ensureArenaUnits();
+  if (!arena.selectedUnits.size) return alert('Please select at least one subtopic first!');
+  if (!arena.fromInvite) arena.seed = Math.floor(1000 + Math.random() * 8999);
+  arena.phase = 'qr';
+  renderArena();
+}
+function copyArenaLink(btn) {
+  const url = buildArenaShareUrl();
+  navigator.clipboard.writeText(url).then(() => {
+    const old = btn.textContent; btn.textContent = '✅ Link Copied!';
+    setTimeout(() => { btn.textContent = old; }, 1500);
+  }).catch(() => prompt('Copy this challenge link:', url));
+}
+function startArenaMatch(keepSeed) {
+  ensureArenaUnits();
+  if (!arena.selectedUnits.size) return alert('Please select at least one subtopic first!');
+  const p1El = document.getElementById('arP1Name'), p2El = document.getElementById('arP2Name');
+  if (p1El && p1El.value.trim()) arena.p1Name = p1El.value.trim();
+  if (p2El && p2El.value.trim()) arena.p2Name = p2El.value.trim();
+  if (!keepSeed && !arena.fromInvite && arena.mode !== 'qr') arena.seed = Math.floor(1000 + Math.random() * 8999);
+  arena.questions = buildArenaQuestions();
+  if (!arena.questions.length) return alert('No questions found for that selection — try enabling Rapid-Fire MCQ or selecting more units!');
+  arena.p1 = { score: 0, correct: 0, streak: 0, bestStreak: 0, log: [] };
+  arena.p2 = { score: 0, correct: 0, streak: 0, bestStreak: 0, log: [] };
+  arena.turn = 1;
+  arena.qIdx = 0;
+  arena.phase = 'play';
+  startArenaQuestion();
+}
+function startArenaPlayer2() {
+  arena.turn = 2;
+  arena.qIdx = 0;
+  arena.phase = 'play';
+  startArenaQuestion();
+}
+function startArenaQuestion() {
+  stopArenaTimer();
+  const q = arena.questions[arena.qIdx];
+  arena.answered = false;
+  arena.chosenIdx = -1;
+  arena.timeLeft = q ? q.time : 15;
+  renderArena();
+  arena.qTimer = setInterval(() => {
+    if (currentView.type !== 'arena' || arena.phase !== 'play' || arena.answered) { stopArenaTimer(); return; }
+    arena.timeLeft--;
+    const el = document.getElementById('ar-q-clk');
+    if (el) el.textContent = arena.timeLeft + 's';
+    const bar = document.getElementById('ar-q-bar');
+    if (bar && q) bar.style.width = Math.max(0, Math.round((arena.timeLeft / q.time) * 100)) + '%';
+    if (arena.timeLeft <= 0) {
+      stopArenaTimer();
+      answerArenaQ(-1);
+    }
+  }, 1000);
+}
+function answerArenaQ(idx) {
+  if (arena.answered) return;
+  stopArenaTimer();
+  arena.answered = true;
+  arena.chosenIdx = idx;
+  const q = arena.questions[arena.qIdx];
+  const st = (arena.turn === 1) ? arena.p1 : arena.p2;
+  const ok = (idx === q.ans);
+  let pts = 0;
+  if (ok) {
+    st.correct++;
+    st.streak++;
+    if (st.streak > st.bestStreak) st.bestStreak = st.streak;
+    const speedBonus = Math.round((arena.timeLeft / (q.time || 15)) * 50);
+    const streakBonus = (st.streak >= 3) ? 25 : 0;
+    pts = 100 + speedBonus + streakBonus;
+    st.score += pts;
+  } else {
+    st.streak = 0;
+  }
+  st.log.push({ ok, pts, chosen: idx });
+  renderArena();
+}
+function nextArenaQ() {
+  if (arena.qIdx + 1 < arena.questions.length) {
+    arena.qIdx++;
+    startArenaQuestion();
+  } else if (arena.mode === 'pass' && arena.turn === 1) {
+    stopArenaTimer();
+    arena.phase = 'handoff';
+    renderArena();
+  } else {
+    stopArenaTimer();
+    arena.phase = 'results';
+    renderArena();
+  }
+}
+function backToArenaLobby() {
+  stopArenaTimer();
+  arena.phase = 'lobby';
+  arena.fromInvite = false;
+  if (location.hash.startsWith('#arena')) history.replaceState(null, '', location.href.split('#')[0]);
+  renderArena();
+}
+
+/* --- Main Renderer --- */
+function renderArena() {
+  ensureArenaUnits();
+  document.getElementById('crumb').textContent = 'Play with Friends — Quiz Arena';
+  const app = document.getElementById('app');
+
+  if (arena.phase === 'qr') {
+    const url = buildArenaShareUrl();
+    const svg = MiniQR.toSvg(url, 220);
+    app.innerHTML = `
+      <div class="prose-card" style="text-align:center;">
+        <span class="badge" style="background:var(--accent-soft);color:var(--accent);font-weight:800;margin-bottom:8px;display:inline-block;">📱 TWO-DEVICE QR CHALLENGE · SEED #${arena.seed}</span>
+        <h1 style="margin:0 0 8px;font-size:1.5em;">Scan to Join the Exact Same Match!</h1>
+        <p style="color:var(--text-muted);max-width:560px;margin:0 auto 16px;font-size:14px;">Ask your friend (or the whole class!) to scan this QR code with their phone camera. Both devices will load the <strong>exact same ${arena.count} questions in the exact same order</strong> — then hit Start together!</p>
+        <div style="margin:14px auto;">${svg || '<p style="color:#dc2626;">URL too long for QR — select fewer individual units or choose Select All.</p>'}</div>
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px;">
+          <button class="pill-btn primary" onclick="startArenaMatch(true)">▶ Start My Match Now</button>
+          <button class="pill-btn" onclick="copyArenaLink(this)">📋 Copy Challenge Link</button>
+          <button class="pill-btn" onclick="backToArenaLobby()">← Back to Lobby</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (arena.phase === 'handoff') {
+    app.innerHTML = `
+      <div class="prose-card" style="text-align:center;padding:36px 24px;">
+        <div style="font-size:3em;margin-bottom:8px;">🤝🔒</div>
+        <h1 style="margin:0 0 8px;">${escHtml(arena.p1Name)} Has Finished!</h1>
+        <p style="color:var(--text-muted);max-width:480px;margin:0 auto 20px;font-size:15px;">${escHtml(arena.p1Name)}'s score is safely hidden. Now pass the device to <strong>${escHtml(arena.p2Name)}</strong> to answer the exact same <strong>${arena.questions.length} questions</strong>!</p>
+        <button class="pill-btn primary" style="font-size:15px;padding:10px 22px;" onclick="startArenaPlayer2()">▶ I'm ${escHtml(arena.p2Name)} — Start My Turn!</button>
+      </div>`;
+    return;
+  }
+
+  if (arena.phase === 'play') {
+    const q = arena.questions[arena.qIdx];
+    const st = (arena.turn === 1) ? arena.p1 : arena.p2;
+    const who = (arena.mode === 'pass') ? (arena.turn === 1 ? arena.p1Name : arena.p2Name) : 'Your Score';
+    const pct = Math.max(0, Math.round((arena.timeLeft / (q.time || 15)) * 100));
+    app.innerHTML = `
+      <div class="prose-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <div>
+            <span class="badge" style="background:var(--accent);color:#fff;font-weight:800;">${escHtml(q.badge)}</span>
+            <span class="badge" style="margin-left:4px;">Q ${arena.qIdx + 1} / ${arena.questions.length}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;">
+            <span>${escHtml(who)}: <strong style="color:var(--accent);">${st.score} pts</strong></span>
+            ${st.streak >= 2 ? `<span class="badge" style="background:#fef3c7;color:#b45309;">🔥 ${st.streak} streak</span>` : ''}
+            <span class="badge" id="ar-q-clk" style="background:${arena.timeLeft<=5?'#fee2e2':'var(--surface-2)'};color:${arena.timeLeft<=5?'#dc2626':'var(--text)'};font-size:13.5px;">${arena.timeLeft}s</span>
+          </div>
+        </div>
+        <div class="pst-bar-bg"><div class="pst-bar-fill" id="ar-q-bar" style="width:${pct}%;"></div></div>
+        ${q.image ? `<div style="text-align:center;margin:12px 0;"><img src="${escHtml(q.image)}" alt="Picture Round" style="max-width:100%;max-height:300px;border-radius:10px;border:1px solid var(--border);"></div>` : ''}
+        <h2 style="margin:12px 0 14px;font-size:1.22em;line-height:1.4;">${escHtml(q.prompt)}</h2>
+        <div style="display:grid;grid-template-columns:${q.opts.length===2?'1fr 1fr':'repeat(auto-fit,minmax(240px,1fr))'};gap:10px;">
+          ${q.opts.map((opt, oi) => {
+            let sty = '';
+            if (arena.answered) {
+              if (oi === q.ans) sty = 'background:#d1fae5;border-color:#059669;color:#065f46;font-weight:800;';
+              else if (oi === arena.chosenIdx) sty = 'background:#fee2e2;border-color:#dc2626;color:#991b1b;';
+              else sty = 'opacity:0.55;';
+            }
+            const ltr = String.fromCharCode(65 + oi);
+            return `<button class="ps-type-btn" style="text-align:left;padding:12px 14px;font-size:14px;line-height:1.4;${sty}" ${arena.answered?'disabled':''} onclick="answerArenaQ(${oi})"><strong>${ltr}.</strong> ${escHtml(opt)}</button>`;
+          }).join('')}
+        </div>
+        ${arena.answered ? `
+          <div style="margin-top:14px;padding:12px 14px;border-radius:10px;background:${arena.chosenIdx===q.ans?'rgba(16,185,129,0.12)':'rgba(239,68,68,0.1)'};border-left:4px solid ${arena.chosenIdx===q.ans?'#10b981':'#ef4444'};">
+            <strong>${arena.chosenIdx===q.ans ? '✅ Correct! +' + st.log[st.log.length-1].pts + ' pts' : (arena.chosenIdx===-1 ? '⏰ Time\'s up!' : '❌ Not quite!')}</strong>
+            ${q.explain ? `<div style="font-size:13.5px;margin-top:4px;">${escHtml(q.explain)}</div>` : ''}
+          </div>
+          <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;">
+            <button class="pill-btn" onclick="backToArenaLobby()">Quit Match</button>
+            <button class="pill-btn primary" onclick="nextArenaQ()">${arena.qIdx + 1 < arena.questions.length ? 'Next Question →' : (arena.mode==='pass' && arena.turn===1 ? 'Finish Turn & Pass Device →' : 'See Final Results 🏆')}</button>
+          </div>` : `
+          <div style="margin-top:14px;text-align:right;"><button class="pill-btn" style="font-size:12px;" onclick="backToArenaLobby()">Exit Match</button></div>`}
+      </div>`;
+    return;
+  }
+
+  if (arena.phase === 'results') {
+    const tot = arena.questions.length || 1;
+    const isPass = (arena.mode === 'pass');
+    let banner = '';
+    if (isPass) {
+      const win = arena.p1.score > arena.p2.score ? `🏆 ${escHtml(arena.p1Name)} Wins!` : (arena.p2.score > arena.p1.score ? `🏆 ${escHtml(arena.p2Name)} Wins!` : '🤝 It\'s a Draw!');
+      banner = `
+        <h1 style="margin:0 0 12px;text-align:center;">${win}</h1>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;">
+          <div style="background:var(--surface-2);border:2px solid ${arena.p1.score>=arena.p2.score?'#10b981':'var(--border)'};border-radius:12px;padding:14px;text-align:center;">
+            <div style="font-weight:800;font-size:15px;">${escHtml(arena.p1Name)}</div>
+            <div style="font-size:2em;font-weight:900;color:var(--accent);">${arena.p1.score} pts</div>
+            <div style="font-size:13px;color:var(--text-muted);">${arena.p1.correct}/${tot} correct (${Math.round(arena.p1.correct/tot*100)}%) · Best streak: ${arena.p1.bestStreak}</div>
+          </div>
+          <div style="background:var(--surface-2);border:2px solid ${arena.p2.score>=arena.p1.score?'#10b981':'var(--border)'};border-radius:12px;padding:14px;text-align:center;">
+            <div style="font-weight:800;font-size:15px;">${escHtml(arena.p2Name)}</div>
+            <div style="font-size:2em;font-weight:900;color:var(--accent);">${arena.p2.score} pts</div>
+            <div style="font-size:13px;color:var(--text-muted);">${arena.p2.correct}/${tot} correct (${Math.round(arena.p2.correct/tot*100)}%) · Best streak: ${arena.p2.bestStreak}</div>
+          </div>
+        </div>`;
+    } else {
+      banner = `
+        <div style="text-align:center;margin-bottom:16px;">
+          <span class="badge" style="margin-bottom:6px;display:inline-block;">${arena.mode==='qr' ? '📱 QR CHALLENGE SCORECARD · SEED #' + arena.seed : '⚡ SOLO SPEED BLITZ'}</span>
+          <h1 style="margin:0 0 6px;font-size:2.1em;color:var(--accent);">${arena.p1.score} pts</h1>
+          <div style="font-size:15px;font-weight:700;">${arena.p1.correct} / ${tot} correct (${Math.round(arena.p1.correct/tot*100)}%) &nbsp;·&nbsp; 🔥 Best Streak: ${arena.p1.bestStreak}</div>
+          ${arena.mode==='qr' ? '<p style="font-size:13px;color:var(--text-muted);margin-top:6px;">Compare your final score and Seed # with your opponent (or class leaderboard)!</p>' : ''}
+        </div>`;
+    }
+    app.innerHTML = `
+      <div class="prose-card">
+        ${banner}
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
+          <button class="pill-btn primary" onclick="startArenaMatch(false)">🔄 Rematch (New Questions)</button>
+          ${arena.mode==='qr' ? `<button class="pill-btn" onclick="prepareArenaQR()">📱 Show QR Again</button>` : ''}
+          <button class="pill-btn" onclick="backToArenaLobby()">⚙️ Change Units / Mode</button>
+        </div>
+        <h3 style="margin:0 0 8px;">📋 Question-by-Question Review</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>#</th><th>Round</th><th>Question &amp; Correct Answer</th><th>${isPass?escHtml(arena.p1Name):'Result'}</th>${isPass?`<th>${escHtml(arena.p2Name)}</th>`:''}</tr></thead>
+            <tbody>
+              ${arena.questions.map((q, i) => `
+                <tr>
+                  <td><strong>${i+1}</strong></td>
+                  <td><span class="badge" style="font-size:11px;">${escHtml(q.badge.split('·')[0].trim())}</span></td>
+                  <td><div style="font-size:13px;font-weight:700;">${escHtml(q.prompt)}</div><div style="font-size:12px;color:#047857;">✓ ${escHtml(q.opts[q.ans])}</div></td>
+                  <td>${arena.p1.log[i] && arena.p1.log[i].ok ? '✅ +' + arena.p1.log[i].pts : '❌ 0'}</td>
+                  ${isPass ? `<td>${arena.p2.log[i] && arena.p2.log[i].ok ? '✅ +' + arena.p2.log[i].pts : '❌ 0'}</td>` : ''}
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+    return;
+  }
+
+  // LOBBY SCREEN
+  const subs = APP_DATA.subtopics || [];
+  const rulesMap = {
+    qr: {
+      title: '📱 How to Play: Two-Device QR Challenge',
+      steps: [
+        'Pick any combination of units (1 subtopic up to All Units), round types, and match length below.',
+        'Click <strong>Generate Challenge QR Code</strong> — your friend (or the whole class!) scans it with their phone camera or opens the copied link.',
+        'Both devices load the <strong>exact same questions in the exact same order</strong> (zero logins, works on any Wi-Fi!).',
+        'Answer fast for up to <strong>+50 speed bonus</strong> and <strong>+25 streak bonus</strong>, then compare scorecards at the end!'
+      ]
+    },
+    pass: {
+      title: '🤝 How to Play: Pass & Play (1 Device, 2 Players)',
+      steps: [
+        'Enter Player 1 and Player 2 names and pick your units, round types, and match length.',
+        '<strong>Player 1</strong> answers the full set against the clock (with speed & streak bonuses).',
+        'A privacy screen hides Player 1\'s score while you pass the device to <strong>Player 2</strong> to tackle the exact same questions.',
+        'At the end, see the <strong>Winner Podium</strong> and question-by-question head-to-head breakdown!'
+      ]
+    },
+    solo: {
+      title: '⚡ How to Play: Solo Speed Blitz',
+      steps: [
+        'Pick any combination of units and mix up to 4 quick-fire round types (MCQs, Picture Round, Term Blitz, Chronology Clash).',
+        'Beat the countdown on every question for speed and streak bonuses, then review any missed answers at the end.'
+      ]
+    }
+  };
+  const rInfo = rulesMap[arena.mode] || rulesMap.qr;
+
+  app.innerHTML = `
+    <div class="prose-card">
+      <div style="text-align:center;margin-bottom:14px;">
+        <h1 style="margin:0 0 6px;font-size:1.55em;">🎮 Play with Friends — Head-to-Head Quiz Arena</h1>
+        <p style="margin:0;color:var(--text-muted);font-size:14px;">Choose any units from a single topic to the whole course, then challenge a friend across two devices or pass-and-play!</p>
+      </div>
+
+      ${arena.fromInvite ? `
+        <div style="background:rgba(16,185,129,0.14);border:2px solid #10b981;border-radius:10px;padding:12px 16px;margin-bottom:16px;text-align:center;">
+          <strong style="color:#047857;font-size:15px;">⚔️ Challenge Invite Loaded! (Seed #${arena.seed} · ${arena.count} Questions · ${arena.selectedUnits.size} Units)</strong><br>
+          <div style="margin-top:8px;"><button class="pill-btn primary" style="font-size:14px;padding:8px 18px;" onclick="startArenaMatch(true)">▶ Start Challenge Now!</button></div>
+        </div>` : ''}
+
+      <div class="exam-mode-bar" style="margin-bottom:14px;">
+        <button class="exam-mode-btn ${arena.mode==='qr'?'active':''}" onclick="setArenaMode('qr')">📱 Two-Device QR Challenge</button>
+        <button class="exam-mode-btn ${arena.mode==='pass'?'active':''}" onclick="setArenaMode('pass')">🤝 Pass &amp; Play (1 Device)</button>
+        <button class="exam-mode-btn ${arena.mode==='solo'?'active':''}" onclick="setArenaMode('solo')">⚡ Solo Speed Blitz</button>
+      </div>
+
+      <div style="background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:13.5px;">
+        <strong>${rInfo.title}</strong>
+        <ol style="margin:6px 0 0;padding-left:20px;line-height:1.55;">
+          ${rInfo.steps.map(s => `<li>${s}</li>`).join('')}
+        </ol>
+      </div>
+
+      ${arena.mode === 'pass' ? `
+        <div class="ps-meta-grid" style="margin-bottom:14px;">
+          <div><label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--text-muted);">Player 1 Name</label><input class="ps-input" id="arP1Name" value="${escHtml(arena.p1Name)}"></div>
+          <div><label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--text-muted);">Player 2 Name</label><input class="ps-input" id="arP2Name" value="${escHtml(arena.p2Name)}"></div>
+        </div>` : ''}
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <strong style="font-size:14px;">1. Select Units (${arena.selectedUnits.size} / ${subs.length} selected)</strong>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="pill-btn" style="font-size:12px;padding:4px 10px;" onclick="selectArenaAll(true)">Select All</button>
+          <button class="pill-btn" style="font-size:12px;padding:4px 10px;" onclick="selectArenaAll(false)">Clear All</button>
+        </div>
+      </div>
+
+      <div class="ps-type-bar" style="margin:0 0 10px;">
+        ${(APP_DATA.themes || []).map(t => {
+          const tIds = subs.filter(s => s.themeId === t.id).map(s => s.id);
+          const allOn = tIds.length && tIds.every(id => arena.selectedUnits.has(id));
+          return `<button class="ps-type-btn ${allOn?'active':''}" style="font-size:12px;padding:5px 10px;" onclick="toggleArenaTheme('${t.id}')">${escHtml(t.shortTitle)}</button>`;
+        }).join('')}
+      </div>
+
+      <details class="sa-acc" style="margin-bottom:14px;">
+        <summary>🎯 Fine-Tune Individual Subtopics (${arena.selectedUnits.size} selected)</summary>
+        <div class="sa-acc-body">
+          <div class="gl-pills" style="margin:0;">
+            ${subs.map(s => `<button class="ps-sub-btn ${arena.selectedUnits.has(s.id)?'active':''}" onclick="toggleArenaUnit('${s.id}')">${escHtml(s.code + ' · ' + s.shortTitle)}</button>`).join('')}
+          </div>
+        </div>
+      </details>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:18px;">
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+          <strong style="display:block;font-size:13.5px;margin-bottom:8px;">2. Question Round Types</strong>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button class="ps-sub-btn ${arena.rounds.mcq?'active':''}" onclick="toggleArenaRound('mcq')">⚡ Rapid-Fire MCQ</button>
+            <button class="ps-sub-btn ${arena.rounds.pic?'active':''}" onclick="toggleArenaRound('pic')">🖼️ Picture Round</button>
+            <button class="ps-sub-btn ${arena.rounds.term?'active':''}" onclick="toggleArenaRound('term')">📖 Term Blitz</button>
+            <button class="ps-sub-btn ${arena.rounds.chrono?'active':''}" onclick="toggleArenaRound('chrono')">⏳ Earlier or Later?</button>
+          </div>
+        </div>
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+          <strong style="display:block;font-size:13.5px;margin-bottom:8px;">3. Match Length</strong>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button class="ps-sub-btn ${arena.count===10?'active':''}" onclick="setArenaCount(10)">10 Questions (~2–3m)</button>
+            <button class="ps-sub-btn ${arena.count===15?'active':''}" onclick="setArenaCount(15)">15 Questions (~4m)</button>
+            <button class="ps-sub-btn ${arena.count===20?'active':''}" onclick="setArenaCount(20)">20 Questions (~5m)</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center;">
+        ${arena.mode === 'qr'
+          ? `<button class="pill-btn primary" style="font-size:15px;padding:10px 24px;" onclick="prepareArenaQR()">📱 Generate Challenge QR Code →</button>`
+          : (arena.mode === 'pass'
+              ? `<button class="pill-btn primary" style="font-size:15px;padding:10px 24px;" onclick="startArenaMatch(false)">🤝 Start Pass &amp; Play Match →</button>`
+              : `<button class="pill-btn primary" style="font-size:15px;padding:10px 24px;" onclick="startArenaMatch(false)">⚡ Start Solo Speed Blitz →</button>`)}
+      </div>
+    </div>`;
+}
+
+
 applyPrefs();
 renderNav();
-renderDashboard();
+window.addEventListener('hashchange', () => { if (location.hash.startsWith('#arena')) handleArenaDeepLink(); });
+if (!handleArenaDeepLink()) renderDashboard();
 </script>
 </body>
 </html>
