@@ -3991,23 +3991,39 @@ function buildArenaQuestions() {
     });
   }
 
-  // 2. Picture Round Pool
+  // 2. Picture Round Pool (uses bespoke APP_DATA.pictureQuizBank when available!)
   if (arena.rounds.pic) {
-    const { matched, allImgs } = getArenaPicturePool(arena.selectedUnits);
-    if (allImgs.length >= 4) {
-      matched.forEach(item => {
-        const distractors = arenaShuffle(allImgs.filter(x => x.file !== item.file && x.label !== item.label), rng).slice(0, 3);
-        if (distractors.length < 3) return;
-        const rawOpts = [item.label, ...distractors.map(d => d.label)];
-        const order = arenaShuffle([0, 1, 2, 3], rng);
+    if (Array.isArray(APP_DATA.pictureQuizBank) && APP_DATA.pictureQuizBank.length) {
+      const matched = APP_DATA.pictureQuizBank.filter(pq => arena.selectedUnits.has(pq.subId));
+      matched.forEach(pq => {
+        if (!pq.file || !pq.prompt || !Array.isArray(pq.opts) || pq.opts.length < 2) return;
+        const order = arenaShuffle(pq.opts.map((_, i) => i), rng);
         pools.pic.push({
-          kind: 'pic', badge: '🖼️ Picture Round', time: 16,
-          image: item.file,
-          prompt: 'Which topic, event, or historical scene is shown in this image?',
-          opts: order.map(i => rawOpts[i]), ans: order.indexOf(0),
-          explain: item.caption
+          kind: 'pic', badge: '🖼️ Picture Round · ' + pq.subId, time: 18,
+          image: pq.file,
+          prompt: pq.prompt,
+          opts: order.map(i => pq.opts[i]),
+          ans: order.indexOf(pq.ans),
+          explain: pq.explain || ''
         });
       });
+    } else {
+      const { matched, allImgs } = getArenaPicturePool(arena.selectedUnits);
+      if (allImgs.length >= 4) {
+        matched.forEach(item => {
+          const distractors = arenaShuffle(allImgs.filter(x => x.file !== item.file && x.label !== item.label), rng).slice(0, 3);
+          if (distractors.length < 3) return;
+          const rawOpts = [item.label, ...distractors.map(d => d.label)];
+          const order = arenaShuffle([0, 1, 2, 3], rng);
+          pools.pic.push({
+            kind: 'pic', badge: '🖼️ Picture Round', time: 16,
+            image: item.file,
+            prompt: 'Which topic, event, or historical scene is shown in this image?',
+            opts: order.map(i => rawOpts[i]), ans: order.indexOf(0),
+            explain: item.caption
+          });
+        });
+      }
     }
   }
 
@@ -4341,14 +4357,32 @@ function renderArena() {
           <table>
             <thead><tr><th>#</th><th>Round</th><th>Question &amp; Correct Answer</th><th>${isPass?escHtml(arena.p1Name):'Result'}</th>${isPass?`<th>${escHtml(arena.p2Name)}</th>`:''}</tr></thead>
             <tbody>
-              ${arena.questions.map((q, i) => `
+              ${arena.questions.map((q, i) => {
+                const l1 = arena.p1.log[i], l2 = arena.p2.log[i];
+                const p1Wrong = l1 && !l1.ok ? (l1.chosen >= 0 ? q.opts[l1.chosen] : 'Ran out of time') : '';
+                const p2Wrong = isPass && l2 && !l2.ok ? (l2.chosen >= 0 ? q.opts[l2.chosen] : 'Ran out of time') : '';
+                const expTxt = q.explain || ('The correct answer is: ' + q.opts[q.ans] + '.');
+                return `
                 <tr>
                   <td><strong>${i+1}</strong></td>
                   <td><span class="badge" style="font-size:11px;">${escHtml(q.badge.split('·')[0].trim())}</span></td>
-                  <td><div style="font-size:13px;font-weight:700;">${escHtml(q.prompt)}</div><div style="font-size:12px;color:#047857;">✓ ${escHtml(q.opts[q.ans])}</div></td>
-                  <td>${arena.p1.log[i] && arena.p1.log[i].ok ? '✅ +' + arena.p1.log[i].pts : '❌ 0'}</td>
-                  ${isPass ? `<td>${arena.p2.log[i] && arena.p2.log[i].ok ? '✅ +' + arena.p2.log[i].pts : '❌ 0'}</td>` : ''}
-                </tr>`).join('')}
+                  <td>
+                    <div style="font-size:13px;font-weight:700;">${escHtml(q.prompt)}</div>
+                    <div style="font-size:12px;color:#047857;margin-top:2px;">✓ ${escHtml(q.opts[q.ans])}</div>
+                    <div style="margin-top:6px;">
+                      <button type="button" class="pill-btn" style="font-size:11.5px;padding:3px 9px;" onclick="const b=document.getElementById('ar-exp-${i}');const open=b.style.display!=='none';b.style.display=open?'none':'block';this.textContent=open?'💡 Explain':'🔼 Hide';">💡 Explain</button>
+                      <div id="ar-exp-${i}" style="display:none;margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--surface-2);border-left:3px solid var(--accent);font-size:12.5px;line-height:1.5;">
+                        ${p1Wrong ? `<div style="color:#b91c1c;margin-bottom:4px;"><strong>${isPass ? escHtml(arena.p1Name) + ' picked:' : 'You picked:'}</strong> ${escHtml(p1Wrong)}</div>` : ''}
+                        ${p2Wrong ? `<div style="color:#b91c1c;margin-bottom:4px;"><strong>${escHtml(arena.p2Name)} picked:</strong> ${escHtml(p2Wrong)}</div>` : ''}
+                        ${q.image ? `<div style="margin:6px 0;"><img src="${escHtml(q.image)}" alt="Review image" onclick="openLightbox(this.src,'${escHtml(q.opts[q.ans]).replace(/'/g,'&#39;')}')" style="max-height:120px;border-radius:6px;border:1px solid var(--border);cursor:zoom-in;"></div>` : ''}
+                        <div><strong>Why:</strong> ${escHtml(expTxt)}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>${l1 && l1.ok ? '✅ +' + l1.pts : '❌ 0'}</td>
+                  ${isPass ? `<td>${l2 && l2.ok ? '✅ +' + l2.pts : '❌ 0'}</td>` : ''}
+                </tr>`;
+              }).join('')}
             </tbody>
           </table>
         </div>
