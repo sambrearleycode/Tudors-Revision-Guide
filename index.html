@@ -1021,9 +1021,13 @@ function buildQuizCardInner(s) {
 
   const completeBanner = doneCount === quizState.total ? `
     <div style="background:#ecfdf5;border:1.5px solid #10b981;border-radius:11px;padding:13px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;color:#065f46;">
-      <div><strong>🎉 Quiz Complete!</strong> You scored <strong>${quizState.correct} / ${quizState.total} (${pct}%)</strong>.</div>
+      <div>
+        <strong>🎉 Quiz Complete!</strong> You scored <strong>${quizState.correct} / ${quizState.total} (${pct}%)</strong>.
+        <div style="font-size:12.5px;margin-top:2px;">Ready to turn these facts into exam marks? Apply your knowledge in the Practice Studio!</div>
+      </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        ${quizState.missed.length ? `<button class="pill-btn primary" onclick="startQuizMode('${s.id}','missed')">🎯 Retry Missed (${quizState.missed.length})</button>` : ''}
+        <button class="pill-btn primary" onclick="openPracticeStudio()">✍️ Apply in Practice Studio →</button>
+        ${quizState.missed.length ? `<button class="pill-btn" onclick="startQuizMode('${s.id}','missed')">🎯 Retry Missed (${quizState.missed.length})</button>` : ''}
         <button class="pill-btn" onclick="startQuizMode('${s.id}','${quizState.mode}')">🔄 Restart Quiz</button>
       </div>
     </div>` : '';
@@ -1186,6 +1190,11 @@ function switchEconTab(groupId, tabId) {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open'); });
 
+function openPracticeStudio() {
+  if (typeof igExamTab !== 'undefined') igExamTab = 'practice';
+  if (typeof pqState !== 'undefined') pqState.mode = 'practice';
+  openView('exams');
+}
 function openView(type) {
   stopTTS();
   if (typeof stopArenaTimer === 'function') stopArenaTimer();
@@ -3890,6 +3899,8 @@ let arena = {
   rounds: { mcq: true, pic: true, term: true, chrono: true },
   seed: Math.floor(1000 + Math.random() * 8999),
   fromInvite: false,
+  isDaily: false,
+  challenger: null,
   p1Name: 'Player 1',
   p2Name: 'Player 2',
   turn: 1,               // 1 or 2 (in pass mode)
@@ -4076,15 +4087,100 @@ function buildArenaQuestions() {
   return arenaShuffle(picked, rng);
 }
 
-/* --- Shareable QR URL Helpers --- */
-function buildArenaShareUrl() {
+/* --- Daily 5 & Shareable WhatsApp / QR Helpers --- */
+function getDaily5Info() {
+  const now = new Date();
+  const y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, '0'), d = String(now.getDate()).padStart(2, '0');
+  const iso = `${y}-${m}-${d}`;
+  const seed = parseInt(`${y}${m}${d}`, 10);
+  const label = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const saved = (state.daily5 && state.daily5.lastDate === iso) ? state.daily5 : null;
+  const streak = (state.daily5 && state.daily5.streak) ? state.daily5.streak : 0;
+  return { iso, seed, label, saved, streak };
+}
+function startDaily5() {
+  const d5 = getDaily5Info();
+  arena.isDaily = true;
+  arena.challenger = null;
+  arena.fromInvite = false;
+  arena.mode = 'solo';
+  arena.seed = d5.seed;
+  arena.count = 5;
+  arena.rounds = { mcq: true, pic: true, term: true, chrono: true };
+  arena.selectedUnits = new Set((APP_DATA.subtopics || []).map(s => s.id));
+  startArenaMatch(true);
+}
+function recordDaily5Result() {
+  if (!arena.isDaily) return;
+  const d5 = getDaily5Info();
+  const prev = state.daily5 || {};
+  let streak = prev.streak || 0;
+  if (prev.lastDate !== d5.iso) {
+    const yest = new Date(Date.now() - 86400000);
+    const yIso = `${yest.getFullYear()}-${String(yest.getMonth()+1).padStart(2,'0')}-${String(yest.getDate()).padStart(2,'0')}`;
+    streak = (prev.lastDate === yIso) ? (streak + 1) : 1;
+  }
+  state.daily5 = { lastDate: d5.iso, streak: streak, lastScore: arena.p1.score, lastCorrect: arena.p1.correct };
+  save();
+}
+function buildArenaShareUrl(includeChallenger) {
   ensureArenaUnits();
   const base = location.href.split('#')[0];
   const allSubs = (APP_DATA.subtopics || []).map(s => s.id);
   const uStr = (arena.selectedUnits.size === allSubs.length) ? 'ALL' : Array.from(arena.selectedUnits).join(',');
   const rStr = (arena.rounds.mcq?'1':'0') + (arena.rounds.pic?'1':'0') + (arena.rounds.term?'1':'0') + (arena.rounds.chrono?'1':'0');
-  return `${base}#arena?s=${arena.seed}&n=${arena.count}&r=${rStr}&u=${encodeURIComponent(uStr)}`;
+  let url = `${base}#arena?s=${arena.seed}&n=${arena.count}&r=${rStr}&u=${encodeURIComponent(uStr)}`;
+  if (arena.isDaily) url += '&d5=1';
+  if (includeChallenger) {
+    const nm = (state.studentName || arena.p1Name || 'A friend').replace(/[:|&?#]/g, '').trim() || 'A friend';
+    url += `&c=${encodeURIComponent(nm + ':' + arena.p1.score + ':' + arena.p1.correct)}`;
+  }
+  return url;
 }
+function buildArenaShareText() {
+  const tot = arena.questions.length || 1;
+  const grid = arena.p1.log.map(x => x && x.ok ? '🟩' : '🟥').join('');
+  const appTitle = document.title.split('—')[0].trim();
+  const url = buildArenaShareUrl(true);
+  if (arena.isDaily) {
+    const d5 = getDaily5Info();
+    return `📅 ${appTitle} — Daily 5 (${d5.label})\nScore: ${arena.p1.score} pts (${arena.p1.correct}/${tot}) 🔥 Streak: ${d5.streak || 1}\n${grid}\nCan you beat my score on today's exact 5 questions?\n${url}`;
+  }
+  return `⚔️ ${appTitle} — Quiz Challenge (Seed #${arena.seed})\nScore: ${arena.p1.score} pts (${arena.p1.correct}/${tot}) 🔥 Best Streak: ${arena.p1.bestStreak}\n${grid}\nThink you can beat me on the exact same ${tot} questions?\n${url}`;
+}
+function shareArenaWhatsApp() {
+  const txt = buildArenaShareText();
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+}
+function copyArenaScorecard(btn) {
+  const txt = buildArenaShareText();
+  navigator.clipboard.writeText(txt).then(() => {
+    const old = btn.textContent; btn.textContent = '✅ Scorecard Copied!';
+    setTimeout(() => { btn.textContent = old; }, 1600);
+  }).catch(() => prompt('Copy and share your scorecard:', txt));
+}
+function openArenaProjectorQR() {
+  const url = buildArenaShareUrl(false);
+  const svg = MiniQR.toSvg(url, 420);
+  const old = document.getElementById('ar-proj-overlay');
+  if (old) old.remove();
+  const ov = document.createElement('div');
+  ov.id = 'ar-proj-overlay';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:2000;background:#0f172a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;';
+  ov.innerHTML = `
+    <div style="font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fbbf24;margin-bottom:6px;">📽️ CLASSROOM PROJECTOR MODE · SEED #${arena.seed}</div>
+    <h1 style="margin:0 0 8px;font-size:2.1em;color:#fff;">Scan to Join the Exact Same ${arena.count}-Question Match!</h1>
+    <div style="font-size:16px;color:#cbd5e1;margin-bottom:18px;">${arena.selectedUnits.size} Units Selected · Open your phone camera and scan below</div>
+    <div style="background:#fff;padding:16px;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,0.45);">${svg}</div>
+    <button class="pill-btn" style="margin-top:22px;background:#fff;color:#0f172a;font-weight:800;padding:10px 22px;font-size:15px;" onclick="closeArenaProjectorQR()">✕ Exit Projector Mode (Esc)</button>`;
+  document.body.appendChild(ov);
+}
+function closeArenaProjectorQR() {
+  const ov = document.getElementById('ar-proj-overlay');
+  if (ov) ov.remove();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeArenaProjectorQR(); });
+
 function handleArenaDeepLink() {
   const h = location.hash || '';
   if (!h.startsWith('#arena')) return false;
@@ -4094,12 +4190,20 @@ function handleArenaDeepLink() {
     const s = parseInt(params.get('s'), 10);
     if (s) arena.seed = s;
     const n = parseInt(params.get('n'), 10);
-    if (n === 10 || n === 15 || n === 20) arena.count = n;
+    if (n === 5 || n === 10 || n === 15 || n === 20) arena.count = n;
     const r = params.get('r') || '1111';
     arena.rounds = { mcq: r[0]!=='0', pic: r[1]!=='0', term: r[2]!=='0', chrono: r[3]!=='0' };
     const u = params.get('u');
     if (u === 'ALL' || !u) arena.selectedUnits = new Set((APP_DATA.subtopics || []).map(x => x.id));
     else arena.selectedUnits = new Set(u.split(',').filter(Boolean));
+    arena.isDaily = (params.get('d5') === '1');
+    const cRaw = params.get('c');
+    if (cRaw && cRaw.indexOf(':') >= 0) {
+      const cp = cRaw.split(':');
+      arena.challenger = { name: cp[0] || 'A friend', score: parseInt(cp[1], 10) || 0, correct: parseInt(cp[2], 10) || 0 };
+    } else {
+      arena.challenger = null;
+    }
     arena.mode = 'qr';
     arena.fromInvite = true;
     arena.phase = 'lobby';
@@ -4221,6 +4325,7 @@ function nextArenaQ() {
     renderArena();
   } else {
     stopArenaTimer();
+    recordDaily5Result();
     arena.phase = 'results';
     renderArena();
   }
@@ -4229,6 +4334,8 @@ function backToArenaLobby() {
   stopArenaTimer();
   arena.phase = 'lobby';
   arena.fromInvite = false;
+  arena.isDaily = false;
+  arena.challenger = null;
   if (location.hash.startsWith('#arena')) history.replaceState(null, '', location.href.split('#')[0]);
   renderArena();
 }
@@ -4238,9 +4345,10 @@ function renderArena() {
   ensureArenaUnits();
   document.getElementById('crumb').textContent = 'Play with Friends — Quiz Arena';
   const app = document.getElementById('app');
+  const isIgcseApp = !!(STORE_KEY && STORE_KEY.indexOf('igcse') >= 0);
 
   if (arena.phase === 'qr') {
-    const url = buildArenaShareUrl();
+    const url = buildArenaShareUrl(false);
     const svg = MiniQR.toSvg(url, 220);
     app.innerHTML = `
       <div class="prose-card" style="text-align:center;">
@@ -4250,6 +4358,7 @@ function renderArena() {
         <div style="margin:14px auto;">${svg || '<p style="color:#dc2626;">URL too long for QR — select fewer individual units or choose Select All.</p>'}</div>
         <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px;">
           <button class="pill-btn primary" onclick="startArenaMatch(true)">▶ Start My Match Now</button>
+          ${!isIgcseApp ? `<button class="pill-btn" style="background:#0f172a;color:#fbbf24;border-color:#0f172a;font-weight:800;" onclick="openArenaProjectorQR()">📽️ Projector Mode (Classroom)</button>` : ''}
           <button class="pill-btn" onclick="copyArenaLink(this)">📋 Copy Challenge Link</button>
           <button class="pill-btn" onclick="backToArenaLobby()">← Back to Lobby</button>
         </div>
@@ -4336,21 +4445,41 @@ function renderArena() {
           </div>
         </div>`;
     } else {
+      const grid = arena.p1.log.map(x => x && x.ok ? '🟩' : '🟥').join('');
+      let challHtml = '';
+      if (arena.challenger) {
+        const diff = arena.p1.score - arena.challenger.score;
+        const verdict = diff > 0
+          ? `🏆 You beat ${escHtml(arena.challenger.name)} by ${diff} pts!`
+          : (diff < 0 ? `🔥 ${escHtml(arena.challenger.name)} leads by ${Math.abs(diff)} pts (${arena.challenger.score} pts) — try a rematch!` : `🤝 Dead heat with ${escHtml(arena.challenger.name)} (${arena.challenger.score} pts)!`);
+        challHtml = `<div style="margin:10px auto 0;max-width:520px;padding:10px 14px;border-radius:10px;background:${diff>=0?'rgba(16,185,129,0.14)':'rgba(245,158,11,0.14)'};border:1.5px solid ${diff>=0?'#10b981':'#d97706'};font-weight:800;font-size:14px;">${verdict}</div>`;
+      }
       banner = `
         <div style="text-align:center;margin-bottom:16px;">
-          <span class="badge" style="margin-bottom:6px;display:inline-block;">${arena.mode==='qr' ? '📱 QR CHALLENGE SCORECARD · SEED #' + arena.seed : '⚡ SOLO SPEED BLITZ'}</span>
+          <span class="badge" style="margin-bottom:6px;display:inline-block;">${arena.isDaily ? '📅 DAILY 5 COMPLETE · ' + getDaily5Info().label : (arena.mode==='qr' ? '📱 QR CHALLENGE SCORECARD · SEED #' + arena.seed : '⚡ SOLO SPEED BLITZ')}</span>
           <h1 style="margin:0 0 6px;font-size:2.1em;color:var(--accent);">${arena.p1.score} pts</h1>
           <div style="font-size:15px;font-weight:700;">${arena.p1.correct} / ${tot} correct (${Math.round(arena.p1.correct/tot*100)}%) &nbsp;·&nbsp; 🔥 Best Streak: ${arena.p1.bestStreak}</div>
-          ${arena.mode==='qr' ? '<p style="font-size:13px;color:var(--text-muted);margin-top:6px;">Compare your final score and Seed # with your opponent (or class leaderboard)!</p>' : ''}
+          <div style="font-size:20px;letter-spacing:2px;margin-top:8px;">${grid}</div>
+          ${challHtml}
         </div>`;
     }
     app.innerHTML = `
       <div class="prose-card">
         ${banner}
-        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
-          <button class="pill-btn primary" onclick="startArenaMatch(false)">🔄 Rematch (New Questions)</button>
-          ${arena.mode==='qr' ? `<button class="pill-btn" onclick="prepareArenaQR()">📱 Show QR Again</button>` : ''}
-          <button class="pill-btn" onclick="backToArenaLobby()">⚙️ Change Units / Mode</button>
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+          ${!isPass ? `<button class="pill-btn primary" style="background:#16a34a;border-color:#16a34a;" onclick="shareArenaWhatsApp()">📲 Share / Challenge on WhatsApp</button>` : ''}
+          ${!isPass ? `<button class="pill-btn" onclick="copyArenaScorecard(this)">📋 Copy Wordle Scorecard</button>` : ''}
+          ${!arena.isDaily ? `<button class="pill-btn primary" onclick="startArenaMatch(false)">🔄 Rematch (New Questions)</button>` : ''}
+          ${arena.mode==='qr' && !arena.isDaily ? `<button class="pill-btn" onclick="prepareArenaQR()">📱 Show QR Again</button>` : ''}
+          <button class="pill-btn" onclick="backToArenaLobby()">⚙️ Back to Lobby</button>
+        </div>
+
+        <div style="background:linear-gradient(135deg,rgba(79,70,229,0.1),rgba(124,58,237,0.08));border:1.5px solid var(--accent);border-radius:11px;padding:12px 16px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <strong style="font-size:14px;color:var(--accent);">✍️ Turn Factual Recall into Exam Marks!</strong>
+            <div style="font-size:13px;color:var(--text-muted);margin-top:2px;">Quizzes build your knowledge — now apply it to analytical &amp; evaluative exam questions in the Practice Studio.</div>
+          </div>
+          <button class="pill-btn primary" onclick="openPracticeStudio()">✍️ Apply Your Knowledge in the Practice Studio →</button>
         </div>
         <h3 style="margin:0 0 8px;">📋 Question-by-Question Review</h3>
         <div style="overflow-x:auto;">
@@ -4420,18 +4549,28 @@ function renderArena() {
     }
   };
   const rInfo = rulesMap[arena.mode] || rulesMap.qr;
+  const d5 = getDaily5Info();
 
   app.innerHTML = `
     <div class="prose-card">
       <div style="text-align:center;margin-bottom:14px;">
         <h1 style="margin:0 0 6px;font-size:1.55em;">🎮 Play with Friends — Head-to-Head Quiz Arena</h1>
-        <p style="margin:0;color:var(--text-muted);font-size:14px;">Choose any units from a single topic to the whole course, then challenge a friend across two devices or pass-and-play!</p>
+        <p style="margin:0;color:var(--text-muted);font-size:14px;">Tackle today's <strong>Daily 5</strong>, challenge a friend across two devices (live QR or remote WhatsApp), or play Pass &amp; Play!</p>
+      </div>
+
+      <div style="background:linear-gradient(135deg,rgba(245,158,11,0.14),rgba(217,119,6,0.08));border:2px solid #d97706;border-radius:12px;padding:13px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <span class="badge" style="background:#d97706;color:#fff;font-weight:800;margin-bottom:4px;display:inline-block;">📅 TODAY'S DAILY 5 · ${escHtml(d5.label)}</span>
+          <div style="font-weight:800;font-size:15px;">The Same 5 Quick-Fire Questions for Everyone Today!</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-top:2px;">${d5.saved ? `✅ Completed today: <strong>${d5.saved.lastCorrect}/5 (${d5.saved.lastScore} pts)</strong> · 🔥 Daily Streak: <strong>${d5.streak}</strong>` : `Mix of MCQs, Picture Round, Term Blitz &amp; Chronology Clash (~90 seconds).${d5.streak ? ' 🔥 Current Streak: ' + d5.streak : ''}`}</div>
+        </div>
+        <button class="pill-btn primary" style="background:#d97706;border-color:#b45309;font-size:13.5px;padding:8px 16px;" onclick="startDaily5()">${d5.saved ? '🔄 Replay Today\'s Daily 5' : '▶ Play Today\'s Daily 5 →'}</button>
       </div>
 
       ${arena.fromInvite ? `
         <div style="background:rgba(16,185,129,0.14);border:2px solid #10b981;border-radius:10px;padding:12px 16px;margin-bottom:16px;text-align:center;">
-          <strong style="color:#047857;font-size:15px;">⚔️ Challenge Invite Loaded! (Seed #${arena.seed} · ${arena.count} Questions · ${arena.selectedUnits.size} Units)</strong><br>
-          <div style="margin-top:8px;"><button class="pill-btn primary" style="font-size:14px;padding:8px 18px;" onclick="startArenaMatch(true)">▶ Start Challenge Now!</button></div>
+          <strong style="color:#047857;font-size:15px;">${arena.challenger ? `⚔️ ${escHtml(arena.challenger.name)} scored ${arena.challenger.score} pts (${arena.challenger.correct}/${arena.count}) — Can You Beat Them?` : `⚔️ Challenge Invite Loaded! (Seed #${arena.seed} · ${arena.count} Questions · ${arena.selectedUnits.size} Units)`}</strong><br>
+          <div style="margin-top:8px;"><button class="pill-btn primary" style="font-size:14px;padding:8px 18px;" onclick="startArenaMatch(true)">▶ Accept &amp; Start Challenge!</button></div>
         </div>` : ''}
 
       <div class="exam-mode-bar" style="margin-bottom:14px;">
