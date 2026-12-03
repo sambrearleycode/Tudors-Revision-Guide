@@ -565,6 +565,29 @@ body {
 .sa-acc summary::after { content: 'Expand ▾'; font-size: 12px; font-weight: 700; color: var(--accent); }
 .sa-acc[open] summary::after { content: 'Collapse ▴'; }
 .sa-acc-body { padding: 14px 16px; border-top: 1px solid var(--border); }
+/* Practice Studio Exam Timer */
+.pst-wrap { background: var(--surface); border: 2px solid var(--accent); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); position: sticky; top: 62px; z-index: 45; transition: all .2s ease; }
+.pst-wrap.pst-prominent { padding: 16px 20px; border-width: 2.5px; box-shadow: 0 8px 26px rgba(0,0,0,0.13); }
+.pst-wrap.pst-discreet { position: fixed; bottom: 18px; right: 18px; top: auto; margin: 0; padding: 8px 14px; border-radius: 999px; z-index: 950; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 22px rgba(0,0,0,0.22); max-width: calc(100vw - 36px); }
+.pst-clock { font-variant-numeric: tabular-nums; font-weight: 900; color: var(--accent); letter-spacing: .02em; }
+.pst-standard .pst-clock { font-size: 1.55em; }
+.pst-prominent .pst-clock { font-size: 2.35em; line-height: 1.1; }
+.pst-discreet .pst-clock { font-size: 1.05em; }
+.pst-clock.pst-warn { color: #d97706; }
+.pst-clock.pst-over { color: #dc2626; }
+.pst-bar-bg { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 8px 0; border: 1px solid var(--border); }
+.pst-bar-fill { height: 100%; background: var(--accent); transition: width .4s linear; }
+.pst-stage-banner { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 8px; padding: 8px 12px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+.pst-stage-banner.pst-pulse { animation: pstPulse 1.2s ease-in-out 2; background: rgba(245,158,11,0.18); border-left-color: #d97706; }
+@keyframes pstPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.015); } }
+.pst-roadmap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pst-step-pill { font-size: 11.5px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted); font-weight: 600; }
+.pst-step-pill.done { background: rgba(16,185,129,0.14); border-color: #10b981; color: #047857; }
+.pst-step-pill.cur { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 800; }
+.pst-ctrl-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.pst-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-2); }
+.pst-seg button { border: none; background: transparent; padding: 4px 8px; font-size: 11.5px; font-weight: 700; color: var(--text-muted); cursor: pointer; }
+.pst-seg button.active { background: var(--accent); color: #fff; }
 
 /* Interactive Tudor Europe Map Styles */
 :root { --eu-sea: #dbeafe; --eu-sea-txt: #1e3a8a; }
@@ -1591,7 +1614,7 @@ function draftSecBInStudio(qIdx) {
   const qs = APP_DATA.pastQuestions || [];
   const item = qs[qIdx];
   if (!item) return;
-  const tplId = (STORE_KEY && STORE_KEY.indexOf('tudors') >= 0) ? 'al_essay_1c' : 'al_essay_2o';
+  const tplId = 'al_secB';
   psState.typeIdx = 0; psState.subIdx = 0;
   savePsField(tplId, '_question', item.prompt);
   savePsField(tplId, '_paperRef', (item.year || '') + ' ' + (item.q || ''));
@@ -2381,6 +2404,268 @@ function exportPracticePdf(tplId) {
   w.document.close(); w.focus(); setTimeout(() => w.print(), 250);
 }
 
+const PS_TIMER_CONFIGS = {
+  al_secA_1c: { baseMins: 60, stages: [
+    { name:'Read & Annotate Extracts A–C', mins:13, tip:'Underline question focus & dates; mark + / − own knowledge on all three extracts.' },
+    { name:'Write Extract A', mins:15, tip:'Complete steps [1]–[4] for Extract A with balanced own knowledge & mini-judgement.' },
+    { name:'Write Extract B', mins:15, tip:'Move onto Extract B — state main view, test claims, challenge omissions, judge.' },
+    { name:'Write Extract C', mins:15, tip:'Move onto Extract C — do not rush it! Give Extract C the same depth as A & B.' },
+    { name:'Final Check', mins:2, tip:'Check every extract ends with an explicit "convincing / less convincing" verdict.' }
+  ]},
+  al_secA_2o: { baseMins: 60, stages: [
+    { name:'Read & Annotate Sources A–C', mins:13, tip:'Underline question focus; annotate NOP (provenance), tone & own knowledge on A–C.' },
+    { name:'Write Source A', mins:15, tip:'Move onto Source A — evaluate provenance, content, context & overall value.' },
+    { name:'Write Source B', mins:15, tip:'Move onto Source B — weigh value AND limitations using precise Germany 2O context.' },
+    { name:'Write Source C', mins:15, tip:'Move onto Source C — keep your analysis balanced right to the end.' },
+    { name:'Final Check', mins:2, tip:'Check every source ends with an explicit value & limitations judgement.' }
+  ]},
+  al_secB: { baseMins: 45, stages: [
+    { name:'Choose & Plan Themes', mins:5, tip:'Define key terms, check the full date range, and jot down 3–4 analytical themes.' },
+    { name:'Write Introduction', mins:5, tip:'Define criteria, show both sides of the debate, and state your nuanced thesis.' },
+    { name:'Write Themes 1 & 2', mins:14, tip:'Deploy precise evidence, weigh counter-arguments, and end each with an interim judgement.' },
+    { name:'Write Themes 3 & 4', mins:14, tip:'Cover the remaining themes across the full date range — avoid chronological storytelling.' },
+    { name:'Conclusion & Check', mins:7, tip:'Pull interim judgements into a decisive final verdict (no new facts), then proofread.' }
+  ]},
+  ig_4m: { baseMins: 6, stages: [
+    { name:'Write 4 Clear Points', mins:5, tip:'Give 4 crisp, specific factual details (names, dates, key terms) — no long intro needed.' },
+    { name:'Quick Check', mins:1, tip:'Check you have 4 distinct, accurate points directly answering the question.' }
+  ]},
+  ig_6m: { baseMins: 10, stages: [
+    { name:'Plan 2 Reasons', mins:1, tip:'Pick 2 distinct, strong reasons with one specific fact each.' },
+    { name:'Explain Reason 1', mins:4, tip:'Write a clear PEEL paragraph explaining HOW/WHY Reason 1 caused the outcome.' },
+    { name:'Explain Reason 2', mins:4, tip:'Write a second developed PEEL paragraph explaining Reason 2 clearly.' },
+    { name:'Quick Check', mins:1, tip:'Check both paragraphs explicitly link back to the wording of the question.' }
+  ]},
+  ig_10m: { baseMins: 18, stages: [
+    { name:'Quick Plan', mins:2, tip:'Note 2 points supporting the statement and 2 challenging it.' },
+    { name:'Side 1 (Agree)', mins:6, tip:'Explain why the named factor mattered using specific dates and examples.' },
+    { name:'Side 2 (Disagree)', mins:6, tip:'Explain alternative factors or counter-arguments with precise examples.' },
+    { name:'Judgement & Check', mins:4, tip:'Write a clear 2–3 sentence verdict weighing which side was more important and why.' }
+  ]},
+  ig_p2_comp: { baseMins: 18, stages: [
+    { name:'Read Sources A & B', mins:4, tip:'Read both sources carefully; highlight 1–2 agreements and 1–2 sharp disagreements.' },
+    { name:'Write Agreements', mins:5, tip:'Pair direct short quotes from A and B to prove where they agree.' },
+    { name:'Write Disagreements', mins:6, tip:'Explain clearly where A and B clash (focus on the big message, not tiny details).' },
+    { name:'Verdict & Check', mins:3, tip:'State clearly "how far" they agree overall and check all source letters.' }
+  ]},
+  ig_p2_msg: { baseMins: 19, stages: [
+    { name:'Study Source C', mins:4, tip:'Inspect every visual detail, label, irony, and the provenance date of Source C.' },
+    { name:'Big Message & Details', mins:8, tip:'State the cartoonist\'s main message in sentence 1, backed by 2–3 specific visual details.' },
+    { name:'Historical Context', mins:5, tip:'Link the cartoon directly to what was happening in that exact month/year.' },
+    { name:'Quick Check', mins:2, tip:'Check you explained the overall message — not just described the picture.' }
+  ]},
+  ig_p2_purp: { baseMins: 19, stages: [
+    { name:'Study Source C', mins:4, tip:'Check who created Source C, when, for whom, and what they wanted the audience to do/think.' },
+    { name:'Purpose & Intended Impact', mins:7, tip:'State the author\'s/publisher\'s clear purpose in sentence 1 (persuade, warn, justify, rally).' },
+    { name:'Source Details & Timing', mins:6, tip:'Back up your purpose using details from the source AND why that exact date mattered.' },
+    { name:'Quick Check', mins:2, tip:'Check you answered WHY it was published — not just what it shows.' }
+  ]},
+  ig_p2_eval: { baseMins: 19, stages: [
+    { name:'Read Source(s) Carefully', mins:4, tip:'Check provenance (Who/When/Why), claims, and any contradictions between sources.' },
+    { name:'Content & Own Knowledge', mins:7, tip:'Test the source\'s claims against your contextual knowledge (supported or contradicted?).' },
+    { name:'Provenance / Surprise Analysis', mins:6, tip:'Explain how audience, purpose, or changing context explains reliability or surprise.' },
+    { name:'Verdict & Check', mins:2, tip:'Finish with a clear direct answer to the command word (useful / surprised / lying).' }
+  ]},
+  ig_p2_all: { baseMins: 28, stages: [
+    { name:'Read & Sort Sources A–F', mins:6, tip:'Group Sources A–F into Supporting vs. Challenging, and pick 1–2 sources to evaluate for reliability.' },
+    { name:'Supporting Sources', mins:8, tip:'Explain which sources support the statement — cite each by letter with a short quote/detail.' },
+    { name:'Challenging Sources', mins:8, tip:'Explain which sources challenge the statement — cite each by letter with a short quote/detail.' },
+    { name:'Reliability (+2m) & Verdict', mins:6, tip:'Evaluate the purpose/reliability of 1–2 key sources to unlock the +2 bonus, then give your final judgement.' }
+  ]},
+  ig_p4a: { baseMins: 23, stages: [
+    { name:'Plan Chronology', mins:2, tip:'Jot down 3 clear chronological stages across the full date range.' },
+    { name:'Stage 1 (Beginning)', mins:6, tip:'Write Stage 1 with exact dates, laws, and key figures.' },
+    { name:'Stage 2 (Development)', mins:6, tip:'Link explicitly from Stage 1 ("Building on this...") and explain how events escalated.' },
+    { name:'Stage 3 (Outcome)', mins:7, tip:'Link to the final stage and explain how the process was completed.' },
+    { name:'Quick Check', mins:2, tip:'Check dates, causal links, and that you stayed focused on "how" rather than "how far".' }
+  ]},
+  ig_p4b: { baseMins: 35, stages: [
+    { name:'Plan 3 Facets', mins:3, tip:'Choose 3 clear themes/facets (including the named factor + alternatives/limits).' },
+    { name:'Write Introduction', mins:4, tip:'State your clear line of argument directly in 2–3 sentences.' },
+    { name:'Write Facet 1 (Named Factor)', mins:8, tip:'Analyse why the named factor was important using precise Germany Depth Study facts.' },
+    { name:'Write Facet 2 (2nd Dimension / Limit)', mins:8, tip:'Develop a second dimension or show the limits of the named factor.' },
+    { name:'Write Facet 3 (Other Factors)', mins:8, tip:'Weigh competing factors cleanly with specific evidence.' },
+    { name:'Conclusion & Check', mins:4, tip:'Weigh how the factors worked together in a decisive verdict, then check dates.' }
+  ]}
+};
+
+let psTimer = { open: false, tplId: null, mult: 1.0, size: 'standard', chime: false, running: false, elapsedSec: 0, lastStageIdx: -1, interval: null };
+
+function getPsTimerPlan(tplId) {
+  const cfg = PS_TIMER_CONFIGS[tplId] || PS_TIMER_CONFIGS.al_secB;
+  let acc = 0;
+  const stages = cfg.stages.map(s => {
+    const durSec = Math.round(s.mins * 60 * psTimer.mult);
+    const st = { name: s.name, tip: s.tip, durSec: durSec, startSec: acc, endSec: acc + durSec };
+    acc += durSec;
+    return st;
+  });
+  return { totalSec: acc, stages: stages };
+}
+function fmtPsClock(sec) {
+  const s = Math.max(0, Math.round(sec));
+  const m = Math.floor(s / 60), r = s % 60;
+  return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+}
+function fmtPsMins(sec) {
+  const m = Math.round((sec / 60) * 2) / 2;
+  return (m % 1 === 0 ? m : m.toFixed(1)) + 'm';
+}
+function playPsChime() {
+  if (!psTimer.chime) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [523.25, 659.25].forEach((freq, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.16);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.16 + 0.35);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + i * 0.16); o.stop(ctx.currentTime + i * 0.16 + 0.36);
+    });
+  } catch (e) {}
+}
+function syncPsTimerForTpl(tplId) {
+  if (psTimer.tplId && psTimer.tplId !== tplId) {
+    stopPsTimerInterval();
+    psTimer.running = false;
+    psTimer.elapsedSec = 0;
+    psTimer.lastStageIdx = -1;
+  }
+  psTimer.tplId = tplId;
+}
+function stopPsTimerInterval() {
+  if (psTimer.interval) { clearInterval(psTimer.interval); psTimer.interval = null; }
+}
+function togglePsTimerOpen() {
+  psTimer.open = !psTimer.open;
+  if (!psTimer.open) { stopPsTimerInterval(); psTimer.running = false; }
+  updatePsTimerDom(false);
+  const btn = document.getElementById('ps-timer-toggle-btn');
+  if (btn) btn.textContent = psTimer.open ? '⏱️ Hide Exam Timer' : '⏱️ Optional Exam Timer';
+}
+function setPsTimerMult(m) {
+  psTimer.mult = m;
+  psTimer.elapsedSec = 0;
+  psTimer.lastStageIdx = -1;
+  psTimer.running = false;
+  stopPsTimerInterval();
+  updatePsTimerDom(false);
+}
+function setPsTimerSize(sz) {
+  psTimer.size = sz;
+  updatePsTimerDom(false);
+}
+function togglePsTimerChime() {
+  psTimer.chime = !psTimer.chime;
+  updatePsTimerDom(false);
+}
+function togglePsTimerRun() {
+  const plan = getPsTimerPlan(psTimer.tplId);
+  if (psTimer.elapsedSec >= plan.totalSec) { psTimer.elapsedSec = 0; psTimer.lastStageIdx = -1; }
+  psTimer.running = !psTimer.running;
+  if (psTimer.running) {
+    stopPsTimerInterval();
+    psTimer.interval = setInterval(() => {
+      if (!document.getElementById('ps-timer-host')) { stopPsTimerInterval(); psTimer.running = false; return; }
+      const pl = getPsTimerPlan(psTimer.tplId);
+      psTimer.elapsedSec++;
+      const curIdx = pl.stages.findIndex(st => psTimer.elapsedSec < st.endSec);
+      const changed = (curIdx !== -1 && psTimer.lastStageIdx !== -1 && curIdx !== psTimer.lastStageIdx);
+      if (curIdx !== -1) psTimer.lastStageIdx = curIdx;
+      if (psTimer.elapsedSec >= pl.totalSec) {
+        psTimer.elapsedSec = pl.totalSec;
+        psTimer.running = false;
+        stopPsTimerInterval();
+        playPsChime();
+        updatePsTimerDom(true);
+        return;
+      }
+      if (changed) playPsChime();
+      updatePsTimerDom(changed);
+    }, 1000);
+  } else {
+    stopPsTimerInterval();
+  }
+  updatePsTimerDom(false);
+}
+function resetPsTimer() {
+  stopPsTimerInterval();
+  psTimer.running = false;
+  psTimer.elapsedSec = 0;
+  psTimer.lastStageIdx = -1;
+  updatePsTimerDom(false);
+}
+function buildPsTimerInnerHtml(tplId, justChanged) {
+  if (!psTimer.open) return '';
+  const plan = getPsTimerPlan(tplId);
+  const rem = Math.max(0, plan.totalSec - psTimer.elapsedSec);
+  const pct = Math.min(100, Math.round((psTimer.elapsedSec / (plan.totalSec || 1)) * 100));
+  const doneAll = (rem === 0);
+  let curIdx = plan.stages.findIndex(st => psTimer.elapsedSec < st.endSec);
+  if (curIdx < 0) curIdx = plan.stages.length - 1;
+  const curStage = plan.stages[curIdx];
+  const stageRem = Math.max(0, curStage.endSec - psTimer.elapsedSec);
+  const nextStage = plan.stages[curIdx + 1] || null;
+  const clkCls = doneAll ? 'pst-over' : (rem <= 180 ? 'pst-warn' : '');
+  const multLbl = psTimer.mult === 1 ? 'Standard' : (psTimer.mult === 1.25 ? '+25%' : '+50%');
+
+  if (psTimer.size === 'discreet') {
+    return `
+      <div class="pst-wrap pst-discreet">
+        <span class="pst-clock ${clkCls}">⏱️ ${fmtPsClock(rem)}</span>
+        <span style="font-size:12px;font-weight:700;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escHtml(curStage.tip)}">${doneAll ? '⏰ Time\'s up!' : escHtml(curStage.name)}</span>
+        <button class="pill-btn" style="padding:3px 8px;font-size:11.5px;" onclick="togglePsTimerRun()">${psTimer.running ? '⏸' : '▶'}</button>
+        <button class="pill-btn" style="padding:3px 8px;font-size:11.5px;" onclick="setPsTimerSize('standard')" title="Expand Timer">⤢</button>
+      </div>`;
+  }
+
+  return `
+    <div class="pst-wrap pst-${psTimer.size}">
+      <div class="pst-ctrl-row">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);">⏱️ Exam Practice Timer (${multLbl} · ${fmtPsMins(plan.totalSec)})</div>
+            <div class="pst-clock ${clkCls}">${fmtPsClock(rem)} <span style="font-size:.48em;font-weight:700;color:var(--text-muted);">remaining</span></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="pill-btn primary" style="padding:5px 12px;font-size:12.5px;" onclick="togglePsTimerRun()">${psTimer.running ? '⏸ Pause' : (psTimer.elapsedSec > 0 && !doneAll ? '▶ Resume' : '▶ Start Timer')}</button>
+            <button class="pill-btn" style="padding:5px 10px;font-size:12.5px;" onclick="resetPsTimer()">↺ Reset</button>
+            <button class="pill-btn" style="padding:5px 9px;font-size:12px;" onclick="togglePsTimerChime()" title="Toggle gentle chime on stage change">${psTimer.chime ? '🔔 Chime On' : '🔕 Silent'}</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="pst-seg" title="Extra Time Allowance">
+            <button class="${psTimer.mult===1?'active':''}" onclick="setPsTimerMult(1)">Standard</button>
+            <button class="${psTimer.mult===1.25?'active':''}" onclick="setPsTimerMult(1.25)">+25%</button>
+            <button class="${psTimer.mult===1.5?'active':''}" onclick="setPsTimerMult(1.5)">+50%</button>
+          </div>
+          <div class="pst-seg" title="Timer Size">
+            <button class="${psTimer.size==='discreet'?'active':''}" onclick="setPsTimerSize('discreet')">Discreet</button>
+            <button class="${psTimer.size==='standard'?'active':''}" onclick="setPsTimerSize('standard')">Standard</button>
+            <button class="${psTimer.size==='prominent'?'active':''}" onclick="setPsTimerSize('prominent')">Prominent</button>
+          </div>
+        </div>
+      </div>
+      <div class="pst-bar-bg"><div class="pst-bar-fill" style="width:${pct}%;"></div></div>
+      <div class="pst-stage-banner ${justChanged ? 'pst-pulse' : ''}">
+        <div>
+          <strong>${doneAll ? '⏰ Time\'s Up!' : ('👉 Suggested Stage (' + (curIdx+1) + '/' + plan.stages.length + '): ' + escHtml(curStage.name))}</strong>
+          <span style="margin-left:6px;color:var(--text-muted);">${doneAll ? 'Put down your pen / stop typing and review your draft before exporting.' : escHtml(curStage.tip)}</span>
+        </div>
+        ${!doneAll ? `<span class="badge" style="font-size:11.5px;white-space:nowrap;">${nextStage ? ('Next: ' + escHtml(nextStage.name) + ' in ' + fmtPsClock(stageRem)) : ('Final stage · ' + fmtPsClock(stageRem) + ' left')}</span>` : ''}
+      </div>
+      ${psTimer.size === 'prominent' ? `
+        <div class="pst-roadmap">
+          ${plan.stages.map((st, i) => `<span class="pst-step-pill ${doneAll || i < curIdx ? 'done' : (i === curIdx ? 'cur' : '')}">${doneAll || i < curIdx ? '✓ ' : (i === curIdx ? '● ' : '')}${escHtml(st.name)} (${fmtPsMins(st.durSec)})</span>`).join('')}
+        </div>` : ''}
+    </div>`;
+}
+function updatePsTimerDom(justChanged) {
+  const host = document.getElementById('ps-timer-host');
+  if (host) host.innerHTML = buildPsTimerInnerHtml(psTimer.tplId, justChanged);
+}
+
 function renderPracticeStudioHtml() {
   const tpls = getPracticeTemplates();
   if (psState.typeIdx >= tpls.length) psState.typeIdx = 0;
@@ -2388,6 +2673,7 @@ function renderPracticeStudioHtml() {
   const hasSubs = Array.isArray(group.subTypes) && group.subTypes.length > 0;
   if (hasSubs && psState.subIdx >= group.subTypes.length) psState.subIdx = 0;
   const tpl = hasSubs ? group.subTypes[psState.subIdx] : group;
+  syncPsTimerForTpl(tpl.id);
   const d = loadPsDraft(tpl.id);
   const allTxt = Object.values(d.fields || {}).join(' ').trim();
   const wc = allTxt ? allTxt.split(/\s+/).length : 0;
@@ -2400,8 +2686,13 @@ function renderPracticeStudioHtml() {
           <h1 style="margin:0 0 4px;font-size:1.48em;">✍️ Practice Writing Studio (Export to Google Classroom)</h1>
           <div style="font-size:.92em;color:var(--text-muted);">Choose a question type, use the reference sentence starters and paragraph scaffold to draft your answer, and export as <strong>.txt</strong> or <strong>.pdf</strong>.</div>
         </div>
-        <span class="badge" id="ps-wc-${tpl.id}" style="font-size:13px;padding:6px 12px;">${wc} words</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button class="pill-btn" id="ps-timer-toggle-btn" style="font-size:12.5px;padding:5px 11px;" onclick="togglePsTimerOpen()">${psTimer.open ? '⏱️ Hide Exam Timer' : '⏱️ Optional Exam Timer'}</button>
+          <span class="badge" id="ps-wc-${tpl.id}" style="font-size:13px;padding:6px 12px;">${wc} words</span>
+        </div>
       </div>
+
+      <div id="ps-timer-host">${buildPsTimerInnerHtml(tpl.id, false)}</div>
 
       <div class="ps-type-bar">
         ${tpls.map((t, i) => `<button class="ps-type-btn ${i===psState.typeIdx?'active':''}" onclick="setPsType(${i})">${t.label}</button>`).join('')}
