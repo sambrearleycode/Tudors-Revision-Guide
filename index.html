@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AQA 2O Democracy & Nazism: Germany (1918–1945) — Revision Companion</title>
+<title>AQA 1C The Tudors: England (1485–1603) — Revision Companion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -152,7 +152,7 @@ body {
 
 /* Dashboard Cards & Rings */
 .hero-card {
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: #fff;
+  background: linear-gradient(135deg, #9f1239 0%, #4338ca 100%); color: #fff;
   border-radius: 18px; padding: 26px 28px; margin-bottom: 22px; box-shadow: var(--shadow);
 }
 .hero-card h1 { margin: 0 0 6px; font-size: 26px; font-weight: 800; line-height: 1.2; }
@@ -566,58 +566,71 @@ body {
 .sa-acc[open] summary::after { content: 'Collapse ▴'; }
 .sa-acc-body { padding: 14px 16px; border-top: 1px solid var(--border); }
 
-/* AQA 2O Germany Interactive 5-Overlay WWII, Home Front, Opposition & Holocaust Atlas */
-.gww2-stage-bar { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin:14px 0 12px; }
-@media (max-width:720px) { .gww2-stage-bar { grid-template-columns:repeat(2, 1fr); } }
-.gww2-s-btn {
+/* Interactive Tudor Europe Map Styles */
+:root { --eu-sea: #dbeafe; --eu-sea-txt: #1e3a8a; }
+[data-theme="dark"] { --eu-sea: #0f2942; --eu-sea-txt: #93c5fd; }
+[data-theme="cream"] { --eu-sea: #e6eef5; }
+.eu-monarch-bar { display:grid; grid-template-columns:repeat(5, 1fr); gap:7px; margin:14px 0 12px; }
+@media (max-width:740px) { .eu-monarch-bar { grid-template-columns:repeat(2, 1fr); } }
+.eu-m-btn {
   border:1.5px solid var(--border); background:var(--surface-2); color:var(--text);
   border-radius:11px; padding:9px 8px; cursor:pointer; font-family:inherit;
   display:flex; flex-direction:column; align-items:center; gap:2px; transition:all .15s;
 }
-.gww2-s-btn strong { font-size:13px; }
-.gww2-s-btn span { font-size:11px; opacity:.82; text-align:center; }
-.gww2-s-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:var(--shadow); }
-.gww2-toggles { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:10px 0 8px; }
-.gww2-t-chip {
-  border:1.5px solid var(--border); background:var(--surface); font-family:inherit;
-  font-size:12px; font-weight:800; padding:6px 11px; border-radius:999px; cursor:pointer; transition:all .12s;
+.eu-m-btn strong { font-size:13px; }
+.eu-m-btn span { font-size:11px; opacity:.8; }
+.eu-m-btn:hover { border-color:var(--accent); }
+.eu-m-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:0 3px 10px rgba(0,0,0,.14); }
+.eu-dynastic-banner {
+  background:var(--accent-soft); border-left:4px solid var(--accent);
+  border-radius:9px; padding:10px 14px; font-size:.9em; line-height:1.45;
 }
-.gww2-presets { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:4px; }
-.content.wide-view { max-width:100%; padding:20px 24px 80px; }
-.gww2-layout { display:grid; grid-template-columns:1fr; gap:16px; align-items:start; }
-.gww2-below-grid { display:grid; grid-template-columns:1.45fr 1fr; gap:18px; align-items:start; }
-@media (max-width:960px) { .gww2-below-grid { grid-template-columns:1fr; } }
-.gww2-svg-wrap { max-width:1280px; margin:0 auto; }
-.gww2-svg-wrap svg { width:100%; height:auto; display:block; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,.12); }
-.gww2-pin { cursor:pointer; }
-.gww2-pin circle { transition:r .14s, filter .14s; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
-.gww2-pin:hover circle { filter:drop-shadow(0 3px 7px rgba(0,0,0,.7)) brightness(1.12); }
-.gww2-node-list { display:grid; gap:6px; margin-top:8px; max-height:360px; overflow-y:auto; padding-right:4px; }
-.gww2-n-row {
-  text-align:left; width:100%; border:1.5px solid var(--border); background:var(--surface-2);
-  color:var(--text); font-family:inherit; font-size:12.5px; padding:8px 10px; border-radius:9px;
-  cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px;
+.eu-layout { display:grid; grid-template-columns:1.12fr 1fr; gap:16px; align-items:start; }
+@media (max-width:960px) { .eu-layout { grid-template-columns:1fr; } }
+.eu-svg-wrap svg { width:100%; max-width:520px; margin:0 auto; height:auto; display:block; }
+.eu-pin { cursor:pointer; }
+.eu-pin circle { transition:r .15s, filter .15s; filter:drop-shadow(0 3px 5px rgba(0,0,0,.45)); }
+.eu-pin:hover circle { filter:drop-shadow(0 4px 8px rgba(0,0,0,.65)) brightness(1.12); }
+.eu-legend { display:flex; flex-wrap:wrap; gap:10px; font-size:11.5px; color:var(--text-muted); margin-top:10px; }
+.eu-legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:middle; }
+.eu-quick-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+.eu-c-pill {
+  border:1px solid var(--border); background:var(--surface-2); color:var(--text);
+  font-family:inherit; font-size:12px; font-weight:700; padding:5px 10px; border-radius:999px; cursor:pointer;
 }
-.gww2-n-row.active { background:var(--surface); border-color:var(--accent); font-weight:700; box-shadow:var(--shadow); }
-.gww2-badge { display:inline-block; font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; color:#fff; }
-.gww2-hist-box { background:var(--accent-soft); border-left:4px solid var(--accent); border-radius:9px; padding:10px 13px; font-size:.9em; margin-bottom:10px; }
-.gww2-exam-box { background:var(--surface-2); border-left:4px solid #059669; border-radius:9px; padding:10px 13px; font-size:.9em; }
-.gww2-cta {
+.eu-c-pill.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+.eu-badge { display:inline-block; font-size:11.5px; font-weight:800; padding:4px 10px; border-radius:999px; text-transform:uppercase; letter-spacing:.04em; }
+.eu-sec { margin-bottom:14px; }
+.eu-sec h4 { margin:0 0 5px; font-size:.98em; color:var(--accent); }
+.eu-sec li { margin-bottom:5px; font-size:.93em; }
+.eu-cc-box { background:var(--surface-2); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:10px; padding:11px 14px; font-size:.91em; }
+.eu-compare-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px 22px; margin-top:16px; box-shadow:var(--shadow); }
+.eu-compare-grid { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; }
+@media (max-width:960px) { .eu-compare-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media (max-width:540px) { .eu-compare-grid { grid-template-columns:1fr; } }
+.eu-cmp-col {
+  background:var(--surface-2); border:1.5px solid var(--border); border-radius:11px;
+  padding:11px 12px; cursor:pointer; transition:border-color .15s;
+}
+.eu-cmp-col.active { border-color:var(--accent); background:var(--surface); box-shadow:var(--shadow); }
+.fp-map-cta {
   display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
   background:var(--accent-soft); border:1.5px solid var(--accent); border-radius:12px;
   padding:12px 16px; margin:0 0 18px;
 }
-.gww2-hol-chain {
-  background:var(--surface); border:1.5px solid #991b1b; border-radius:14px;
-  padding:16px 18px; margin-top:16px; box-shadow:var(--shadow);
+.fp-hub-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+.fp-hub-tab {
+  border:1.5px solid var(--border); background:var(--surface); color:var(--text-muted);
+  font-family:inherit; font-size:14px; font-weight:800; padding:11px 14px; border-radius:12px; cursor:pointer;
 }
-.gww2-hol-grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; margin-top:10px; }
-@media (max-width:860px) { .gww2-hol-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-@media (max-width:520px) { .gww2-hol-grid { grid-template-columns:1fr; } }
-.gww2-hol-col {
-  background:var(--surface-2); border:1px solid var(--border); border-top:3px solid #991b1b;
-  border-radius:10px; padding:10px 12px; font-size:12.5px; cursor:pointer;
+.fp-hub-tab.active { background:var(--accent); color:#fff; border-color:var(--accent); box-shadow:var(--shadow); }
+.fp-chip {
+  border:1.5px solid var(--border); background:var(--surface); font-family:inherit;
+  font-size:12px; font-weight:800; padding:5px 11px; border-radius:999px; cursor:pointer; transition:all .12s;
 }
+.fp-node { cursor:pointer; }
+.fp-node circle { transition:r .12s; filter:drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+.fp-node:hover circle { r:7.5; }
 
 </style>
 </head>
@@ -632,8 +645,8 @@ body {
 
 <aside class="sidebar" id="sidebar">
   <div class="sidebar-header">
-    <div class="brand-badge">Fine Arts College · AQA 7042/2O</div>
-    <h2 class="sidebar-title">Democracy &amp; Nazism<br>Germany 1918–1945</h2>
+    <div class="brand-badge">Fine Arts College · AQA 7042/1C</div>
+    <h2 class="sidebar-title">The Tudors<br>England 1485–1603</h2>
     <div class="yr-toggle" id="yrToggle">
       <button class="yr-btn active" data-yr="ALL">All</button>
       <button class="yr-btn" data-yr="Y12">Year 12</button>
@@ -705,11 +718,11 @@ body {
   </div>
 </div>
 
-<script src="germany_data.js?v=202612"></script>
+<script src="tudors_data.js?v=202612"></script>
 <script>
 const APP_DATA = window.APP_DATA;
 
-const STORE_KEY = 'fac_aqa2o_germany_v1';
+const STORE_KEY = 'fac_aqa1c_tudors_v1';
 let state = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
 state.rag = state.rag || {};
 state.quizScores = state.quizScores || {};
@@ -764,8 +777,9 @@ function renderNav() {
   const hubs = [
     { type:'dashboard', icon:'📊', label:'Revision Dashboard' },
     { type:'progress', icon:'🏆', label:'Progress, Timer & Trophies' },
-    { type:'timeline', icon:'🗓️', label:'Master Timeline (1918–1945)' },
-    { type:'ww2atlas', icon:'🗺️', label:'WWII & Holocaust Atlas (1939–45)' },
+    { type:'timeline', icon:'🗓️', label:'Master Timeline (1485–1603)' },
+    { type:'europemap', icon:'🗺️', label:'Europe Map & Relations Graph' },
+    { type:'breadth', icon:'🧭', label:'Breadth Matrices (1485–1603)' },
     { type:'historiography', icon:'📚', label:'A* Historiography Hub' },
     ...(Array.isArray(APP_DATA.glossaryItems) && APP_DATA.glossaryItems.length ? [{ type:'glossary', icon:'📖', label:'Glossary & Vocab Cards' }] : []),
     ...(Array.isArray(APP_DATA.additionalResources) && APP_DATA.additionalResources.length ? [{ type:'resources', icon:'🎬', label:'Additional Resources & Log' }] : []),
@@ -809,14 +823,13 @@ function renderDashboard(ragOnly = 'ALL') {
   const filtered = ragOnly === 'NEED' ? subs.filter(s => state.rag[s.id] !== 'green') : subs;
 
   let html = `
-    <div class="hero-card">
-      <h1>AQA 2O Democracy &amp; Nazism: Germany (1918–1945)</h1>
-      <p>Interactive 2026–2027 Revision Companion · Full A* content, sub-topic quizzes, flashcards, verified 2017–2025 past questions &amp; dyslexia-friendly controls.</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <div class="hero-card" style="text-align:center;">
+      <h1 style="margin-bottom:16px;">AQA 1C The Tudors: England (1485–1603)</h1>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
         <button class="pill-btn" style="background:#fff;color:#4f46e5;border:none;font-weight:700;" onclick="openSubtopic('${subs[0]?subs[0].id:'1A'}')">Start Revising →</button>
         ${Array.isArray(APP_DATA.glossaryItems) && APP_DATA.glossaryItems.length ? `<button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('glossary')">📖 Glossary &amp; Vocab Cards</button>` : ''}
         ${Array.isArray(APP_DATA.additionalResources) && APP_DATA.additionalResources.length ? `<button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('resources')">🎬 Additional Resources</button>` : ''}
-        <button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('ww2atlas')">🗺️ WWII &amp; Holocaust Atlas</button>
+        <button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('europemap')">🗺️ Europe Map &amp; Graph</button>
         <button class="pill-btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);" onclick="openView('exams')">🎯 Exam Skills &amp; Past Papers</button>
       </div>
     </div>
@@ -1159,7 +1172,8 @@ function openView(type) {
   if (type === 'dashboard') renderDashboard();
   else if (type === 'progress') renderProgress();
   else if (type === 'timeline') renderTimeline();
-  else if (type === 'ww2atlas') renderGermanyWw2Atlas();
+  else if (type === 'europemap') renderEuropeMap();
+  else if (type === 'breadth') renderBreadth();
   else if (type === 'historiography') renderHistoriography();
   else if (type === 'glossary') renderGlossary();
   else if (type === 'resources') renderResources();
@@ -1168,27 +1182,405 @@ function openView(type) {
 }
 
 function renderTimeline() {
-  document.getElementById('crumb').textContent = 'Master Timeline (1918–1945)';
+  document.getElementById('crumb').textContent = 'Master Timeline (1485–1603)';
   document.getElementById('app').innerHTML = `
     <div class="prose-card" id="ttsTarget">
       <h1 style="margin-top:0;">Master Chronological Timeline (1918–1945)</h1>
-      <h3>Year 12: Weimar Republic &amp; Nazi Seizure of Power (1918–1934)</h3>
+      <h3>Year 12: Henry VII &amp; Henry VIII (1485–1547)</h3>
       ${APP_DATA.timelineY12}
       <hr style="border:none;border-top:1px solid var(--border);margin:26px 0;">
-      <h3>Year 13: The Third Reich &amp; World War II (1933–1945)</h3>
+      <h3>Year 13: Mid-Tudors &amp; Elizabeth I (1547–1603)</h3>
       ${APP_DATA.timelineY13}
     </div>`;
+}
+
+/* Interactive 5-Monarch Tudor Europe Foreign Policy Map & Line Graph Hub (1485–1603) */
+let mapState = { tab: 'map', monarch: 'h7', country: 'france', compareAll: false };
+
+function openEuropeMap(monarchId, countryId, tab) {
+  if (monarchId) { mapState.monarch = monarchId; if (typeof graphState !== 'undefined') graphState.reign = monarchId; }
+  if (countryId) mapState.country = countryId;
+  if (tab) mapState.tab = tab;
+  openView('europemap');
+}
+function setEuropeHubTab(t) {
+  mapState.tab = t;
+  renderEuropeHub();
+}
+function setMapMonarch(m) {
+  mapState.monarch = m;
+  if (typeof graphState !== 'undefined') graphState.reign = m;
+  renderEuropeHub();
+}
+function setMapCountry(c) {
+  mapState.country = c;
+  renderEuropeHub();
+}
+function toggleMapCompare() {
+  mapState.compareAll = !mapState.compareAll;
+  renderEuropeHub();
+}
+function renderEuropeMap() { renderEuropeHub(); }
+function renderEuropeHub() {
+  document.getElementById('crumb').textContent = mapState.tab === 'graph'
+    ? 'Foreign Relations Line Graph (1485–1603)'
+    : 'Interactive Europe Foreign Policy Map (1485–1603)';
+  const tabsHtml = `<div class="fp-hub-tabs">
+    <button class="fp-hub-tab ${mapState.tab==='map'?'active':''}" onclick="setEuropeHubTab('map')">🗺️ Interactive Europe Map</button>
+    <button class="fp-hub-tab ${mapState.tab==='graph'?'active':''}" onclick="setEuropeHubTab('graph')">📈 Foreign Relations Line Graph</button>
+  </div>`;
+  if (mapState.tab === 'graph') {
+    document.getElementById('app').innerHTML = tabsHtml + renderForeignGraphHtml();
+    return;
+  }
+  renderEuropeMapInner(tabsHtml);
+}
+
+function renderEuropeMapInner(tabsHtml) {
+  const M = APP_DATA.europeMap;
+  if (!M) { document.getElementById('app').innerHTML = '<div class="prose-card">Map data loading...</div>'; return; }
+  const order = ['h7','h8','e6','m1','e1'];
+  const cur = M[mapState.monarch] || M.h7;
+  const cKeys = ['england','ireland','scotland','brittany','france','burgundy','spain','hre','papacy'];
+  const selKey = cur.countries[mapState.country] ? mapState.country : 'france';
+  const sel = cur.countries[selKey];
+
+  const mapFiles = {
+    h7: { file: 'images/map_h7_1485.jpg', label: 'Europe in 1485 (Henry VII)' },
+    h8: { file: 'images/map_h8_1520.jpg', label: 'Europe in 1520 (Henry VIII & Charles V)' },
+    e6: { file: 'images/map_e6_1550.jpg', label: 'Europe in 1550 (Edward VI)' },
+    m1: { file: 'images/map_m1_1556.jpg', label: 'Europe in 1556–58 (Mary I & Habsburg Split)' },
+    e1: { file: 'images/map_e1_1588.jpg', label: 'Europe in 1588 (Elizabeth I & Dutch Revolt)' }
+  };
+  const mf = mapFiles[cur.id] || mapFiles.h7;
+
+  // Pixel-locked numbered markers (1-9) matching Sam's 1485 pin aesthetic (viewBox 0 0 600 800)
+  const pins = [
+    { num: 1, key: 'england',  x: 244, y: 298 },
+    { num: 2, key: 'brittany', x: 202, y: 410 },
+    { num: 3, key: 'france',   x: 298, y: 486 },
+    { num: 4, key: 'ireland',  x: 138, y: 266 },
+    { num: 5, key: 'spain',    x: 162, y: 626 },
+    { num: 6, key: 'scotland', x: 214, y: 158 },
+    { num: 7, key: 'burgundy', x: 344, y: 342 },
+    { num: 8, key: 'hre',      x: 468, y: 368 },
+    { num: 9, key: 'papacy',   x: 480, y: 556 }
+  ];
+
+  const pinSvg = pins.map(p => {
+    const active = (p.key === selKey);
+    const cObj = cur.countries[p.key];
+    const fill = active ? '#9f1239' : '#1c1917';
+    const stroke = active ? '#ffffff' : '#f3d27a';
+    const r = active ? 22 : 18.5;
+    return `<g class="eu-pin ${active?'selected':''}" onclick="setMapCountry('${p.key}')">
+      <title>${p.num}. ${cObj ? cObj.name : p.key}</title>
+      <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${active?3.5:2.8}"/>
+      <text x="${p.x}" y="${p.y+6}" text-anchor="middle" fill="#ffffff" font-size="${active?17:15.5}" font-weight="800">${p.num}</text>
+    </g>`;
+  }).join('');
+
+  const statusColors = {
+    home:     { bg:'#ffe4e6', fg:'#9f1239' },
+    ally:     { bg:'#d1fae5', fg:'#047857' },
+    rival:    { bg:'#fee2e2', fg:'#b91c1c' },
+    shifting: { bg:'#fef3c7', fg:'#b45309' },
+    union:    { bg:'#ffedd5', fg:'#9a3412' },
+    absorbed: { bg:'#e2e8f0', fg:'#334155' }
+  };
+  const sc = statusColors[sel.status] || statusColors.shifting;
+
+  const compareHtml = mapState.compareAll ? `
+    <div class="eu-compare-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <h3 style="margin:0;">🔄 1485–1603 Change &amp; Continuity: ${sel.name.split('(')[0].trim()} Across All 5 Tudor Reigns</h3>
+        <button class="pill-btn" onclick="toggleMapCompare()">Hide Comparison ✕</button>
+      </div>
+      <div class="eu-compare-grid">
+        ${order.map(mid => {
+          const rm = M[mid];
+          const rc = rm.countries[selKey];
+          const rsc = statusColors[rc.status] || statusColors.shifting;
+          return `<div class="eu-cmp-col ${mid===mapState.monarch?'active':''}" onclick="setMapMonarch('${mid}')">
+            <div style="font-weight:800;font-size:13px;color:var(--accent);">${rm.name} (${rm.years})</div>
+            <div style="margin:4px 0 6px;"><span class="eu-badge" style="background:${rsc.bg};color:${rsc.fg};">${rc.statusLabel}</span></div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;"><strong>Ruler:</strong> ${rc.ruler}</div>
+            <div style="font-size:12.5px;line-height:1.45;">${rc.changeContinuity}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>` : '';
+
+  document.getElementById('app').innerHTML = tabsHtml + `
+    <div class="prose-card" style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+        <div>
+          <span class="badge" style="margin-bottom:6px;">AQA 7042/1C · Breadth Study Foreign Policy</span>
+          <h1 style="margin:0 0 6px;font-size:1.5em;">Interactive Map of Tudor Europe (1485–1603)</h1>
+          <p style="margin:0;color:var(--text-muted);font-size:.94em;">Switch monarchs to watch European borders and dynastic unions shift (including Brittany's absorption, Burgundy passing from Habsburg HRE to Spain, and the Dutch Revolt), then click any power for A* analysis.</p>
+        </div>
+      </div>
+
+      <div class="eu-monarch-bar">
+        ${order.map(mid => `<button class="eu-m-btn ${mid===mapState.monarch?'active':''}" onclick="setMapMonarch('${mid}')"><strong>${M[mid].name}</strong><span>${M[mid].years}</span></button>`).join('')}
+      </div>
+
+      <div class="eu-dynastic-banner">
+        <strong>👑 ${cur.name} (${cur.years}):</strong> ${cur.dynasticBanner}
+      </div>
+      <p style="margin:8px 0 0;font-size:.93em;color:var(--text);">${cur.overview}</p>
+    </div>
+
+    <div class="eu-layout">
+      <div class="prose-card" style="padding:14px;">
+        <div class="eu-svg-wrap">
+          <svg viewBox="0 0 600 800" xmlns="http://www.w3.org/2000/svg" style="border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.1);">
+            <image href="${mf.file}" x="0" y="0" width="600" height="800" preserveAspectRatio="xMidYMid slice"/>
+            ${pinSvg}
+          </svg>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:12px;color:var(--text-muted);">
+          <span>Select any numbered marker (1–9) — or choose a realm below.</span>
+          <button class="pill-btn" style="font-size:11.5px;padding:4px 10px;" onclick="openLightbox('${mf.file}','${mf.label}')">🔍 Zoom Full Map</button>
+        </div>
+
+        <div class="eu-quick-pills">
+          ${pins.map(p => `<button class="eu-c-pill ${p.key===selKey?'active':''}" onclick="setMapCountry('${p.key}')"><strong>${p.num}.</strong> ${cur.countries[p.key].name.split('(')[0].trim()}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="prose-card" id="ttsTarget">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <span class="eu-badge" style="background:${sc.bg};color:${sc.fg};">${sel.statusLabel}</span>
+          <button class="pill-btn ${mapState.compareAll?'primary':''}" onclick="toggleMapCompare()">🔄 Compare All 5 Reigns</button>
+        </div>
+        <h2 style="margin:0 0 4px;">${sel.name}</h2>
+        <div style="font-size:.9em;color:var(--text-muted);margin-bottom:14px;"><strong>Ruler(s):</strong> ${sel.ruler}</div>
+
+        <div class="eu-sec">
+          <h4>🏛️ Nature &amp; Power (${cur.years.split('–')[0]})</h4>
+          <p style="margin:0;">${sel.nature}</p>
+        </div>
+
+        <div class="eu-sec">
+          <h4>⚔️ Relationship with England (${cur.name})</h4>
+          <ul style="margin:0;padding-left:1.3em;">${sel.relationship.map(x => `<li>${x}</li>`).join('')}</ul>
+        </div>
+
+        <div class="eu-sec">
+          <h4>🕸️ European Interrelationships</h4>
+          <p style="margin:0;">${sel.interrelationships}</p>
+        </div>
+
+        <div class="eu-cc-box">
+          <strong>🎓 AQA 1C Change &amp; Continuity Takeaway:</strong> ${sel.changeContinuity}
+        </div>
+      </div>
+    </div>
+
+    ${compareHtml}
+  `;
+}
+
+
+/* Interactive Foreign Relations Warmth–Hostility Line Graph (1485–1603) */
+let graphState = {
+  reign: 'h7',
+  activePowers: { france: true, spain: true, scotland: false, burgundy: true, hre: false, papacy: false },
+  selectedNode: null // { powerId, idx, reignId }
+};
+
+function setGraphReign(r) {
+  graphState.reign = r;
+  graphState.selectedNode = null;
+  if (r !== 'all') mapState.monarch = r;
+  renderEuropeHub();
+}
+function toggleGraphPower(pid) {
+  graphState.activePowers[pid] = !graphState.activePowers[pid];
+  renderEuropeHub();
+}
+function setGraphPreset(preset) {
+  const all = ['france','spain','scotland','burgundy','hre','papacy'];
+  all.forEach(p => graphState.activePowers[p] = false);
+  if (preset === 'all') all.forEach(p => graphState.activePowers[p] = true);
+  else if (preset === 'fs') { graphState.activePowers.france = true; graphState.activePowers.spain = true; }
+  else if (preset === 'tri') { graphState.activePowers.france = true; graphState.activePowers.spain = true; graphState.activePowers.burgundy = true; }
+  else if (preset === 'rel') { graphState.activePowers.papacy = true; graphState.activePowers.spain = true; graphState.activePowers.scotland = true; }
+  renderEuropeHub();
+}
+function selectGraphNode(pid, idx, rid) {
+  graphState.selectedNode = { powerId: pid, idx: idx, reignId: rid };
+  renderEuropeHub();
+}
+
+function renderForeignGraphHtml() {
+  const G = APP_DATA.fpGraph;
+  if (!G) return '<div class="prose-card">Graph data loading...</div>';
+  const rOrder = ['h7','h8','e6','m1','e1'];
+  const isAll = (graphState.reign === 'all');
+  const minY = isAll ? 1485 : G.reigns[graphState.reign].start;
+  const maxY = isAll ? 1603 : G.reigns[graphState.reign].end;
+  const span = Math.max(1, maxY - minY);
+
+  const W = 780, H = 400;
+  const padL = 132, padR = 24, padT = 26, padB = 46;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const xOf = (yr) => padL + ((yr - minY) / span) * plotW;
+  const yOf = (sc) => padT + ((4 - sc) / 8) * plotH;
+
+  // Horizontal grid lines (+4 to -4)
+  let gridSvg = '';
+  for (let sc = 4; sc >= -4; sc--) {
+    const y = yOf(sc);
+    const isZero = (sc === 0);
+    const stroke = isZero ? 'var(--text-muted)' : 'var(--border)';
+    const dash = isZero ? '' : '3,3';
+    const lblColor = sc >= 3 ? '#047857' : (sc <= -3 ? '#dc2626' : 'var(--text-muted)');
+    gridSvg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="${stroke}" stroke-width="${isZero?1.6:1}" stroke-dasharray="${dash}"/>`;
+    gridSvg += `<text x="${padL-8}" y="${y+3.5}" text-anchor="end" fill="${lblColor}" font-size="9.5" font-weight="${isZero||Math.abs(sc)===4?'800':'600'}">${sc>0?'+'+sc:sc} · ${G.scaleLabels[String(sc)]}</text>`;
+  }
+
+  // Soft background zones (Alliance top, War bottom)
+  const zonesSvg = `
+    <rect x="${padL}" y="${padT}" width="${plotW}" height="${yOf(2)-padT}" fill="rgba(16,185,129,.07)"/>
+    <rect x="${padL}" y="${yOf(-2)}" width="${plotW}" height="${yOf(-4)-yOf(-2)}" fill="rgba(239,68,68,.07)"/>`;
+
+  // Reign boundary lines when viewing All Tudors (1485-1603)
+  let xTicksSvg = '';
+  if (isAll) {
+    const bounds = [{y:1485,l:'H7 (1485)'},{y:1509,l:'H8 (1509)'},{y:1547,l:'E6 (1547)'},{y:1553,l:'M1 (1553)'},{y:1558,l:'E1 (1558)'},{y:1603,l:'1603'}];
+    bounds.forEach((b, i) => {
+      const x = xOf(b.y);
+      xTicksSvg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="var(--border)" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+      xTicksSvg += `<text x="${x}" y="${H-padB+16}" text-anchor="${i===0?'start':(i===bounds.length-1?'end':'middle')}" fill="var(--text-muted)" font-size="9.5" font-weight="700">${b.l}</text>`;
+    });
+  } else {
+    const step = span <= 8 ? 1 : (span <= 25 ? 4 : 5);
+    for (let yr = minY; yr <= maxY; yr += step) {
+      const x = xOf(yr);
+      xTicksSvg += `<line x1="${x}" y1="${H-padB}" x2="${x}" y2="${H-padB+5}" stroke="var(--text-muted)" stroke-width="1.2"/>`;
+      xTicksSvg += `<text x="${x}" y="${H-padB+18}" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-weight="700">${yr}</text>`;
+    }
+    if ((maxY - minY) % step !== 0) {
+      const x = xOf(maxY);
+      xTicksSvg += `<text x="${x}" y="${H-padB+18}" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-weight="700">${maxY}</text>`;
+    }
+  }
+
+  // Build polylines & clickable inflection nodes for each active power
+  let linesSvg = '', nodesSvg = '';
+  let defaultNode = null;
+  G.powers.forEach(pw => {
+    if (!graphState.activePowers[pw.id]) return;
+    let pts = [];
+    if (isAll) {
+      rOrder.forEach(rid => {
+        (G.reigns[rid].series[pw.id] || []).forEach((pt, idx) => pts.push({ ...pt, _rid: rid, _idx: idx }));
+      });
+    } else {
+      (G.reigns[graphState.reign].series[pw.id] || []).forEach((pt, idx) => pts.push({ ...pt, _rid: graphState.reign, _idx: idx }));
+    }
+    if (!pts.length) return;
+    const poly = pts.map(p => `${xOf(p.year).toFixed(1)},${yOf(p.score).toFixed(1)}`).join(' ');
+    linesSvg += `<polyline points="${poly}" fill="none" stroke="${pw.color}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.92"/>`;
+    pts.forEach(p => {
+      const cx = xOf(p.year).toFixed(1), cy = yOf(p.score).toFixed(1);
+      const sel = graphState.selectedNode && graphState.selectedNode.powerId === pw.id && graphState.selectedNode.reignId === p._rid && graphState.selectedNode.idx === p._idx;
+      if (!defaultNode) defaultNode = { powerId: pw.id, idx: p._idx, reignId: p._rid, pt: p, pw };
+      nodesSvg += `<g class="fp-node ${sel?'selected':''}" onclick="selectGraphNode('${pw.id}',${p._idx},'${p._rid}')">
+        <title>${pw.name} (${p.dateLabel}): ${p.title} [${p.score>0?'+'+p.score:p.score}]</title>
+        <circle cx="${cx}" cy="${cy}" r="${sel?8:5.5}" fill="${sel?'#0f172a':pw.color}" stroke="#ffffff" stroke-width="${sel?2.8:2}"/>
+      </g>`;
+    });
+  });
+
+  // Resolve selected node details
+  let activeInfo = null;
+  if (graphState.selectedNode) {
+    const sn = graphState.selectedNode;
+    const pw = G.powers.find(x => x.id === sn.powerId);
+    const pt = G.reigns[sn.reignId] && G.reigns[sn.reignId].series[sn.powerId] && G.reigns[sn.reignId].series[sn.powerId][sn.idx];
+    if (pw && pt) activeInfo = { pw, pt, reignName: G.reigns[sn.reignId].name };
+  } else if (defaultNode) {
+    activeInfo = { pw: defaultNode.pw, pt: defaultNode.pt, reignName: G.reigns[defaultNode.reignId].name };
+  }
+
+  const hingeCard = activeInfo ? `
+    <div class="prose-card" style="border-left:5px solid ${activeInfo.pw.color};margin-top:14px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="eu-badge" style="background:${activeInfo.pw.color};color:#fff;">${activeInfo.pw.name}</span>
+          <span class="badge">${activeInfo.reignName} · ${activeInfo.pt.dateLabel}</span>
+        </div>
+        <span class="eu-badge" style="background:${activeInfo.pt.score>=2?'#d1fae5':(activeInfo.pt.score<=-2?'#fee2e2':'#fef3c7')};color:${activeInfo.pt.score>=2?'#047857':(activeInfo.pt.score<=-2?'#b91c1c':'#b45309')};">
+          Warmth Rating: ${activeInfo.pt.score>0?'+'+activeInfo.pt.score:activeInfo.pt.score} (${G.scaleLabels[String(activeInfo.pt.score)]})
+        </span>
+      </div>
+      <h3 style="margin:4px 0 8px;">📌 Hinge Event: ${activeInfo.pt.title}</h3>
+      <p style="margin:0 0 10px;">${activeInfo.pt.detail}</p>
+      <div class="eu-cc-box"><strong>🕸️ Ripple Effect on Wider Europe:</strong> ${activeInfo.pt.ripple}</div>
+    </div>` : '<div class="prose-card" style="margin-top:14px;">Toggle at least one foreign power above, then click any node on the graph to inspect the turning point.</div>';
+
+  return `
+    <div class="prose-card" style="margin-bottom:14px;">
+      <span class="badge" style="margin-bottom:6px;">AQA 7042/1C · Foreign Policy Turning Points</span>
+      <h1 style="margin:0 0 6px;font-size:1.5em;">Tudor Foreign Relations Over Time (Warmth–Hostility Graph)</h1>
+      <p style="margin:0;color:var(--text-muted);font-size:.93em;">Overlay two or more countries to see how rivalries and alliances shifted inversely across each reign—then <strong>click any node</strong> to inspect the hinge event and its ripple effect.</p>
+
+      <div class="eu-monarch-bar" style="grid-template-columns:repeat(6, 1fr);">
+        ${rOrder.map(rid => `<button class="eu-m-btn ${graphState.reign===rid?'active':''}" onclick="setGraphReign('${rid}')"><strong>${G.reigns[rid].name}</strong><span>${G.reigns[rid].start}–${G.reigns[rid].end}</span></button>`).join('')}
+        <button class="eu-m-btn ${isAll?'active':''}" onclick="setGraphReign('all')"><strong>All Tudors</strong><span>1485–1603</span></button>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;">
+        <span style="font-size:12px;font-weight:800;color:var(--text-muted);margin-right:4px;">OVERLAY POWERS:</span>
+        ${G.powers.map(pw => {
+          const on = !!graphState.activePowers[pw.id];
+          return `<button class="fp-chip ${on?'on':''}" style="${on?`background:${pw.color};border-color:${pw.color};color:#fff;`:`border-color:${pw.color};color:${pw.color};`}" onclick="toggleGraphPower('${pw.id}')">${on?'✓ ':''}${pw.name}</button>`;
+        }).join('')}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+        <button class="pill-btn" style="font-size:11.5px;padding:4px 10px;" onclick="setGraphPreset('fs')">Quick: France vs. Spain</button>
+        <button class="pill-btn" style="font-size:11.5px;padding:4px 10px;" onclick="setGraphPreset('tri')">Quick: France, Spain &amp; Burgundy</button>
+        <button class="pill-btn" style="font-size:11.5px;padding:4px 10px;" onclick="setGraphPreset('rel')">Quick: Papacy, Spain &amp; Scotland</button>
+        <button class="pill-btn" style="font-size:11.5px;padding:4px 10px;" onclick="setGraphPreset('all')">Show All 6</button>
+      </div>
+    </div>
+
+    <div class="prose-card" style="padding:16px;">
+      <div style="overflow-x:auto;">
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:620px;height:auto;display:block;" xmlns="http://www.w3.org/2000/svg">
+          ${zonesSvg}
+          ${gridSvg}
+          ${xTicksSvg}
+          ${linesSvg}
+          ${nodesSvg}
+          <text x="${(padL+W-padR)/2}" y="${H-6}" text-anchor="middle" fill="var(--text-muted)" font-size="10.5" font-weight="700">Click any coloured node to inspect the hinge event below</text>
+        </svg>
+      </div>
+    </div>
+
+    ${hingeCard}
+  `;
+}
+
+
+function renderBreadth() {
+  document.getElementById('crumb').textContent = 'Cross-Reign Breadth Matrices (1485–1603)';
+  document.getElementById('app').innerHTML = `<div class="prose-card" id="ttsTarget"><h1 style="margin-top:0;">Cross-Reign Breadth Synthesis Matrices (1485–1603)</h1>${APP_DATA.breadthMatrices}</div>`;
 }
 
 function renderHistoriography() {
   document.getElementById('crumb').textContent = 'A* Historiography Hub';
   document.getElementById('app').innerHTML = `
     <div class="prose-card" id="ttsTarget">
-      <h1 style="margin-top:0;">A* Historiography &amp; Key Debates (1918–1945)</h1>
-      <h3>Part 1: Debates on Weimar &amp; the Rise of Nazism (1918–1934)</h3>
+      <h1 style="margin-top:0;">A* Historiography &amp; Key Debates (1485–1603)</h1>
+      <h3>Part 1: Debates on Henry VII &amp; Henry VIII (1485–1547)</h3>
       ${APP_DATA.historiographyY12}
       <hr style="border:none;border-top:1px solid var(--border);margin:26px 0;">
-      <h3>Part 2: Debates on the Third Reich &amp; Holocaust (1933–1945)</h3>
+      <h3>Part 2: Debates on Mid-Tudors &amp; Elizabeth I (1547–1603)</h3>
       ${APP_DATA.historiographyY13}
     </div>`;
 }
@@ -2426,8 +2818,8 @@ function renderSecBBankHtml(filterYr) {
   const isTudor = (STORE_KEY && STORE_KEY.indexOf('tudors') >= 0);
   const allQs = APP_DATA.pastQuestions || [];
   const filtered = allQs.map((q, origIdx) => ({ q, origIdx })).filter(x => filterYr === 'ALL' || x.q.yr === filterYr);
-  const y12Lbl = isTudor ? 'Y12 (1485–1547)' : 'Y12 (1918–34)';
-  const y13Lbl = isTudor ? 'Y13 (1547–1603)' : 'Y13 (1933–45)';
+  const y12Lbl = isTudor ? 'Y12 (1485–1547)' : 'Y12 (1485–1547)';
+  const y13Lbl = isTudor ? 'Y13 (1547–1603)' : 'Y13 (1547–1603)';
   const isOv = (secBSubTab === 'overview');
   return `
     <div class="prose-card" id="ttsTarget">
@@ -2590,7 +2982,7 @@ function renderExams(filterYr = 'ALL') {
     </div>` : '';
   document.getElementById('app').innerHTML = modeBar + `
     <div class="prose-card" style="margin-bottom:20px;" id="ttsTarget">
-      <h1 style="margin-top:0;">AQA 7042/2O Exam Skills Toolkit</h1>
+      <h1 style="margin-top:0;">AQA 7042/1C Exam Skills Toolkit (AO3 &amp; Breadth)</h1>
       ${APP_DATA.examToolkit}
     </div>
     <div class="prose-card" style="margin-bottom:20px;">
@@ -2608,11 +3000,11 @@ function renderExams(filterYr = 'ALL') {
     </div>
     <div class="prose-card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-        <h2 style="margin:0;">Verified AQA 7042/2O Past Essay Questions (2017–2025)</h2>
+        <h2 style="margin:0;">Verified AQA 7042/1C Past Breadth Essays (2017–2025)</h2>
         ${(!isIgcseBank || activePaper === 'P1') ? `<div style="display:flex;gap:6px;">
           <button class="pill-btn ${filterYr==='ALL'?'primary':''}" onclick="renderExams('ALL')">All</button>
-          <button class="pill-btn ${filterYr==='Y12'?'primary':''}" onclick="renderExams('Y12')">Y12 (1918–34)</button>
-          <button class="pill-btn ${filterYr==='Y13'?'primary':''}" onclick="renderExams('Y13')">Y13 (1933–45)</button>
+          <button class="pill-btn ${filterYr==='Y12'?'primary':''}" onclick="renderExams('Y12')">Y12 (1485–1547)</button>
+          <button class="pill-btn ${filterYr==='Y13'?'primary':''}" onclick="renderExams('Y13')">Y13 (1547–1603)</button>
         </div>` : ''}
       </div>
       ${igPaperTabsHtml}
@@ -2622,199 +3014,6 @@ function renderExams(filterYr = 'ALL') {
       </table>
     </div>`;
 }
-
-/* AQA 2O Germany Interactive 5-Overlay WWII, Home Front, Opposition & Holocaust Atlas (1939–1945) */
-let gww2State = {
-  stage: 's1',
-  themes: { military: true, economic: true, social: true, opposition: true, holocaust: true },
-  nodeId: null,
-  showHolocaustChain: false
-};
-
-const GWW2_COORDS = {
-  london:     { x: 226, y: 276 },
-  normandy:   { x: 218, y: 316 },
-  paris:      { x: 246, y: 336 },
-  cologne:    { x: 308, y: 298 },
-  ruhr:       { x: 318, y: 286 },
-  munster:    { x: 322, y: 272 },
-  hamburg:    { x: 344, y: 248 },
-  belsen:     { x: 346, y: 262 },
-  munich:     { x: 356, y: 358 },
-  berlin:     { x: 378, y: 272 },
-  dresden:    { x: 392, y: 304 },
-  wolfslair:  { x: 462, y: 240 },
-  chelmno:    { x: 440, y: 280 },
-  lodz:       { x: 448, y: 292 },
-  warsaw:     { x: 468, y: 278 },
-  treblinka:  { x: 484, y: 270 },
-  belzec:     { x: 492, y: 320 },
-  auschwitz:  { x: 442, y: 326 },
-  budapest:   { x: 452, y: 376 },
-  kiev:       { x: 588, y: 296 },
-  kursk:      { x: 642, y: 262 },
-  leningrad:  { x: 548, y: 128 },
-  moscow:     { x: 644, y: 186 },
-  stalingrad: { x: 750, y: 286 },
-  rome:       { x: 368, y: 466 }
-};
-
-function openGermanyWw2Atlas(stageId, preset) {
-  if (stageId) gww2State.stage = stageId;
-  if (preset) applyGww2Preset(preset, true);
-  gww2State.nodeId = null;
-  openView('ww2atlas');
-}
-function setGww2Stage(s) { gww2State.stage = s; gww2State.nodeId = null; renderGermanyWw2Atlas(); }
-function toggleGww2Theme(t) { gww2State.themes[t] = !gww2State.themes[t]; renderGermanyWw2Atlas(); }
-function toggleHolocaustChain() { gww2State.showHolocaustChain = !gww2State.showHolocaustChain; renderGermanyWw2Atlas(); }
-function selectGww2Node(id, stageOpt) {
-  if (stageOpt) gww2State.stage = stageOpt;
-  gww2State.nodeId = id;
-  renderGermanyWw2Atlas();
-}
-function applyGww2Preset(preset, silent) {
-  const keys = ['military','economic','social','opposition','holocaust'];
-  keys.forEach(k => gww2State.themes[k] = false);
-  if (preset === 'all') keys.forEach(k => gww2State.themes[k] = true);
-  else if (preset === 'homefront') { gww2State.themes.economic = true; gww2State.themes.social = true; }
-  else if (preset === 'holocaust') { gww2State.themes.holocaust = true; gww2State.showHolocaustChain = true; }
-  else if (preset === 'opposition') { gww2State.themes.opposition = true; }
-  else if (preset === 'military') { gww2State.themes.military = true; }
-  else if (gww2State.themes.hasOwnProperty(preset)) { gww2State.themes[preset] = true; }
-  if (!silent) renderGermanyWw2Atlas();
-}
-
-function renderGermanyWw2Atlas() {
-  document.getElementById('crumb').textContent = 'AQA 2O Interactive WWII, Home Front & Holocaust Atlas (1939–1945)';
-  document.getElementById('app').classList.add('wide-view');
-  const W = APP_DATA.ww2Atlas;
-  if (!W) { document.getElementById('app').innerHTML = '<div class="prose-card">WWII Atlas loading...</div>'; return; }
-  const stage = W.stages.find(s => s.id === gww2State.stage) || W.stages[0];
-  const themeById = {};
-  W.themes.forEach(t => themeById[t.id] = t);
-
-  const visibleNodes = W.nodes.filter(n => n.stage === stage.id && gww2State.themes[n.theme]);
-  let selNode = visibleNodes.find(n => n.id === gww2State.nodeId) || visibleNodes[0] || null;
-  if (selNode) gww2State.nodeId = selNode.id;
-
-  // Smart radial de-overlap for dense German cities (Berlin, Cologne, Munich, etc.)
-  const cityCounts = {};
-  const offsets = [[0,0],[16,-11],[-16,11],[16,12],[-16,-12],[0,-20],[0,20]];
-  const pinsSvg = visibleNodes.map((n, idx) => {
-    const base = GWW2_COORDS[n.cityKey] || { x: 400, y: 300 };
-    const occ = cityCounts[n.cityKey] || 0;
-    cityCounts[n.cityKey] = occ + 1;
-    const off = offsets[occ % offsets.length];
-    const cx = base.x + off[0], cy = base.y + off[1];
-    const th = themeById[n.theme] || { color: '#1d4ed8', icon: '•' };
-    const active = selNode && selNode.id === n.id;
-    const r = active ? 16.5 : 13;
-    return `<g class="gww2-pin" onclick="selectGww2Node('${n.id}')">
-      <title>${n.date} — ${n.title} (${n.location})</title>
-      <circle cx="${cx}" cy="${cy}" r="${r}" fill="${th.color}" stroke="${active?'#fde68a':'#ffffff'}" stroke-width="${active?3.4:2}"/>
-      <text x="${cx}" y="${cy+4.2}" text-anchor="middle" fill="#ffffff" font-size="${active?11.5:10}" font-weight="800">${idx+1}</text>
-    </g>`;
-  }).join('');
-
-  const detailCard = selNode ? `
-    <div class="prose-card" id="ttsTarget" style="border-top:5px solid ${(themeById[selNode.theme]||{}).color||'#1d4ed8'};">
-      <div class="gww2-below-grid">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-            <span class="gww2-badge" style="background:${(themeById[selNode.theme]||{}).color};">${(themeById[selNode.theme]||{}).icon} ${(themeById[selNode.theme]||{}).name}</span>
-            <div><span class="badge">${selNode.date}</span> ${selNode.subTag ? `<span class="badge">${selNode.subTag}</span>` : ''}</div>
-          </div>
-          <h2 style="margin:4px 0 4px;font-size:1.3em;">${selNode.title}</h2>
-          <div style="font-size:.88em;color:var(--text-muted);margin-bottom:10px;"><strong>📍 Location:</strong> ${selNode.location}</div>
-          <p style="margin:0 0 12px;">${selNode.detail}</p>
-          <div class="gww2-hist-box"><strong>📚 A* Historiography:</strong> ${selNode.historiography}</div>
-          <div class="gww2-exam-box"><strong>🎓 AQA 2O Essay Link:</strong> ${selNode.examLink}</div>
-        </div>
-        <div>
-          <h4 style="margin:0 0 6px;font-size:.9em;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;">Active Events in ${stage.label} (${visibleNodes.length})</h4>
-          <div class="gww2-node-list">
-            ${visibleNodes.map((n, i) => `
-              <button class="gww2-n-row ${selNode && selNode.id===n.id?'active':''}" onclick="selectGww2Node('${n.id}')">
-                <span><strong>${i+1}.</strong> ${n.title}</span>
-                <span class="gww2-badge" style="background:${(themeById[n.theme]||{}).color};flex-shrink:0;">${n.date}</span>
-              </button>`).join('')}
-          </div>
-        </div>
-      </div>
-    </div>` : `
-    <div class="prose-card">
-      <p style="margin:0;">Toggle at least one thematic overlay above to inspect events on the map.</p>
-    </div>`;
-
-  const holChainHtml = gww2State.showHolocaustChain ? `
-    <div class="gww2-hol-chain">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <h3 style="margin:0;color:#991b1b;">🕯️ Cumulative Radicalisation Tracker: Anti-Semitic Policy Escalation (1939–1945)</h3>
-        <button class="pill-btn" onclick="toggleHolocaustChain()">Hide Tracker ✕</button>
-      </div>
-      <div class="gww2-hol-grid">
-        ${W.stages.map(st => {
-          const hNodes = W.nodes.filter(n => n.stage === st.id && n.theme === 'holocaust');
-          return `<div class="gww2-hol-col" onclick="gww2State.themes.holocaust=true;setGww2Stage('${st.id}')">
-            <strong style="color:#991b1b;display:block;margin-bottom:5px;">${st.label}</strong>
-            <ul style="margin:0;padding-left:1.2em;">${hNodes.map(hn => `<li style="margin-bottom:4px;"><strong>${hn.date}:</strong> ${hn.title}</li>`).join('')}</ul>
-          </div>`;
-        }).join('')}
-      </div>
-    </div>` : '';
-
-  document.getElementById('app').innerHTML = `
-    <div class="prose-card" style="margin-bottom:16px;">
-      <span class="badge" style="margin-bottom:6px;">AQA 7042/2O · Year 13 War, Home Front, Resistance &amp; Holocaust (1939–1945)</span>
-      <h1 style="margin:0 0 6px;font-size:1.5em;">Interactive WWII, Home Front &amp; Holocaust Atlas (1939–1945)</h1>
-      <p style="margin:0;color:var(--text-muted);font-size:.93em;">Switch between the <strong>4 stages of WWII</strong> and toggle any combination of the <strong>5 A-Level thematic layers</strong> to connect military turning points with economic/social impacts, German opposition (White Rose, Cologne Navajos, Hamburg Swing Youth, July Bomb Plot), and the escalation of the Holocaust.</p>
-
-      <div class="gww2-stage-bar">
-        ${W.stages.map(s => `<button class="gww2-s-btn ${s.id===stage.id?'active':''}" onclick="setGww2Stage('${s.id}')"><strong>${s.label}</strong><span>${s.title.split('(')[0].trim()}</span></button>`).join('')}
-      </div>
-
-      <div style="background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:9px;padding:10px 14px;font-size:.91em;margin-bottom:10px;">
-        <strong>${stage.title}:</strong> ${stage.summary}
-      </div>
-
-      <div class="gww2-toggles">
-        <span style="font-size:11.5px;font-weight:800;color:var(--text-muted);">5 OVERLAY LAYERS:</span>
-        ${W.themes.map(t => {
-          const on = !!gww2State.themes[t.id];
-          return `<button class="gww2-t-chip" style="${on?`background:${t.color};border-color:${t.color};color:#fff;`:`border-color:${t.color};color:${t.color};`}" onclick="toggleGww2Theme('${t.id}')">${on?'✓ ':''}${t.icon} ${t.name}</button>`;
-        }).join('')}
-      </div>
-
-      <div class="gww2-presets">
-        <button class="pill-btn" style="font-size:11.5px;padding:4px 10px;" onclick="applyGww2Preset('all')">Show All 5</button>
-        <button class="pill-btn" style="font-size:11.5px;padding:4px 10px;" onclick="applyGww2Preset('homefront')">🏭+🏠 Home Front (Econ &amp; Social)</button>
-        <button class="pill-btn" style="font-size:11.5px;padding:4px 10px;" onclick="applyGww2Preset('opposition')">✊ Opposition Spectrum Only</button>
-        <button class="pill-btn" style="font-size:11.5px;padding:4px 10px;" onclick="applyGww2Preset('holocaust')">🕯️ Holocaust Escalation Only</button>
-        <button class="pill-btn ${gww2State.showHolocaustChain?'primary':''}" style="font-size:11.5px;padding:4px 10px;" onclick="toggleHolocaustChain()">⚡ 1939–45 Escalation Tracker</button>
-      </div>
-    </div>
-
-    <div class="gww2-layout">
-      <div class="prose-card" style="padding:14px;">
-        <div class="gww2-svg-wrap">
-          <svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
-            <image href="${stage.mapFile}" x="0" y="0" width="800" height="600" preserveAspectRatio="xMidYMid slice"/>
-            ${pinsSvg}
-          </svg>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:12px;color:var(--text-muted);">
-          <span>Click any numbered pin on the map (or in the list) for A* historiography &amp; exam links.</span>
-          <button class="pill-btn" style="font-size:11.5px;padding:4px 10px;" onclick="openLightbox('${stage.mapFile}','${stage.title.replace(/'/g, '&#39;')}')">🔍 Zoom Full Map</button>
-        </div>
-      </div>
-
-      ${detailCard}
-    </div>
-
-    ${holChainHtml}`;
-}
-
 
 /* Text-to-Speech */
 function stopTTS() {
@@ -3217,6 +3416,5 @@ renderDashboard();
 </script>
 </body>
 </html>
-
 
 
