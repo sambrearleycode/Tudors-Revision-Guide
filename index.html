@@ -749,26 +749,44 @@ html:not([data-theme]) body {
   background-attachment: fixed;
 }
 
-/* Headings sitting directly on the dark crimson damask canvas outside cards */
+/* Headings & toolbars sitting directly on the dark crimson damask canvas outside cards */
 html[data-theme="light"] .content > div:not([class]) > h2,
 html[data-theme="light"] .content > div:not([class]) > h3,
 html[data-theme="light"] .content > h2,
 html[data-theme="light"] .content > h3,
+html[data-theme="light"] #quizMount > div:first-child h3,
 html[data-theme="light"] .fc-controls,
 html[data-theme="light"] .fc-controls span,
 html:not([data-theme]) .content > div:not([class]) > h2,
 html:not([data-theme]) .content > div:not([class]) > h3,
 html:not([data-theme]) .content > h2,
 html:not([data-theme]) .content > h3,
+html:not([data-theme]) #quizMount > div:first-child h3,
 html:not([data-theme]) .fc-controls,
 html:not([data-theme]) .fc-controls span {
-  color: #fdf8f0;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  color: #fdf8f0 !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+html[data-theme="light"] #quizMount > div:first-child > div:first-child > div,
+html:not([data-theme]) #quizMount > div:first-child > div:first-child > div {
+  color: rgba(253, 248, 240, 0.86) !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+html[data-theme="light"] #quizMount > div:first-child strong,
+html:not([data-theme]) #quizMount > div:first-child strong {
+  color: #f4d993 !important;
+}
+html[data-theme="light"] #fcMount > div:first-child > .badge,
+html:not([data-theme]) #fcMount > div:first-child > .badge {
+  background: rgba(250, 246, 239, 0.94);
+  color: #2c1018;
+  border: 1px solid rgba(224, 186, 108, 0.55);
 }
 html[data-theme="light"] .content > div:not([class]) > h2,
 html[data-theme="light"] .content > h2,
 html[data-theme="light"] .content > div:not([class]) > h3,
-html[data-theme="light"] .content > h3 {
+html[data-theme="light"] .content > h3,
+html[data-theme="light"] #quizMount > div:first-child h3 {
   font-family: var(--font-display);
   font-size: 25px !important;
   font-weight: 600;
@@ -1731,11 +1749,12 @@ html:not([data-theme]) ::-webkit-scrollbar-corner {
 /* 11. Who's Who: Key People Gallery & Wikipedia-Style Inline Portrait Pop-Up */
 .fsh-person-link {
   display: inline;
-  padding: 0 1px;
+  padding: 0 2px;
   margin: 0;
   border: none;
-  border-bottom: 1.5px dotted rgba(182, 138, 56, 0.85);
-  background: transparent;
+  border-bottom: 2px dotted #b8872b;
+  background: rgba(198, 155, 75, 0.08);
+  border-radius: 3px 3px 0 0;
   color: inherit;
   font: inherit;
   font-weight: 600;
@@ -1746,16 +1765,16 @@ html:not([data-theme]) ::-webkit-scrollbar-corner {
   color: var(--accent);
   border-bottom-style: solid;
   border-bottom-color: var(--accent);
-  background: rgba(198, 155, 75, 0.14);
-  border-radius: 3px;
+  background: rgba(198, 155, 75, 0.22);
 }
 .fsh-vocab-link {
   display: inline;
-  padding: 0 1px;
+  padding: 0 2px;
   margin: 0;
   border: none;
-  border-bottom: 1.5px dashed rgba(139, 30, 52, 0.58);
-  background: transparent;
+  border-bottom: 1.5px dashed rgba(139, 30, 52, 0.72);
+  background: rgba(139, 30, 52, 0.05);
+  border-radius: 3px 3px 0 0;
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -1765,8 +1784,7 @@ html:not([data-theme]) ::-webkit-scrollbar-corner {
   color: var(--accent);
   border-bottom-style: solid;
   border-bottom-color: var(--accent);
-  background: rgba(139, 30, 52, 0.09);
-  border-radius: 3px;
+  background: rgba(139, 30, 52, 0.14);
 }
 .fsh-vocab-modal {
   position: relative;
@@ -2174,7 +2192,7 @@ html:not([data-theme]) .fsh-person-modal {
   </div>
 </div>
 
-<script src="tudors_data.js?v=202612"></script>
+<script src="tudors_data.js?v=20261204d"></script>
 <script>
 const APP_DATA = window.APP_DATA;
 
@@ -6696,6 +6714,7 @@ function linkifyTudorGlossaryInNotes(container) {
     const base = raw.replace(/\s*\([^)]*\)\s*/g, '').trim();
     const candidates = [raw];
     if (base && base !== raw) candidates.push(base);
+    if (/^Act of /i.test(base)) candidates.push(base.replace(/^Act of /i, 'Acts of '));
     candidates.forEach(c => {
       if (c.length >= 6) entries.push({ phrase: c, id: item.id });
     });
