@@ -2292,7 +2292,7 @@ html:not([data-theme]) .fsh-person-modal {
   </div>
 </div>
 
-<script src="tudors_data.js?v=20261204f"></script>
+<script src="tudors_data.js?v=20261204g"></script>
 <script>
 const APP_DATA = window.APP_DATA;
 
@@ -2355,7 +2355,7 @@ function renderNav() {
     { type:'europemap', icon:'', label:'Europe Map & Relations Graph' },
     { type:'breadth', icon:'', label:'Breadth Matrices (1485–1603)' },
     { type:'historiography', icon:'', label:'A* Historiography Hub' },
-    ...(Array.isArray(APP_DATA.glossaryItems) && APP_DATA.glossaryItems.length ? [{ type:'glossary', icon:'', label:'Glossary & Who's Who' }] : []),
+    ...(Array.isArray(APP_DATA.glossaryItems) && APP_DATA.glossaryItems.length ? [{ type:'glossary', icon:'', label:'Glossary & Who\'s Who' }] : []),
     ...(Array.isArray(APP_DATA.additionalResources) && APP_DATA.additionalResources.length ? [{ type:'resources', icon:'', label:'Additional Resources & Log' }] : []),
     { type:'exams', icon:'', label:'Exam Skills & Past Questions' },
     ...(APP_DATA.subtopics.some(s => s.quiz && s.quiz.length) ? [{ type:'arena', icon:'', label:'Play with Friends' }] : [])
