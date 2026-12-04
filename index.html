@@ -2081,6 +2081,106 @@ html:not([data-theme]) .fsh-person-modal {
   filter: none;
 }
 
+/* 13. Interactive Master Timeline — Theme Filter Pills, Monarch Jump Bar & Colour-Coded Tags */
+.fsh-tl-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  margin: 12px 0 18px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+}
+.fsh-tl-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.fsh-tl-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+.fsh-tl-pill {
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.22s var(--ease-editorial), background 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+}
+.fsh-tl-pill:hover { transform: translateY(-1px); border-color: var(--gold); }
+.fsh-tl-pill.active {
+  background: var(--accent);
+  color: #fdf8f0;
+  border-color: var(--accent);
+}
+.fsh-tl-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  margin-left: 4px;
+  vertical-align: middle;
+  border: 1px solid transparent;
+}
+.fsh-tl-tag.t-CP { background: rgba(139, 30, 52, 0.11); color: #8b1e34; border-color: rgba(139, 30, 52, 0.28); }
+.fsh-tl-tag.t-GV { background: rgba(55, 48, 163, 0.11); color: #3730a3; border-color: rgba(55, 48, 163, 0.28); }
+.fsh-tl-tag.t-FP { background: rgba(15, 118, 110, 0.11); color: #0f766e; border-color: rgba(15, 118, 110, 0.28); }
+.fsh-tl-tag.t-EC { background: rgba(180, 83, 9, 0.11);  color: #b45309; border-color: rgba(180, 83, 9, 0.28); }
+.fsh-tl-tag.t-SO { background: rgba(126, 34, 206, 0.11); color: #7e22ce; border-color: rgba(126, 34, 206, 0.28); }
+.fsh-tl-tag.t-RL { background: rgba(4, 120, 87, 0.11);  color: #047857; border-color: rgba(4, 120, 87, 0.28); }
+[data-theme="dark"] .fsh-tl-tag { color: #f5efe6; background: rgba(255,255,255,0.12); border-color: rgba(224,186,108,0.35); }
+.fsh-tl-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.fsh-tl-hidden { display: none !important; }
+
+/* 14. Who's Who Portrait Flashcards */
+.fsh-pfc-portrait {
+  width: 148px;
+  height: 172px;
+  margin: 4px auto 12px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid rgba(198, 155, 75, 0.55);
+  background: radial-gradient(circle at 50% 35%, #3d1220 0%, #19070d 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 22px rgba(10, 3, 6, 0.24);
+}
+.fsh-pfc-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  display: block;
+}
+.fsh-fc-switch {
+  display: inline-flex;
+  gap: 6px;
+  background: var(--surface-2);
+  padding: 5px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+
 /* Editorial Footer Mark */
 .osh-colophon {
   margin-top: 38px;
@@ -2164,7 +2264,7 @@ html:not([data-theme]) .fsh-person-modal {
   <div class="ctrl-group">
     <label>Colour Overlay / Visual Stress Theme</label>
     <div class="choice-grid" id="themeChoices">
-      <button class="choice-btn" data-theme="light">Crisp Light</button>
+      <button class="choice-btn" data-theme="light">Tudor Silk</button>
       <button class="choice-btn" data-theme="cream">Warm Cream</button>
       <button class="choice-btn" data-theme="blue">Soft Blue</button>
       <button class="choice-btn" data-theme="sage">Soft Sage</button>
@@ -2192,7 +2292,7 @@ html:not([data-theme]) .fsh-person-modal {
   </div>
 </div>
 
-<script src="tudors_data.js?v=20261204d"></script>
+<script src="tudors_data.js?v=20261204f"></script>
 <script>
 const APP_DATA = window.APP_DATA;
 
@@ -2255,7 +2355,7 @@ function renderNav() {
     { type:'europemap', icon:'', label:'Europe Map & Relations Graph' },
     { type:'breadth', icon:'', label:'Breadth Matrices (1485–1603)' },
     { type:'historiography', icon:'', label:'A* Historiography Hub' },
-    ...(Array.isArray(APP_DATA.glossaryItems) && APP_DATA.glossaryItems.length ? [{ type:'glossary', icon:'', label:'Glossary & Vocab Cards' }] : []),
+    ...(Array.isArray(APP_DATA.glossaryItems) && APP_DATA.glossaryItems.length ? [{ type:'glossary', icon:'', label:'Glossary & Who's Who' }] : []),
     ...(Array.isArray(APP_DATA.additionalResources) && APP_DATA.additionalResources.length ? [{ type:'resources', icon:'', label:'Additional Resources & Log' }] : []),
     { type:'exams', icon:'', label:'Exam Skills & Past Questions' },
     ...(APP_DATA.subtopics.some(s => s.quiz && s.quiz.length) ? [{ type:'arena', icon:'', label:'Play with Friends' }] : [])
@@ -2302,7 +2402,7 @@ function renderDashboard(ragOnly = 'ALL') {
       <h1 class="fsh-brand">Full Stop History<span class="fsh-dot">.</span></h1><div class="osh-hero-rule"></div><div class="fsh-course-kicker">AQA A-Level History &middot; Component 1C (7042/1C)</div><div class="fsh-subject-title">The Tudors: England, 1485&ndash;1603</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
         <button class="pill-btn osh-cta-primary" onclick="openSubtopic('${subs[0]?subs[0].id:'1A'}')">Start Revising →</button>
-        ${Array.isArray(APP_DATA.glossaryItems) && APP_DATA.glossaryItems.length ? `<button class="pill-btn osh-cta-glass" onclick="openView('glossary')">Glossary &amp; Vocab Cards</button>` : ''}
+        ${Array.isArray(APP_DATA.glossaryItems) && APP_DATA.glossaryItems.length ? `<button class="pill-btn osh-cta-glass" onclick="openView('glossary')">Glossary &amp; Who's Who</button>` : ''}
         ${Array.isArray(APP_DATA.additionalResources) && APP_DATA.additionalResources.length ? `<button class="pill-btn osh-cta-glass" onclick="openView('resources')">Additional Resources</button>` : ''}
         <button class="pill-btn osh-cta-glass" onclick="openView('europemap')">Europe Map &amp; Graph</button>
         <button class="pill-btn osh-cta-glass" onclick="openView('exams')">Exam Skills &amp; Past Papers</button>
@@ -6462,8 +6562,25 @@ ringSVG = function(pct, color) {
   </div>`;
 };
 
-/* Full Stop History — Who's Who: Key People Tab + Wikipedia-Style Inline Portrait Pop-Up */
-window.fshPeopleState = { tier: 'ALL', query: '' };
+/* Full Stop History — Glossary & Who's Who Hub (All 5 Reigns) + Unified Flashcards Studio */
+window.fshPeopleState = { reign: 'ALL', tier: 'ALL', query: '' };
+window.fshFcState = {
+  source: 'glossary', // 'glossary' | 'people'
+  reigns: { h7: true, h8: true, e6: true, m1: true, e1: true },
+  unmasteredOnly: false,
+  idx: 0,
+  flipped: false,
+  order: null
+};
+
+const FSH_REIGN_ORDER = ['h7', 'h8', 'e6', 'm1', 'e1'];
+const FSH_REIGN_META = [
+  { id: 'h7', label: 'Henry VII', years: '1485–1509' },
+  { id: 'h8', label: 'Henry VIII', years: '1509–1547' },
+  { id: 'e6', label: 'Edward VI', years: '1547–1553' },
+  { id: 'm1', label: 'Mary I', years: '1553–1558' },
+  { id: 'e1', label: 'Elizabeth I', years: '1558–1603' }
+];
 
 function ensurePersonModalDom() {
   let bd = document.getElementById('fsh-person-backdrop');
@@ -6512,16 +6629,22 @@ function openPersonModal(personId) {
             <span style="font-size:11.5px;font-weight:700;color:var(--text-muted);">Appears in:</span>
             ${subChips}
           </div>
-          <button class="pill-btn primary" style="padding:5px 12px;font-size:12px;" onclick="closePersonModal();openWhosWhoTab()">Who’s Who Directory →</button>
+          <button class="pill-btn primary" style="padding:5px 12px;font-size:12px;" onclick="closePersonModal();openWhosWhoTab('${p.reign}')">Who’s Who Directory →</button>
         </div>
       </div>
     </div>`;
   bd.classList.add('open');
 }
 
-function openWhosWhoTab() {
+function openWhosWhoTab(reignId) {
+  if (reignId) window.fshPeopleState.reign = reignId;
   if (typeof glState !== 'undefined') glState.mode = 'people';
   openView('glossary');
+}
+
+function setFshPeopleReign(r) {
+  window.fshPeopleState.reign = r;
+  renderGlossary();
 }
 
 function setFshPeopleTier(t) {
@@ -6536,26 +6659,33 @@ function setFshPeopleQuery(q) {
 }
 
 function renderFshPeopleCards() {
-  const list = (APP_DATA.people || []).slice().sort((a, b) => a.rank - b.rank);
+  const list = (APP_DATA.people || []).slice().sort((a, b) => {
+    const ra = FSH_REIGN_ORDER.indexOf(a.reign), rb = FSH_REIGN_ORDER.indexOf(b.reign);
+    return ra !== rb ? ra - rb : (a.rank - b.rank);
+  });
   const q = (window.fshPeopleState.query || '').trim().toLowerCase();
+  const reign = window.fshPeopleState.reign || 'ALL';
   const tier = window.fshPeopleState.tier || 'ALL';
   const filtered = list.filter(p => {
+    if (reign !== 'ALL' && p.reign !== reign) return false;
     if (tier !== 'ALL' && p.tier !== tier) return false;
     if (!q) return true;
-    return (p.name + ' ' + p.role + ' ' + p.bio + ' ' + p.significance).toLowerCase().includes(q);
+    return (p.name + ' ' + p.role + ' ' + p.bio + ' ' + p.significance + ' ' + p.reignLabel).toLowerCase().includes(q);
   });
   if (!filtered.length) return '<p style="color:var(--text-muted);margin-top:14px;">No historical figures match that filter.</p>';
   return filtered.map(p => {
     const portHtml = p.img
       ? `<img src="${p.img}" alt="Portrait of ${p.name}" loading="lazy">`
       : `<div class="fsh-monogram-seal">${p.monogram || p.name.slice(0,2).toUpperCase()}</div>`;
+    const rMeta = FSH_REIGN_META.find(x => x.id === p.reign);
+    const reignShort = rMeta ? rMeta.label : p.reignLabel;
     return `<div class="fsh-person-card" onclick="openPersonModal('${p.id}')">
       <div class="fsh-person-portrait">
         ${portHtml}
         <span class="fsh-rank-chip">#${p.rank} &middot; ${p.tier}</span>
       </div>
       <div class="fsh-person-meta">
-        <div class="fsh-person-dates">${p.dates}</div>
+        <div class="fsh-person-dates">${reignShort} &middot; ${p.dates}</div>
         <h4>${p.name}</h4>
         <div class="fsh-person-role">${p.role}</div>
       </div>
@@ -6563,58 +6693,243 @@ function renderFshPeopleCards() {
   }).join('');
 }
 
-/* Extend Glossary Hub with the Who's Who: Key People tab */
+/* Who's Who Portrait Flashcards Controls */
+function setFshFcSource(src) {
+  window.fshFcState.source = src;
+  window.fshFcState.flipped = false;
+  window.fshFcState.idx = 0;
+  window.fshFcState.order = null;
+  renderGlossary();
+}
+
+function toggleFshFcReign(rid) {
+  if (rid === 'ALL') {
+    const allOn = FSH_REIGN_ORDER.every(k => window.fshFcState.reigns[k]);
+    FSH_REIGN_ORDER.forEach(k => { window.fshFcState.reigns[k] = !allOn; });
+    if (allOn) window.fshFcState.reigns.h7 = true; // keep at least 1 selected
+  } else {
+    window.fshFcState.reigns[rid] = !window.fshFcState.reigns[rid];
+    if (!FSH_REIGN_ORDER.some(k => window.fshFcState.reigns[k])) {
+      window.fshFcState.reigns[rid] = true;
+    }
+  }
+  window.fshFcState.idx = 0;
+  window.fshFcState.flipped = false;
+  window.fshFcState.order = null;
+  renderGlossary();
+}
+
+function selectSingleFshFcReign(rid) {
+  FSH_REIGN_ORDER.forEach(k => { window.fshFcState.reigns[k] = (rid === 'ALL' || k === rid); });
+  window.fshFcState.idx = 0;
+  window.fshFcState.flipped = false;
+  window.fshFcState.order = null;
+  renderGlossary();
+}
+
+function getFshPeopleFcDeck() {
+  state.peopleMastered = state.peopleMastered || {};
+  const list = (APP_DATA.people || []).filter(p => window.fshFcState.reigns[p.reign]);
+  const pool = window.fshFcState.unmasteredOnly
+    ? list.filter(p => !state.peopleMastered[p.id])
+    : list;
+  if (window.fshFcState.order && window.fshFcState.order.length === pool.length) {
+    const byId = {};
+    pool.forEach(p => { byId[p.id] = p; });
+    const ordered = window.fshFcState.order.map(id => byId[id]).filter(Boolean);
+    if (ordered.length === pool.length) return ordered;
+  }
+  return pool;
+}
+
+function shuffleFshPeopleFc() {
+  const deck = getFshPeopleFcDeck().slice();
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp;
+  }
+  window.fshFcState.order = deck.map(p => p.id);
+  window.fshFcState.idx = 0;
+  window.fshFcState.flipped = false;
+  renderGlossary();
+}
+
+function toggleFshPeopleFcUnmastered() {
+  window.fshFcState.unmasteredOnly = !window.fshFcState.unmasteredOnly;
+  window.fshFcState.idx = 0;
+  window.fshFcState.flipped = false;
+  window.fshFcState.order = null;
+  renderGlossary();
+}
+
+function flipFshPeopleFc() {
+  window.fshFcState.flipped = !window.fshFcState.flipped;
+  renderGlossary();
+}
+
+function stepFshPeopleFc(delta) {
+  const deck = getFshPeopleFcDeck();
+  if (!deck.length) return;
+  window.fshFcState.idx = (window.fshFcState.idx + delta + deck.length) % deck.length;
+  window.fshFcState.flipped = false;
+  renderGlossary();
+}
+
+function markFshPeopleFc(pid, gotIt) {
+  state.peopleMastered = state.peopleMastered || {};
+  if (gotIt) state.peopleMastered[pid] = true;
+  else delete state.peopleMastered[pid];
+  save();
+  if (typeof checkGamificationMilestones === 'function') checkGamificationMilestones();
+  stepFshPeopleFc(1);
+}
+
+function buildFshThreeTabBar(activeMode, termCnt, peopleCnt, totalMastTerms, totalMastPeople) {
+  return `
+    <div class="exam-mode-bar" style="margin-bottom:14px;">
+      <button class="exam-mode-btn ${activeMode==='browse'?'active':''}" onclick="setGlMode('browse')">Glossary by Theme (${termCnt})</button>
+      <button class="exam-mode-btn ${activeMode==='people'?'active':''}" onclick="setGlMode('people')">Who’s Who (${peopleCnt})</button>
+      <button class="exam-mode-btn ${activeMode==='flashcards'?'active':''}" onclick="setGlMode('flashcards')">Flashcards (${totalMastTerms + totalMastPeople}/${termCnt + peopleCnt})</button>
+    </div>`;
+}
+
+/* Override Glossary Hub into the unified 3-Option Glossary & Who's Who Studio */
 if (typeof renderGlossary === 'function') {
   const _origRenderGlossary = renderGlossary;
   renderGlossary = function() {
+    const allTerms = APP_DATA.glossaryItems || [];
     const people = APP_DATA.people || [];
-    if (typeof glState !== 'undefined' && glState.mode === 'people') {
-      document.getElementById('crumb').textContent = 'Who’s Who: Key People (Henry VII Pilot)';
-      const all = APP_DATA.glossaryItems || [];
-      state.vocabMastered = state.vocabMastered || {};
-      const totalMast = all.filter(c => state.vocabMastered[c.id]).length;
-      const t = window.fshPeopleState.tier || 'ALL';
-      const essCnt = people.filter(p => p.tier === 'Essential').length;
-      const keyCnt = people.filter(p => p.tier === 'Key Figure').length;
-      const spcCnt = people.filter(p => p.tier === 'Specialist').length;
+    state.vocabMastered = state.vocabMastered || {};
+    state.peopleMastered = state.peopleMastered || {};
+    const totalMastTerms = allTerms.filter(c => state.vocabMastered[c.id]).length;
+    const totalMastPeople = people.filter(p => state.peopleMastered[p.id]).length;
+    const mode = (typeof glState !== 'undefined' && glState.mode) ? glState.mode : 'browse';
+
+    /* MODE 2: WHO'S WHO (ALL 5 REIGNS) */
+    if (mode === 'people') {
+      document.getElementById('crumb').textContent = 'Glossary & Who’s Who';
+      const rSel = window.fshPeopleState.reign || 'ALL';
+      const tSel = window.fshPeopleState.tier || 'ALL';
+      const reignPool = (rSel === 'ALL') ? people : people.filter(p => p.reign === rSel);
+      const essCnt = reignPool.filter(p => p.tier === 'Essential').length;
+      const keyCnt = reignPool.filter(p => p.tier === 'Key Figure').length;
+      const spcCnt = reignPool.filter(p => p.tier === 'Specialist').length;
+
+      const reignPills = `<button class="pill-btn ${rSel==='ALL'?'primary':''}" onclick="setFshPeopleReign('ALL')">All Reigns (${people.length})</button>` +
+        FSH_REIGN_META.map(rm => {
+          const cnt = people.filter(p => p.reign === rm.id).length;
+          return `<button class="pill-btn ${rSel===rm.id?'primary':''}" onclick="setFshPeopleReign('${rm.id}')">${rm.label} (${cnt})</button>`;
+        }).join('');
 
       document.getElementById('app').innerHTML = `
         <div class="prose-card" style="margin-bottom:16px;">
-          <div class="exam-mode-bar" style="margin-bottom:14px;">
-            <button class="exam-mode-btn" onclick="setGlMode('browse')">Browse Glossary by Theme (${all.length} Terms)</button>
-            <button class="exam-mode-btn" onclick="setGlMode('flashcards')">Vocabulary Flashcards (${totalMast}/${all.length} Mastered)</button>
-            <button class="exam-mode-btn active" onclick="setGlMode('people')">Who’s Who: Key People (${people.length})</button>
-          </div>
+          ${buildFshThreeTabBar('people', allTerms.length, people.length, totalMastTerms, totalMastPeople)}
           <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
             <div>
-              <span class="badge" style="margin-bottom:6px;">Henry VII (1485–1509) · Ranked by Course Importance</span>
-              <h1 style="margin:2px 0 4px;font-size:1.55em;">Who’s Who: Key People of Henry VII’s Reign</h1>
-              <p style="margin:0;font-size:13.5px;color:var(--text-muted);">Ordered from <strong>#1 Most Important</strong> to specialist detail. Click any portrait to open their dossier and jump straight to the subtopics where they appear.</p>
+              <span class="badge" style="margin-bottom:6px;">All Five Tudor Reigns (1485–1603) · Ranked by Course Importance</span>
+              <h1 style="margin:2px 0 4px;font-size:1.55em;">Who’s Who: Key People of Tudor England</h1>
+              <p style="margin:0;font-size:13.5px;color:var(--text-muted);">Ordered from <strong>#1 Most Important</strong> to specialist detail within each reign. Click any portrait to open their dossier and jump straight to where they appear.</p>
             </div>
             <input type="search" class="search-box" style="max-width:240px;" placeholder="Search people or roles..." value="${(window.fshPeopleState.query || '').replace(/"/g, '&quot;')}" oninput="setFshPeopleQuery(this.value)">
           </div>
+          <div class="gl-pills" style="margin-bottom:8px;">${reignPills}</div>
           <div class="gl-pills" style="margin-bottom:4px;">
-            <button class="pill-btn ${t==='ALL'?'primary':''}" onclick="setFshPeopleTier('ALL')">All (${people.length})</button>
-            <button class="pill-btn ${t==='Essential'?'primary':''}" onclick="setFshPeopleTier('Essential')">Essential (${essCnt})</button>
-            <button class="pill-btn ${t==='Key Figure'?'primary':''}" onclick="setFshPeopleTier('Key Figure')">Key Figures (${keyCnt})</button>
-            <button class="pill-btn ${t==='Specialist'?'primary':''}" onclick="setFshPeopleTier('Specialist')">Specialist (${spcCnt})</button>
+            <button class="pill-btn ${tSel==='ALL'?'primary':''}" onclick="setFshPeopleTier('ALL')">All Tiers (${reignPool.length})</button>
+            <button class="pill-btn ${tSel==='Essential'?'primary':''}" onclick="setFshPeopleTier('Essential')">Essential (${essCnt})</button>
+            <button class="pill-btn ${tSel==='Key Figure'?'primary':''}" onclick="setFshPeopleTier('Key Figure')">Key Figures (${keyCnt})</button>
+            <button class="pill-btn ${tSel==='Specialist'?'primary':''}" onclick="setFshPeopleTier('Specialist')">Specialist (${spcCnt})</button>
           </div>
           <div class="fsh-people-grid" id="fsh-people-grid-host">${renderFshPeopleCards()}</div>
         </div>`;
       return;
     }
 
+    /* MODE 3: UNIFIED FLASHCARDS STUDIO (GLOSSARY BY THEME OR WHO'S WHO BY REIGN(S)) */
+    if (mode === 'flashcards' && window.fshFcState.source === 'people') {
+      document.getElementById('crumb').textContent = 'Glossary & Who’s Who · Flashcards';
+      const deck = getFshPeopleFcDeck();
+      if (window.fshFcState.idx >= deck.length) window.fshFcState.idx = 0;
+      const card = deck[window.fshFcState.idx];
+      const allReignsOn = FSH_REIGN_ORDER.every(k => window.fshFcState.reigns[k]);
+      const reignToggles = `<button class="pill-btn ${allReignsOn?'primary':''}" onclick="toggleFshFcReign('ALL')">All Reigns (${people.length})</button>` +
+        FSH_REIGN_META.map(rm => {
+          const on = !!window.fshFcState.reigns[rm.id];
+          const cnt = people.filter(p => p.reign === rm.id).length;
+          return `<button class="pill-btn ${on?'primary':''}" onclick="toggleFshFcReign('${rm.id}')">${on?'✓ ':''}${rm.label} (${cnt})</button>`;
+        }).join('');
+
+      const portHtml = card && card.img
+        ? `<div class="fsh-pfc-portrait"><img src="${card.img}" alt="Portrait of ${card.name}"></div>`
+        : (card ? `<div class="fsh-pfc-portrait"><div class="fsh-monogram-seal">${card.monogram || card.name.slice(0,2).toUpperCase()}</div></div>` : '');
+
+      const isMast = card && !!state.peopleMastered[card.id];
+      const stageHtml = !card
+        ? `<div class="pq-card-stage" style="text-align:center;"><p style="margin:24px 0;">All selected Who’s Who cards are mastered! Turn off <strong>Unmastered Only</strong> or select more reigns above.</p></div>`
+        : (!window.fshFcState.flipped ? `
+          <div class="pq-card-stage" onclick="flipFshPeopleFc()">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <span class="badge">${card.reignLabel} · #${card.rank} ${card.tier}</span>
+              <span style="font-size:12px;font-weight:800;color:var(--text-muted);">FRONT · Card ${window.fshFcState.idx + 1} of ${deck.length}${isMast ? ' · ✓ Mastered' : ''}</span>
+            </div>
+            ${portHtml}
+            <h2 style="margin:4px 0 8px;font-size:1.65em;text-align:center;line-height:1.2;">${card.name}</h2>
+            <div class="pq-prompt-box" style="text-align:center;">
+              <strong>Test Yourself:</strong> Who was this figure, what was their role, and why do they matter for AQA 1C?
+            </div>
+            <div style="margin-top:12px;text-align:center;font-size:12.5px;font-weight:700;color:var(--accent);">Tap anywhere on this card to reveal biography &amp; AQA 1C significance</div>
+          </div>` : `
+          <div class="pq-card-stage back" onclick="flipFshPeopleFc()">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <span class="badge">${card.reignLabel} · ${card.dates}</span>
+              <span style="font-size:12px;font-weight:800;color:#059669;">BACK · Biography &amp; Significance</span>
+            </div>
+            <h2 style="margin:4px 0 4px;font-size:1.45em;">${card.name}</h2>
+            <div style="font-size:13px;font-weight:700;color:var(--text-muted);margin-bottom:10px;">${card.role}</div>
+            <p style="margin:0 0 10px;font-size:14px;line-height:1.55;">${card.bio}</p>
+            <div class="fsh-sig-box"><strong>Why They Matter (AQA 1C):</strong> ${card.significance}</div>
+            <div style="margin-top:12px;text-align:center;font-size:12px;color:var(--text-muted);">Tap card to flip back</div>
+          </div>`);
+
+      document.getElementById('app').innerHTML = `
+        <div class="prose-card" style="margin-bottom:16px;">
+          ${buildFshThreeTabBar('flashcards', allTerms.length, people.length, totalMastTerms, totalMastPeople)}
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <div class="fsh-fc-switch">
+              <button class="pill-btn" onclick="setFshFcSource('glossary')">Glossary by Theme (${totalMastTerms}/${allTerms.length})</button>
+              <button class="pill-btn primary" onclick="setFshFcSource('people')">Who’s Who by Reign(s) (${totalMastPeople}/${people.length})</button>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="pill-btn ${window.fshFcState.unmasteredOnly?'primary':''}" onclick="toggleFshPeopleFcUnmastered()">Unmastered Only</button>
+              <button class="pill-btn" onclick="shuffleFshPeopleFc()">Shuffle Deck</button>
+            </div>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">Select one or more Tudor reigns to drill:</div>
+          <div class="gl-pills" style="margin-bottom:14px;">${reignToggles}</div>
+          ${stageHtml}
+          ${card ? `
+          <div class="fc-controls" style="margin-top:14px;">
+            <button class="pill-btn" onclick="stepFshPeopleFc(-1)">← Previous</button>
+            <button class="pill-btn" style="background:#d1fae5;color:#047857;border-color:#6ee7b7;" onclick="markFshPeopleFc('${card.id}',true)">✓ Got It!</button>
+            <button class="pill-btn" style="background:#fef3c7;color:#b45309;border-color:#fcd34d;" onclick="markFshPeopleFc('${card.id}',false)">Review Again</button>
+            <button class="pill-btn" onclick="stepFshPeopleFc(1)">Next →</button>
+          </div>` : ''}
+        </div>`;
+      return;
+    }
+
+    /* MODE 1 (BROWSE GLOSSARY) OR MODE 3 (GLOSSARY FLASHCARDS) */
     _origRenderGlossary.apply(this, arguments);
-    if (people.length) {
-      const bar = document.querySelector('#app .exam-mode-bar');
-      if (bar && !bar.querySelector('[data-fsh-people-tab]')) {
-        const btn = document.createElement('button');
-        btn.className = 'exam-mode-btn';
-        btn.setAttribute('data-fsh-people-tab', '1');
-        btn.textContent = 'Who’s Who: Key People (' + people.length + ')';
-        btn.onclick = function() { setGlMode('people'); };
-        bar.appendChild(btn);
-      }
+    document.getElementById('crumb').textContent = 'Glossary & Who’s Who';
+    const bar = document.querySelector('#app .exam-mode-bar');
+    if (bar) {
+      bar.outerHTML = buildFshThreeTabBar(mode, allTerms.length, people.length, totalMastTerms, totalMastPeople) +
+        (mode === 'flashcards' ? `
+          <div style="margin-bottom:10px;">
+            <div class="fsh-fc-switch">
+              <button class="pill-btn primary" onclick="setFshFcSource('glossary')">Glossary by Theme (${totalMastTerms}/${allTerms.length})</button>
+              <button class="pill-btn" onclick="setFshFcSource('people')">Who’s Who by Reign(s) (${totalMastPeople}/${people.length})</button>
+            </div>
+          </div>` : '');
     }
   };
 }
@@ -6797,6 +7112,187 @@ if (typeof setRag === 'function') {
     renderSubtopic(id);
   };
 }
+
+/* Full Stop History — Interactive Master Timeline (Theme Filter + Monarch Jump Bar) */
+window.fshTlState = { reign: 'ALL', theme: 'ALL' };
+
+const FSH_TL_THEMES = [
+  { code: 'CP', label: 'Dynasty & Power', color: '#8b1e34' },
+  { code: 'GV', label: 'Government', color: '#3730a3' },
+  { code: 'FP', label: 'Foreign Policy', color: '#0f766e' },
+  { code: 'EC', label: 'Economy & Finance', color: '#b45309' },
+  { code: 'SO', label: 'Society & Rebellions', color: '#7e22ce' },
+  { code: 'RL', label: 'Religion', color: '#047857' }
+];
+
+const FSH_TL_REIGNS = [
+  { id: 'ALL', label: 'All Tudors (1485–1603)' },
+  { id: 'h7',  label: 'Henry VII (1485–1509)' },
+  { id: 'h8',  label: 'Henry VIII (1509–1547)' },
+  { id: 'e6',  label: 'Edward VI (1547–1553)' },
+  { id: 'm1',  label: 'Mary I (1553–1558)' },
+  { id: 'e1',  label: 'Elizabeth I (1558–1603)' }
+];
+
+function cleanTimelineKeyBlock(rawHtml) {
+  const tmp = document.createElement('div');
+  tmp.innerHTML = rawHtml || '';
+  const nodes = Array.from(tmp.children);
+  let skippingKey = false;
+  nodes.forEach(el => {
+    const txt = (el.textContent || '').trim();
+    if (/^This comprehensive timeline integrates/i.test(txt) || /^Use the key below/i.test(txt) || /^Key to Revision Topics/i.test(txt)) {
+      el.remove();
+      if (/Key to Revision Topics/i.test(txt)) skippingKey = true;
+      return;
+    }
+    if (skippingKey && el.tagName === 'UL') {
+      el.remove();
+      skippingKey = false;
+      return;
+    }
+    skippingKey = false;
+  });
+  return tmp.innerHTML;
+}
+
+function setFshTlReign(r) {
+  window.fshTlState.reign = r;
+  applyFshTimelineFilter();
+}
+
+function setFshTlTheme(t) {
+  window.fshTlState.theme = t;
+  applyFshTimelineFilter();
+}
+
+function applyFshTimelineFilter() {
+  const host = document.getElementById('fsh-tl-body');
+  if (!host) return;
+  const rSel = window.fshTlState.reign || 'ALL';
+  const tSel = window.fshTlState.theme || 'ALL';
+
+  document.querySelectorAll('[data-tl-reign-btn]').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-tl-reign-btn') === rSel);
+  });
+  document.querySelectorAll('[data-tl-theme-btn]').forEach(b => {
+    const code = b.getAttribute('data-tl-theme-btn');
+    const isAct = (code === tSel);
+    b.classList.toggle('active', isAct);
+    const col = b.getAttribute('data-tl-color');
+    if (isAct && col) {
+      b.style.background = col; b.style.borderColor = col; b.style.color = '#fff';
+    } else {
+      b.style.background = ''; b.style.borderColor = ''; b.style.color = '';
+    }
+  });
+
+  let shownEvents = 0;
+  host.querySelectorAll('.fsh-tl-reign-sec').forEach(sec => {
+    const secReign = sec.getAttribute('data-reign');
+    const reignMatch = (rSel === 'ALL' || secReign === rSel);
+    if (!reignMatch) {
+      sec.classList.add('fsh-tl-hidden');
+      return;
+    }
+    let secCount = 0;
+    sec.querySelectorAll('ul').forEach(ul => {
+      let ulCount = 0;
+      ul.querySelectorAll('li').forEach(li => {
+        const codes = (li.getAttribute('data-themes') || '').split(',').filter(Boolean);
+        const ok = (tSel === 'ALL' || codes.includes(tSel));
+        li.classList.toggle('fsh-tl-hidden', !ok);
+        if (ok) { ulCount++; secCount++; shownEvents++; }
+      });
+      ul.classList.toggle('fsh-tl-hidden', ulCount === 0);
+      const prev = ul.previousElementSibling;
+      if (prev && prev.tagName === 'P') prev.classList.toggle('fsh-tl-hidden', ulCount === 0);
+    });
+    sec.classList.toggle('fsh-tl-hidden', secCount === 0);
+  });
+
+  const cntEl = document.getElementById('fsh-tl-count');
+  if (cntEl) {
+    const rObj = FSH_TL_REIGNS.find(x => x.id === rSel) || FSH_TL_REIGNS[0];
+    const tObj = FSH_TL_THEMES.find(x => x.code === tSel);
+    const tLabel = tObj ? tObj.label : 'All Themes';
+    cntEl.textContent = `Showing ${shownEvents} key event${shownEvents===1?'':'s'} · ${tLabel} · ${rObj.label}`;
+  }
+}
+
+function buildInteractiveTimelineSections() {
+  const combined = document.createElement('div');
+  combined.innerHTML = cleanTimelineKeyBlock(APP_DATA.timelineY12) + cleanTimelineKeyBlock(APP_DATA.timelineY13);
+
+  const tagMap = {};
+  FSH_TL_THEMES.forEach(t => { tagMap[t.code] = t.label; });
+
+  const container = document.createElement('div');
+  let curSec = null;
+  let curReign = 'h7';
+
+  function startSection(reignId, headingEl) {
+    curReign = reignId;
+    curSec = document.createElement('div');
+    curSec.className = 'fsh-tl-reign-sec';
+    curSec.setAttribute('data-reign', reignId);
+    if (headingEl) curSec.appendChild(headingEl);
+    container.appendChild(curSec);
+  }
+
+  Array.from(combined.children).forEach(el => {
+    const txt = (el.textContent || '').trim();
+    if (/^H[2-5]$/.test(el.tagName)) {
+      if (/Henry VII/i.test(txt)) { startSection('h7', el); return; }
+      if (/Henry VIII|Break with Rome|Final Years.*1547/i.test(txt)) { startSection('h8', el); return; }
+      if (/Edward VI/i.test(txt)) { startSection('e6', el); return; }
+      if (/Mary I/i.test(txt)) { startSection('m1', el); return; }
+      if (/Elizabeth/i.test(txt)) { startSection('e1', el); return; }
+    }
+    if (!curSec) startSection(curReign, null);
+
+    if (el.tagName === 'UL') {
+      el.querySelectorAll('li').forEach(li => {
+        const found = [];
+        let html = li.innerHTML;
+        html = html.replace(/<strong>\s*((?:\[[A-Z]{2}\]\s*)+)<\/strong>/g, (_, grp) => grp);
+        html = html.replace(/\[(CP|GV|FP|EC|SO|RL)\]/g, (_, code) => {
+          if (!found.includes(code)) found.push(code);
+          return `<span class="fsh-tl-tag t-${code}">${tagMap[code] || code}</span>`;
+        });
+        li.innerHTML = html;
+        li.setAttribute('data-themes', found.join(','));
+      });
+    }
+    curSec.appendChild(el);
+  });
+
+  return container.innerHTML;
+}
+
+renderTimeline = function() {
+  document.getElementById('crumb').textContent = 'Master Timeline (1485–1603)';
+  const reignBtns = FSH_TL_REIGNS.map(r =>
+    `<button class="fsh-tl-pill ${window.fshTlState.reign===r.id?'active':''}" data-tl-reign-btn="${r.id}" onclick="setFshTlReign('${r.id}')">${r.label}</button>`
+  ).join('');
+  const themeBtns = `<button class="fsh-tl-pill ${window.fshTlState.theme==='ALL'?'active':''}" data-tl-theme-btn="ALL" onclick="setFshTlTheme('ALL')">All Themes</button>` +
+    FSH_TL_THEMES.map(t =>
+      `<button class="fsh-tl-pill ${window.fshTlState.theme===t.code?'active':''}" data-tl-theme-btn="${t.code}" data-tl-color="${t.color}" onclick="setFshTlTheme('${t.code}')">${t.label}</button>`
+    ).join('');
+
+  document.getElementById('app').innerHTML = `
+    <div class="prose-card" id="ttsTarget">
+      <h1 style="margin-top:0;margin-bottom:4px;">Master Chronological Timeline (1485–1603)</h1>
+      <p style="margin:0;color:var(--text-muted);font-size:13.5px;">Filter by <strong>Reign</strong> or isolate a single <strong>Theme</strong> across all 118 years to trace continuity and change for Section B Breadth Essays.</p>
+      <div class="fsh-tl-controls">
+        <div class="fsh-tl-row"><span class="fsh-tl-label">Monarch:</span>${reignBtns}</div>
+        <div class="fsh-tl-row"><span class="fsh-tl-label">Theme:</span>${themeBtns}</div>
+        <div class="fsh-tl-count" id="fsh-tl-count"></div>
+      </div>
+      <div id="fsh-tl-body">${buildInteractiveTimelineSections()}</div>
+    </div>`;
+  applyFshTimelineFilter();
+};
 
 
 applyPrefs();
