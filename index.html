@@ -592,9 +592,9 @@ body {
 .pst-seg button.active { background: var(--accent); color: #fff; }
 
 /* Interactive Tudor Europe Map Styles */
-:root { --eu-sea: #dbeafe; --eu-sea-txt: #1e3a8a; }
-[data-theme="dark"] { --eu-sea: #0f2942; --eu-sea-txt: #93c5fd; }
-[data-theme="cream"] { --eu-sea: #e6eef5; }
+:root { --eu-sea: #dfe6ec; --eu-sea-txt: #364c66; }
+[data-theme="dark"] { --eu-sea: #0f2942; --eu-sea-txt: #9fb4c9; }
+[data-theme="cream"] { --eu-sea: #e4e6df; }
 .eu-monarch-bar { display:grid; grid-template-columns:repeat(5, 1fr); gap:7px; margin:14px 0 12px; }
 @media (max-width:740px) { .eu-monarch-bar { grid-template-columns:repeat(2, 1fr); } }
 .eu-m-btn {
@@ -2515,10 +2515,10 @@ function renderDashboard(ragOnly = 'ALL') {
     </div>
     ${renderDashRankBanner()}
     <div class="stats-grid">
-      <div class="stat-card">${ringSVG(overall, '#4f46e5')}<div class="stat-meta"><h3>Overall Mastery</h3><div class="big">${overall}%</div></div></div>
-      <div class="stat-card">${ringSVG(Math.round(greenCnt/total*100), '#10b981')}<div class="stat-meta"><h3>Rated Green (RAG)</h3><div class="big">${greenCnt} / ${subs.length}</div></div></div>
-      <div class="stat-card">${ringSVG(Math.round(quizDone/total*100), '#f59e0b')}<div class="stat-meta"><h3>Quizzes Mastered (75%+)</h3><div class="big">${quizDone} / ${subs.length}</div></div></div>
-      <div class="stat-card">${ringSVG(Math.round(fcDone/total*100), '#7c3aed')}<div class="stat-meta"><h3>Flashcard Decks Cleared</h3><div class="big">${fcDone} / ${subs.length}</div></div></div>
+      <div class="stat-card">${ringSVG(overall, '#7d2638')}<div class="stat-meta"><h3>Overall Mastery</h3><div class="big">${overall}%</div></div></div>
+      <div class="stat-card">${ringSVG(Math.round(greenCnt/total*100), '#2f6150')}<div class="stat-meta"><h3>Rated Green (RAG)</h3><div class="big">${greenCnt} / ${subs.length}</div></div></div>
+      <div class="stat-card">${ringSVG(Math.round(quizDone/total*100), '#8c5a20')}<div class="stat-meta"><h3>Quizzes Mastered (75%+)</h3><div class="big">${quizDone} / ${subs.length}</div></div></div>
+      <div class="stat-card">${ringSVG(Math.round(fcDone/total*100), '#3d4a73')}<div class="stat-meta"><h3>Flashcard Decks Cleared</h3><div class="big">${fcDone} / ${subs.length}</div></div></div>
     </div>
     <div style="margin-bottom:16px;">
       <h2 style="margin:0;font-size:19px;">The Tudor Monarchs (1485&ndash;1603)</h2>
@@ -2943,8 +2943,8 @@ function renderEuropeMapInner(tabsHtml) {
   const pinSvg = pins.map(p => {
     const active = (p.key === selKey);
     const cObj = cur.countries[p.key];
-    const fill = active ? '#9f1239' : '#1c1917';
-    const stroke = active ? '#ffffff' : '#f3d27a';
+    const fill = active ? '#7d2638' : '#1c1917';
+    const stroke = active ? '#ffffff' : '#c69b4b';
     const r = active ? 22 : 18.5;
     return `<g class="eu-pin ${active?'selected':''}" onclick="setMapCountry('${p.key}')">
       <title>${p.num}. ${cObj ? cObj.name : p.key}</title>
@@ -2954,12 +2954,12 @@ function renderEuropeMapInner(tabsHtml) {
   }).join('');
 
   const statusColors = {
-    home:     { bg:'#ffe4e6', fg:'#9f1239' },
-    ally:     { bg:'#d1fae5', fg:'#047857' },
-    rival:    { bg:'#fee2e2', fg:'#b91c1c' },
-    shifting: { bg:'#fef3c7', fg:'#b45309' },
-    union:    { bg:'#ffedd5', fg:'#9a3412' },
-    absorbed: { bg:'#e2e8f0', fg:'#334155' }
+    home:     { bg:'rgba(125,38,56,.13)', fg:'#7d2638' },
+    ally:     { bg:'rgba(47,97,80,.13)', fg:'#2f6150' },
+    rival:    { bg:'rgba(139,38,53,.13)', fg:'#8b2635' },
+    shifting: { bg:'rgba(140,90,32,.14)', fg:'#8c5a20' },
+    union:    { bg:'rgba(133,73,37,.14)', fg:'#7d4524' },
+    absorbed: { bg:'rgba(93,85,78,.14)', fg:'#4f4842' }
   };
   const sc = statusColors[sel.status] || statusColors.shifting;
 
@@ -3110,15 +3110,15 @@ function renderForeignGraphHtml() {
     const isZero = (sc === 0);
     const stroke = isZero ? 'var(--text-muted)' : 'var(--border)';
     const dash = isZero ? '' : '3,3';
-    const lblColor = sc >= 3 ? '#047857' : (sc <= -3 ? '#dc2626' : 'var(--text-muted)');
+    const lblColor = sc >= 3 ? '#2f6150' : (sc <= -3 ? '#8b2635' : 'var(--text-muted)');
     gridSvg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="${stroke}" stroke-width="${isZero?1.6:1}" stroke-dasharray="${dash}"/>`;
     gridSvg += `<text x="${padL-8}" y="${y+3.5}" text-anchor="end" fill="${lblColor}" font-size="9.5" font-weight="${isZero||Math.abs(sc)===4?'800':'600'}">${sc>0?'+'+sc:sc} · ${G.scaleLabels[String(sc)]}</text>`;
   }
 
   // Soft background zones (Alliance top, War bottom)
   const zonesSvg = `
-    <rect x="${padL}" y="${padT}" width="${plotW}" height="${yOf(2)-padT}" fill="rgba(16,185,129,.07)"/>
-    <rect x="${padL}" y="${yOf(-2)}" width="${plotW}" height="${yOf(-4)-yOf(-2)}" fill="rgba(239,68,68,.07)"/>`;
+    <rect x="${padL}" y="${padT}" width="${plotW}" height="${yOf(2)-padT}" fill="rgba(47,97,80,.08)"/>
+    <rect x="${padL}" y="${yOf(-2)}" width="${plotW}" height="${yOf(-4)-yOf(-2)}" fill="rgba(139,38,53,.08)"/>`;
 
   // Reign boundary lines when viewing All Tudors (1485-1603)
   let xTicksSvg = '';
@@ -3187,7 +3187,7 @@ function renderForeignGraphHtml() {
           <span class="eu-badge" style="background:${activeInfo.pw.color};color:#fff;">${activeInfo.pw.name}</span>
           <span class="badge">${activeInfo.reignName} · ${activeInfo.pt.dateLabel}</span>
         </div>
-        <span class="eu-badge" style="background:${activeInfo.pt.score>=2?'#d1fae5':(activeInfo.pt.score<=-2?'#fee2e2':'#fef3c7')};color:${activeInfo.pt.score>=2?'#047857':(activeInfo.pt.score<=-2?'#b91c1c':'#b45309')};">
+        <span class="eu-badge" style="background:${activeInfo.pt.score>=2?'rgba(47,97,80,.14)':(activeInfo.pt.score<=-2?'rgba(139,38,53,.13)':'rgba(140,90,32,.14)')};color:${activeInfo.pt.score>=2?'#2f6150':(activeInfo.pt.score<=-2?'#8b2635':'#8c5a20')};">
           Warmth Rating: ${activeInfo.pt.score>0?'+'+activeInfo.pt.score:activeInfo.pt.score} (${G.scaleLabels[String(activeInfo.pt.score)]})
         </span>
       </div>
