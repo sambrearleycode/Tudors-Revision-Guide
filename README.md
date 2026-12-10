@@ -1,13 +1,17 @@
-# AQA A-Level History 1C: The Tudors — England, 1485–1603
+# Full Stop History — AQA A-Level History 1C: The Tudors — England, 1485–1603
 
-Interactive, accessibility-first revision web app companion for **Fine Arts College** A-Level History students studying **AQA 7042/1C (The Tudors: England, 1485–1603)**.
+Interactive, accessibility-first revision web app companion created by **Samuel Brearley** (**Full Stop History**) for students studying **AQA 7042/1C (The Tudors: England, 1485–1603)**.
 
 ---
 
 ## Features
-- **Complete 2026–27 Specification Coverage:** 24 subtopics spanning Year 12 (Consolidation of the Tudor Dynasty: Henry VII & Henry VIII, 1485–1547) and Year 13 (Turmoil & Triumph: Mid-Tudor Crisis & Elizabeth I, 1547–1603).
+- **Complete Specification Coverage:** 4 themes and 24 subtopics spanning Year 12 (*Henry VII, 1485–1509* and *Henry VIII, 1509–1547*) and Year 13 (*Mid-Tudor Crisis & Early Elizabeth, 1547–1563* and *Triumph of Elizabeth, 1563–1603*).
 - **Active Recall & Exam Practice:** 481 comprehension recall checks, 384 multiple-choice questions, and 385 interactive flashcards.
-- **Visual & Archive Support:** 9 verified contemporary Tudor portraits and historical artworks (with tap-to-zoom lightbox), 5 custom visual diagrams/timelines, an **Interactive 5-Monarch Europe Foreign Policy Map (1485–1603)** tracking England's changing relations with 9 European powers (including Brittany's absorption, Burgundy → Charles V's HRE → Philip II's Spain → Dutch Revolt split, and a 5-reign comparison view), and an **Interactive Foreign Relations Line Graph** plotting warmth/hostility (`+4` Formal Alliance to `-4` Outright War) with multi-country overlays and 161 clickable hinge-event nodes.
+- **Interactive Tudor Foreign Policy Tools:**
+  - **Interactive 5-Monarch Europe Foreign Policy Map (1485–1603):** Tracking England's shifting relations across Tudor reigns and European powers.
+  - **Interactive Foreign Relations Line Graph:** Comparing England's warmth and hostility across 6 major European powers and 5 Tudor reigns.
+- **Exam Skills & Breadth Essay Support:** 28 past questions, 25 past-question deconstruction flashcards, 4 Section A historical-interpretations practice sets, thematic Breadth Matrices, Writing Lab, and Year 12 & Year 13 Timelines & Historiography.
+- **Reference & Visual Support:** 16-item Picture Quiz (with tap-to-zoom lightbox), 70 glossary terms, 82 key people profiles, and 44 additional resources.
 - **Built-in Accessibility & Dyslexia-Friendly Toolkit:**
   - Switchable fonts (**OpenDyslexic**, **Lexend**, **Atkinson Hyperlegible**, and standard sans-serif)
   - 5 tinted colour overlays (Cream, Blue, Mint, Rose, Dark Mode)
@@ -21,7 +25,7 @@ Interactive, accessibility-first revision web app companion for **Fine Arts Coll
 ```text
 ├── index.html          # Main interactive web app interface
 ├── tudors_data.js      # Full revision notes, quizzes, flashcards & metadata
-├── images/             # Public Domain historical Tudor portraits & artworks
+├── images/             # 95 files: 40 portraits/artworks/maps/textures, 55 portraits (people/)
 └── README.md
 ```
 
@@ -36,5 +40,5 @@ Interactive, accessibility-first revision web app companion for **Fine Arts Coll
 ---
 
 ## Credits & Copyright
-- **Revision Content & Web App:** © Sam Brearley. All rights reserved. Provided free for educational use by students; please do not redistribute or republish commercially without permission.
-- **Historical Artworks:** Public Domain portraits and engravings via Wikimedia Commons; individual attributions appear beneath each image in the app.
+- **Revision Content & Web App:** © Samuel Brearley (Full Stop History). All rights reserved. Provided free for educational use by students; please do not redistribute or republish commercially without permission.
+- **Historical Artworks:** Public Domain Tudor portraits and engravings via Wikimedia Commons; individual attributions appear beneath each image in the app.
