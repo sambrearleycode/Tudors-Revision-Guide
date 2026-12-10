@@ -628,6 +628,38 @@ body {
   background: transparent !important; border: none !important; margin: 0 auto 14px;
   filter: drop-shadow(0 3px 16px rgba(0, 0, 0, .45));
 }
+button.pill-btn.fsh-print-cta,
+.hero-card button.pill-btn.fsh-print-cta {
+  background: linear-gradient(135deg, rgba(220, 178, 86, .34), rgba(168, 122, 38, .24)) !important;
+  color: #fffdf5 !important;
+  border: 1.5px solid rgba(242, 212, 134, .88) !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 248, 225, .28) !important;
+}
+button.pill-btn.fsh-print-cta:hover,
+.hero-card button.pill-btn.fsh-print-cta:hover {
+  background: linear-gradient(135deg, rgba(228, 188, 96, .48), rgba(188, 138, 46, .34)) !important;
+  border-color: #fde68a !important;
+  transform: translateY(-1.5px);
+}
+.nav-hub.nav-print-guide {
+  margin-top: 6px;
+  border: 1px solid rgba(212, 168, 76, .48) !important;
+  background: linear-gradient(135deg, rgba(212, 168, 76, .16), rgba(180, 134, 40, .06)) !important;
+  color: #f6dc9b !important;
+  font-weight: 700 !important;
+}
+.nav-hub.nav-print-guide:hover {
+  background: linear-gradient(135deg, rgba(212, 168, 76, .26), rgba(180, 134, 40, .14)) !important;
+  border-color: rgba(240, 206, 122, .85) !important;
+}
+[data-theme="cream"] .nav-hub.nav-print-guide,
+[data-theme="blue"] .nav-hub.nav-print-guide,
+[data-theme="sage"] .nav-hub.nav-print-guide {
+  color: #7c5210 !important;
+  background: rgba(180, 134, 40, .12) !important;
+  border-color: rgba(180, 134, 40, .45) !important;
+}
 .gm-time-row { display: grid; grid-template-columns: 220px 1fr 68px; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 13px; }
 @media (max-width:640px) { .gm-time-row { grid-template-columns: 1fr 56px; } .gm-time-bar-wrap { grid-column: 1 / -1; } }
 .gm-time-bar-wrap { background: var(--surface-2); height: 10px; border-radius: 999px; overflow: hidden; }
@@ -713,6 +745,9 @@ body {
 .pst-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-2); }
 .pst-seg button { border: none; background: transparent; padding: 4px 8px; font-size: 11.5px; font-weight: 700; color: var(--text-muted); cursor: pointer; }
 .pst-seg button.active { background: var(--accent); color: #fff; }
+.fsh-site-footer { max-width: 960px; width: 100%; margin: 0 auto 32px; padding: 16px 28px 0; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-muted); line-height: 1.55; text-align: center; }
+.fsh-site-footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.fsh-site-footer a:hover { text-decoration: underline; }
 
 /* Interactive Tudor Europe Map Styles */
 :root { --eu-sea: #dfe6ec; --eu-sea-txt: #364c66; }
@@ -2472,6 +2507,11 @@ input[type="range"]::-moz-range-thumb {
     </div>
   </header>
   <main class="content" id="app"></main>
+  <footer class="fsh-site-footer">
+    <div><strong>&copy; 2026 Sam Brearley &middot; Full Stop History.</strong> All rights reserved.</div>
+    <div style="margin-top:3px;">Full Stop History is an independent educational resource and is not affiliated with, sponsored by, or endorsed by AQA or Cambridge Assessment International Education.</div>
+    <div style="margin-top:5px;"><a href="/terms.html">Terms of Service</a> &middot; <a href="/privacy.html">Privacy Policy &amp; Under-18 Notice</a> &middot; <a href="/credits.html">Image Credits &amp; Licences</a></div>
+  </footer>
 </div>
 
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
@@ -2581,7 +2621,8 @@ function renderNav() {
     { type:'progress', icon:'', label:'Progress, Timer & Trophies' },
     { type:'timeline', icon:'', label:'Master Timeline (1485–1603)' },
     { type:'europemap', icon:'', label:'Europe Map & Relations Graph' },
-    { type:'breadth', icon:'', label:'Breadth Matrices (1485–1603)' },
+    { type:'breadth', icon:'', label:'Thematic Overview (1485–1603)' },
+    { type:'trips', icon:'', label:'Virtual & Self-Guided Trips' },
     { type:'historiography', icon:'', label:'A* Historiography Hub' },
     ...(Array.isArray(APP_DATA.glossaryItems) && APP_DATA.glossaryItems.length ? [{ type:'glossary', icon:'', label:'Glossary & Who\'s Who' }] : []),
     ...(Array.isArray(APP_DATA.additionalResources) && APP_DATA.additionalResources.length ? [{ type:'resources', icon:'', label:'Additional Resources & Log' }] : []),
@@ -2589,6 +2630,7 @@ function renderNav() {
     ...(APP_DATA.subtopics.some(s => s.quiz && s.quiz.length) ? [{ type:'arena', icon:'', label:'Play with Friends' }] : [])
   ];
   let html = hubs.map(h => `<button class="nav-hub ${currentView.type===h.type?'active':''}" onclick="openView('${h.type}')"><span>${h.icon}</span><span>${h.label}</span></button>`).join('');
+  html += `<button class="nav-hub nav-print-guide" onclick="openPrintRevisionGuide()"><span></span><span>Print Friendly Revision Guide</span></button>`;
 
   const subs = visibleSubtopics();
   const byTheme = {};
@@ -2635,7 +2677,7 @@ function renderDashboard(ragOnly = 'ALL') {
         <button class="pill-btn osh-cta-glass" onclick="openView('europemap')">Europe Map &amp; Graph</button>
         <button class="pill-btn osh-cta-glass" onclick="openView('exams')">Exam Skills &amp; Past Papers</button>
         ${APP_DATA.subtopics.some(s => s.quiz && s.quiz.length) ? `<button class="pill-btn osh-cta-glass" onclick="openView('arena')">Play with Friends</button>` : ''}
-        <button class="pill-btn osh-cta-glass" onclick="openPrintRevisionGuide()">Print Friendly Revision Guide</button>
+        <button class="pill-btn fsh-print-cta" onclick="openPrintRevisionGuide()">Print Friendly Revision Guide</button>
       </div>
     </div>
     ${renderDashRankBanner()}
@@ -3068,6 +3110,7 @@ function openView(type) {
   else if (type === 'timeline') renderTimeline();
   else if (type === 'europemap') renderEuropeMap();
   else if (type === 'breadth') renderBreadth();
+  else if (type === 'trips') renderTrips();
   else if (type === 'historiography') renderHistoriography();
   else if (type === 'glossary') renderGlossary();
   else if (type === 'resources') renderResources();
@@ -3462,9 +3505,14 @@ function renderForeignGraphHtml() {
 }
 
 
+function renderTrips() {
+  document.getElementById('crumb').textContent = 'Virtual & Self-Guided Trips';
+  document.getElementById('app').innerHTML = `<div class="prose-card" style="margin-bottom:18px;"><div class="fsh-course-kicker" style="margin-bottom:6px;">AQA A-Level &middot; Component 1C Fieldwork &amp; Virtual Visits</div><h1 style="margin:0 0 8px;">Virtual &amp; Self-Guided Trips</h1><p style="margin:0;color:var(--text-muted);font-size:14px;">Interactive historical site tours linking surviving Tudor architecture, spatial politics, primary sources, and AQA 1C historiography directly to the specification.</p></div><div class="maps-hub-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;"><article class="prose-card" style="display:flex;flex-direction:column;gap:12px;padding:0;overflow:hidden;"><div style="background:var(--surface-2);border-bottom:1px solid var(--border);overflow:hidden;"><img src="images/hcp_trip_thumb.jpg" alt="Henry VIII Principal Floor Plan of Hampton Court Palace" style="display:block;width:100%;height:230px;object-fit:cover;object-position:center;"></div><div style="padding:0 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1;"><span class="badge" style="align-self:flex-start;">Self-Led On-Site &amp; Virtual Tour &middot; 1514–1562</span><h2 style="margin:0;font-size:1.35em;">Hampton Court Palace: AQA 1C Tudors Tour</h2><p style="margin:0;color:var(--text-muted);font-size:13.8px;line-height:1.55;">Follow a 12-stop route from Cardinal Wolsey's Base Court and the Great Hall to the demolished Privy Chamber, Wolsey's Eltham Ordinances (1526), Chapel Royal, and Tudor Kitchens, complete with an interactive offline floorplan, 66 AQA 1C check-in questions, historian lenses, and fieldwork note export.</p><div style="margin-top:auto;padding-top:6px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;"><a href="https://sambrearleycode.github.io/Hampton-Court-Palace-Tour/" target="_blank" rel="noopener noreferrer" class="pill-btn primary" style="text-decoration:none;">Launch Hampton Court Tour &rarr;</a><span style="font-size:12px;color:var(--text-muted);">Works both on location and from home</span></div></div></article></div>`;
+}
+
 function renderBreadth() {
-  document.getElementById('crumb').textContent = 'Cross-Reign Breadth Matrices (1485–1603)';
-  document.getElementById('app').innerHTML = `<div class="prose-card" id="ttsTarget"><h1 style="margin-top:0;">Cross-Reign Breadth Synthesis Matrices (1485–1603)</h1>${APP_DATA.breadthMatrices}</div>`;
+  document.getElementById('crumb').textContent = 'Thematic Overview (1485–1603)';
+  document.getElementById('app').innerHTML = `<div class="prose-card" id="ttsTarget"><h1 style="margin-top:0;">Thematic Overview (1485–1603)</h1>${APP_DATA.breadthMatrices}</div>`;
 }
 
 function renderHistoriography() {
@@ -3769,7 +3817,6 @@ function renderResourcesList() {
     if (resState.yr !== 'ALL' && r.yr !== 'Both' && r.yr !== resState.yr) return false;
     if (resState.status === 'DONE' && !state.resChecked[r.id]) return false;
     if (resState.status === 'TODO' && state.resChecked[r.id]) return false;
-    if (resState.status === 'LIB' && !r.inLibrary) return false;
     if (q && !(r.title + ' ' + r.creator + ' ' + r.description + ' ' + r.relevance + ' ' + (r.subtopics||[]).join(' ')).toLowerCase().includes(q)) return false;
     return true;
   });
@@ -3789,7 +3836,6 @@ function renderResourcesList() {
             <div class="res-meta-row">
               <span class="badge">${escHtml(r.categoryLabel || r.category)}</span>
               <span class="badge">${escHtml(r.yr)}</span>
-              ${r.inLibrary ? `<span class="res-lib-badge">In FAC History Library</span>` : ''}
               ${r.isFree ? `<span class="res-free-badge">Free Access</span>` : ''}
             </div>
             <h3 style="margin:2px 0 3px;font-size:1.12em;">${escHtml(r.title)}</h3>
@@ -3893,7 +3939,6 @@ function renderResources() {
   state.resChecked = state.resChecked || {};
   const doneCnt = all.filter(r => state.resChecked[r.id]).length;
   const pct = all.length ? Math.round((doneCnt / all.length) * 100) : 0;
-  const libCnt = all.filter(r => r.inLibrary).length;
 
   const tabsHtml = RES_CATS.map(c => {
     const cnt = c.id === 'ALL' ? all.length : all.filter(r => r.category === c.id).length;
@@ -3912,10 +3957,9 @@ function renderResources() {
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;margin-top:12px;">
         <span>Your Wider-Reading Progress: <strong style="color:#059669;">${doneCnt} / ${all.length}</strong> resources explored (${pct}%)</span>
-        <span style="color:var(--text-muted);">${libCnt} titles in FAC History Library</span>
       </div>
       <div class="res-prog-wrap"><div class="res-prog-fill" style="width:${pct}%;"></div></div>
-      <div class="res-caution"><strong>UK Availability Note:</strong> Streaming, broadcast, and podcast catalogues change frequently. Platform suggestions below are indicative — always check BBC iPlayer, Channel 4, Spotify, YouTube, or your school or local library for current access.</div>
+      <div class="res-caution"><strong>UK Availability Note:</strong> Streaming, broadcast, and podcast catalogues change frequently. Platform suggestions below are indicative — always check BBC iPlayer, Channel 4, Spotify, YouTube, or your <strong>school or local public library</strong> for current access.</div>
       <div class="res-tabs">${tabsHtml}</div>
       <div class="res-filters">
         <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
@@ -3926,7 +3970,6 @@ function renderResources() {
           <button class="pill-btn ${resState.status==='ALL'?'primary':''}" onclick="setResStatus('ALL')">All</button>
           <button class="pill-btn ${resState.status==='DONE'?'primary':''}" onclick="setResStatus('DONE')">✓ Completed (${doneCnt})</button>
           <button class="pill-btn ${resState.status==='TODO'?'primary':''}" onclick="setResStatus('TODO')">○ To Explore</button>
-          <button class="pill-btn ${resState.status==='LIB'?'primary':''}" onclick="setResStatus('LIB')">FAC Library (${libCnt})</button>
         </div>
         <input type="search" class="search-box" style="width:230px;padding:7px 11px;" placeholder="Search title, author, topic..." value="${escHtml(resState.search)}" oninput="setResSearch(this.value)">
       </div>
@@ -4801,7 +4844,7 @@ function printSecAPaper(idx) {
     <ul>
       <li>Answer <strong>Question 01</strong> using all three ${isTudor ? 'extracts (Extracts A, B and C)' : 'primary sources (Sources A, B and C)'} and your understanding of the historical context.</li>
       <li>Evaluate each ${isTudor ? 'extract' : 'source'} separately in turn — you do <strong>not</strong> need to compare them or write a separate introduction/conclusion.</li>
-      <li><em>Original copyright-free practice paper for Full Stop History revision.</em></li>
+      <li><em>Original independent practice paper by Full Stop History.</em></li>
     </ul>
   </div>
   <div class="qbox">Question 01: ${escHtml(item.question)} &nbsp;[30 marks]</div>
@@ -5827,6 +5870,7 @@ function buildPrintRevisionGuideHtml(scope = 'ALL') {
     ${topicsHtml}
     ${guidanceHtml}
     ${pastHtml}
+    <div style="margin-top:24px;padding-top:10px;border-top:1px solid #cbd5e1;font-family:system-ui,sans-serif;font-size:8.5pt;color:#475569;text-align:center;">&copy; 2026 Sam Brearley &middot; Full Stop History. Independent educational resource — not affiliated with, sponsored by, or endorsed by AQA or Cambridge Assessment International Education.</div>
   </main>
 </body></html>`;
 }
@@ -6375,7 +6419,7 @@ function buildArenaCardPng(cb) {
     ctx.fillText('Scan QR code to play the EXACT same questions!', 360, 825);
     ctx.fillStyle = '#94a3b8';
     ctx.font = '600 16px system-ui, -apple-system, sans-serif';
-    ctx.fillText('Full Stop History · AQA 1C The Tudors', 360, 854);
+    ctx.fillText('Full Stop History Revision Companion', 360, 854);
     cv.toBlob(blob => cb(blob, cv.toDataURL('image/png')), 'image/png');
   };
 
