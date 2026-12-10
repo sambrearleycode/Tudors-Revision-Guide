@@ -348,6 +348,26 @@ body {
 .lightbox-inner { max-width: 1120px; width: 100%; text-align: center; color: #f8fafc; position: relative; }
 .lightbox-inner img { max-width: 100%; max-height: 78vh; border-radius: 10px; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
 .lightbox-cap { margin-top: 12px; font-size: 14px; line-height: 1.45; color: #e2e8f0; }
+.lightbox-inner.has-art-card img { max-height: 64vh; }
+.lb-art-card {
+  max-width: 740px; margin: 12px auto 0; text-align: left; cursor: default;
+  background: rgba(14, 19, 30, 0.94); border: 1px solid rgba(200, 164, 92, 0.48);
+  border-radius: 12px; padding: 14px 18px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.lb-art-kicker {
+  font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+  color: #e3c47e; margin-bottom: 4px;
+}
+.lb-art-title {
+  font-family: var(--font-display, Georgia, serif); font-size: 18px; font-weight: 700;
+  color: #ffffff; line-height: 1.25; margin-bottom: 4px;
+}
+.lb-art-artist {
+  font-size: 13px; font-weight: 600; color: #f3d999; margin-bottom: 7px;
+}
+.lb-art-desc {
+  font-size: 13.5px; line-height: 1.5; color: #e2e8f0; margin: 0;
+}
 .svg-diagram, .flow-box, .econ-svg-box { position: relative; touch-action: manipulation; }
 .diag-zoom-btn {
   position: absolute; top: 8px; right: 8px; z-index: 4;
@@ -2986,14 +3006,38 @@ function closeLightbox() {
   const dw = document.getElementById('lbDiagWrap');
   if (dw) { dw.classList.remove('show'); dw.innerHTML = ''; }
 }
-function openLightbox(src, cap) {
+function openLightbox(src, cap, artMeta) {
   const img = document.getElementById('lbImg');
   const dw = document.getElementById('lbDiagWrap');
+  const capEl = document.getElementById('lbCap');
+  const inner = document.querySelector('#lightbox .lightbox-inner');
   if (dw) { dw.classList.remove('show'); dw.innerHTML = ''; }
   if (img) { img.style.display = ''; img.src = src; }
-  document.getElementById('lbCap').textContent = cap || '';
+  if (inner) inner.classList.toggle('has-art-card', !!artMeta);
+  if (capEl) {
+    if (artMeta && (artMeta.title || artMeta.artist || artMeta.desc)) {
+      capEl.innerHTML = `<div class="lb-art-card" onclick="event.stopPropagation()">
+        ${artMeta.rankLabel ? `<div class="lb-art-kicker">${escHtml(artMeta.rankLabel)}</div>` : ''}
+        <div class="lb-art-title">${escHtml(artMeta.title || '')}</div>
+        ${artMeta.artist ? `<div class="lb-art-artist">Artist: ${escHtml(artMeta.artist)}</div>` : ''}
+        ${artMeta.desc ? `<p class="lb-art-desc">${escHtml(artMeta.desc)}</p>` : ''}
+      </div>`;
+    } else {
+      capEl.textContent = cap || '';
+    }
+  }
   document.getElementById('lightbox').classList.add('open');
 }
+window.openRankLightbox = function(idx) {
+  const item = (window._fshRankArtItems || [])[idx];
+  if (!item) return;
+  openLightbox(item.src, '', {
+    rankLabel: item.rankLabel || `Rank ${idx + 1}/16`,
+    title: item.title || '',
+    artist: item.artist || '',
+    desc: item.desc || ''
+  });
+};
 function openDiagramLightbox(el) {
   if (!el) return;
   const img = document.getElementById('lbImg');
@@ -5622,6 +5666,7 @@ function renderProgress() {
                 <span style="font-size:11px;font-weight:800;color:${i<=g.rankIdx?'#059669':'var(--text-muted)'};">${tag}</span>
               </div>
               <div style="font-size:12px;color:var(--text-muted);">${r.desc}</div>
+              ${(i <= g.rankIdx && r.artMeta) ? `<div style="margin-top:6px;"><button type="button" class="pill-btn" style="font-size:11px;padding:3px 9px;" onclick="openRankLightbox(${i})">View artwork details →</button></div>` : ''}
             </div>`;
         }).join('')}
       </div>
@@ -7112,22 +7157,38 @@ window._fshRankPreviewIdx = null;
 
 function getTudorRankMedia() {
   return [
-    { src: 'images/rank01_labourer.jpg?v=pd2026',   pos: 'center 56%', tx: 0, ty: 0, sc: 1.02, desc: 'Landless wage-earners at the base of the Great Chain of Being.' },
-    { src: 'images/rank02_husbandman.jpg?v=pd2026', pos: 'center 56%', tx: 0, ty: 0, sc: 1.02, desc: 'Small tenant farmers renting modest arable strips to feed their families.' },
-    { src: 'images/rank03_apprentice.jpg?v=pd2026', shift: true, left: 30, fadeExtra: 2, pos: '50% 24%', sc: 1.00, desc: 'Youths legally bound (usually for seven years) to learn a guild craft.' },
-    { src: 'images/rank04_journeyman.jpg?v=pd2026', shift: true, left: 30, fadeExtra: 2, pos: '50% 34%', sc: 1.00, desc: 'Fully trained craftsmen earning daily wages from a guild master.' },
-    { src: 'images/rank05_yeoman.jpg?v=pd2026f',    pos: 'center 8%',  tx: 0, ty: 0, sc: 1.02, desc: 'Prosperous freehold farmers — the voting backbone of the Tudor shire.' },
-    { src: 'images/rank06_merchant.jpg?v=pd2026',   shift: true, left: 32, fadeExtra: 4, pos: '50% 16%', sc: 1.00, desc: 'Wealthy guild leaders and merchants driving England’s wool and cloth trade.' },
-    { src: 'images/rank07_constable.jpg?v=pd2026',  shift: true, left: 24, fadeExtra: 2, pos: '62% 20%', sc: 1.00, desc: 'Unpaid local officers maintaining village order, church upkeep, and poor relief.' },
-    { src: 'images/rank08_gentleman.jpg?v=pd2026',  shift: true, left: 34, fadeExtra: 4, pos: '50% 6%',  sc: 1.00, desc: 'Minor landed gentry living without manual labour and bearing a coat of arms.' },
-    { src: 'images/rank09_esquire.jpg?v=pd2026',    shift: true, left: 34, fadeExtra: 4, pos: '50% 4%', sc: 1.00, desc: 'Established county gentry holding substantial estates and local patronage.' },
-    { src: 'images/rank10_jp.jpg?v=pd2026',         shift: true, left: 24, fadeExtra: 4, pos: '100% 34%', sc: 1.00, desc: 'Unpaid county magistrates enforcing Tudor statutes and order at Quarter Sessions.' },
-    { src: 'images/rank11_knight.jpg?v=pd2026',     shift: true, left: 34, fadeExtra: 4, pos: '50% 6%',  sc: 1.00, desc: 'Leading county gentry elected to represent their shire in the House of Commons.' },
-    { src: 'images/rank12_baron.jpg?v=pd2026',      shift: true, left: 34, fadeExtra: 4, pos: '50% 8%',  sc: 1.00, desc: 'First tier of the hereditary peerage, summoned by royal writ to the Lords.' },
-    { src: 'images/rank13_viscount.jpg?v=pd2026',   pos: 'center 45%', tx: 0, ty: 0, sc: 1.02, desc: 'Rising peerage rank between Baron and Earl, often granted for royal service.' },
-    { src: 'images/rank14_earl.jpg?v=pd2026',       shift: true, left: 26, fadeExtra: 4, pos: '50% 22%', sc: 1.00, desc: 'Great territorial magnates commanding regional estates, patronage, and retainers.' },
-    { src: 'images/rank15_duke.jpg?v=pd2026',       shift: true, left: 34, fadeExtra: 4, pos: '50% 8%',  sc: 1.00, desc: 'Senior peers and inner-circle statesmen advising the Crown at Court.' },
-    { src: 'images/rank16_monarch.jpg?v=pd2026',    pos: 'center 34%', tx: 0, ty: 0, sc: 1.02, desc: 'God’s anointed sovereign at the summit of the Tudor Great Chain of Being.' }
+    { src: 'images/rank01_labourer.jpg?v=pd2026',   pos: 'center 56%', tx: 0, ty: 0, sc: 1.02, desc: 'Landless wage-earners at the base of the Great Chain of Being.',
+      art: { title: 'The Hay Harvest (1565)', artist: 'Pieter Bruegel the Elder (Oil on panel)', desc: 'Shows rural agricultural day-labourers mowing and gathering hay across summer meadows — illustrating the landless wage-earners at the base of the Tudor Great Chain of Being.' } },
+    { src: 'images/rank02_husbandman.jpg?v=pd2026', pos: 'center 56%', tx: 0, ty: 0, sc: 1.02, desc: 'Small tenant farmers renting modest arable strips to feed their families.',
+      art: { title: 'The Return of the Herd (1565)', artist: 'Pieter Bruegel the Elder (Oil on panel)', desc: 'Captures livestock herders driving cattle down before winter storms, reflecting the seasonal farming rhythms of modest sixteenth-century tenant husbandmen.' } },
+    { src: 'images/rank03_apprentice.jpg?v=pd2026', shift: true, left: 30, fadeExtra: 2, pos: '50% 24%', sc: 1.00, desc: 'Youths legally bound (usually for seven years) to learn a guild craft.',
+      art: { title: 'Der Buchdrucker (The Printing Workshop, from Das Ständebuch, 1568)', artist: 'Jost Amman (Woodcut)', desc: 'Sixteenth-century trade woodcut showing apprentices inking type and assembling pages under a master printer, reflecting the seven-year Tudor guild apprenticeship system.' } },
+    { src: 'images/rank04_journeyman.jpg?v=pd2026', shift: true, left: 30, fadeExtra: 2, pos: '50% 34%', sc: 1.00, desc: 'Fully trained craftsmen earning daily wages from a guild master.',
+      art: { title: 'Der Zimmermann (The Carpenter, from Das Ständebuch, 1568)', artist: 'Jost Amman (Woodcut)', desc: 'Depicts skilled wage-earning carpenters shaping timber beams with broadaxes and adzes outside town walls after completing their guild training.' } },
+    { src: 'images/rank05_yeoman.jpg?v=pd2026f',    pos: 'center 8%',  tx: 0, ty: 0, sc: 1.02, desc: 'Prosperous freehold farmers — the voting backbone of the Tudor shire.',
+      art: { title: 'Market Scene (c. 1550)', artist: 'Pieter Aertsen (Oil on panel)', desc: 'Celebrates abundant farmstead produce and thriving rural households, mirroring the growing prosperity of forty-shilling Tudor freehold yeoman farmers.' } },
+    { src: 'images/rank06_merchant.jpg?v=pd2026',   shift: true, left: 32, fadeExtra: 4, pos: '50% 16%', sc: 1.00, desc: 'Wealthy guild leaders and merchants driving England’s wool and cloth trade.',
+      art: { title: 'Portrait of Georg Gisze (1532)', artist: 'Hans Holbein the Younger (Oil on panel)', desc: 'Painted at the London Hanseatic Steelyard, showing a cloth-trade merchant surrounded by wax seals, balance scales, ledgers, and overseas correspondence.' } },
+    { src: 'images/rank07_constable.jpg?v=pd2026',  shift: true, left: 24, fadeExtra: 2, pos: '62% 20%', sc: 1.00, desc: 'Unpaid local officers maintaining village order, church upkeep, and poor relief.',
+      art: { title: 'The Seven Works of Mercy: Giving Drink to the Thirsty (1504, Rijksmuseum)', artist: 'Master of Alkmaar (Oil on panel)', desc: 'Parish charity panel showing a civic officer pouring drink into wooden bowls for the needy, reflecting the local poor-relief and order duties of Tudor churchwardens and constables.' } },
+    { src: 'images/rank08_gentleman.jpg?v=pd2026',  shift: true, left: 34, fadeExtra: 4, pos: '50% 6%',  sc: 1.00, desc: 'Minor landed gentry living without manual labour and bearing a coat of arms.',
+      art: { title: 'Portrait of Sir Thomas Gresham (c. 1554, Rijksmuseum)', artist: 'Anthonis Mor (Oil on panel)', desc: 'Elizabethan financier and founder of the Royal Exchange (1565), dressed in fine black velvet as a gentleman who lived without manual labour through trade and Crown service.' } },
+    { src: 'images/rank09_esquire.jpg?v=pd2026',    shift: true, left: 34, fadeExtra: 4, pos: '50% 4%', sc: 1.00, desc: 'Established county gentry holding substantial estates and local patronage.',
+      art: { title: 'Portrait of Sir Brian Tuke (c. 1532, National Gallery of Art)', artist: 'Hans Holbein the Younger (Oil on panel)', desc: 'Master of the Posts to Henry VIII wearing fur robes and a heavy gold Tudor chain, illustrating the estates and patronage of established county esquires.' } },
+    { src: 'images/rank10_jp.jpg?v=pd2026',         shift: true, left: 24, fadeExtra: 4, pos: '100% 34%', sc: 1.00, desc: 'Unpaid county magistrates enforcing Tudor statutes and order at Quarter Sessions.',
+      art: { title: 'A View of the Court of Wards and Liveries (c. 1585; engraved 1747)', artist: 'George Vertue after an Elizabethan Painting (Engraving, NPG)', desc: 'Shows Lord Burghley, judges, and royal officers gathered round the green-baize court table, mirroring the statutory authority wielded by Justices of the Peace across Tudor shires.' } },
+    { src: 'images/rank11_knight.jpg?v=pd2026',     shift: true, left: 34, fadeExtra: 4, pos: '50% 6%',  sc: 1.00, desc: 'Leading county gentry elected to represent their shire in the House of Commons.',
+      art: { title: 'Portrait of Sir Henry Lee (1568, National Portrait Gallery)', artist: 'Anthonis Mor (Oil on panel)', desc: 'Knight of the Shire for Buckinghamshire and later Queen Elizabeth I’s Champion, painted in dark court doublet, embroidered ruff, and gilded sword-chain.' } },
+    { src: 'images/rank12_baron.jpg?v=pd2026',      shift: true, left: 34, fadeExtra: 4, pos: '50% 8%',  sc: 1.00, desc: 'First tier of the hereditary peerage, summoned by royal writ to the Lords.',
+      art: { title: 'Thomas Wentworth, 1st Baron Wentworth (1549, National Portrait Gallery)', artist: 'Attributed to John Bettes the Elder (Oil on panel)', desc: 'Lord Chamberlain to Edward VI painted in fur-trimmed parliamentary robes beside his heraldic coat of arms, representing the hereditary peers of the House of Lords.' } },
+    { src: 'images/rank13_viscount.jpg?v=pd2026',   pos: 'center 45%', tx: 0, ty: 0, sc: 1.02, desc: 'Rising peerage rank between Baron and Earl, often granted for royal service.',
+      art: { title: 'The Great Tournament Roll of Westminster (1511, College of Arms)', artist: 'English Court Illuminators (Illuminated parchment)', desc: 'Ceremonial roll celebrating Henry VIII’s grand jousts after Prince Henry’s birth, showcasing the heraldic pomp and court service expected of Tudor noblemen.' } },
+    { src: 'images/rank14_earl.jpg?v=pd2026',       shift: true, left: 26, fadeExtra: 4, pos: '50% 22%', sc: 1.00, desc: 'Great territorial magnates commanding regional estates, patronage, and retainers.',
+      art: { title: 'Henry Howard, Earl of Surrey (1546, National Portrait Gallery)', artist: 'William Scrots (Oil on panel)', desc: 'Monumental Renaissance portrait framed by classical figures and Howard heraldry, painted shortly before Henry VIII had the proud noble heir executed in 1547.' } },
+    { src: 'images/rank15_duke.jpg?v=pd2026',       shift: true, left: 34, fadeExtra: 4, pos: '50% 8%',  sc: 1.00, desc: 'Senior peers and inner-circle statesmen advising the Crown at Court.',
+      art: { title: 'Thomas Howard, 3rd Duke of Norfolk (c. 1539, Royal Collection)', artist: 'Hans Holbein the Younger (Oil on panel)', desc: 'Leader of the conservative nobility holding the gold baton of Earl Marshal and white wand of Lord High Treasurer, wearing the collar of the Order of the Garter.' } },
+    { src: 'images/rank16_monarch.jpg?v=pd2026',    pos: 'center 34%', tx: 0, ty: 0, sc: 1.02, desc: 'God’s anointed sovereign at the summit of the Tudor Great Chain of Being.',
+      art: { title: 'Queen Elizabeth I Going in Procession to Blackfriars (c. 1600)', artist: 'Attributed to Robert Peake (Oil on canvas)', desc: 'State procession showing Elizabeth I borne in an open litter by Knights of the Garter, projecting divine-right royal majesty at the summit of Tudor society.' } }
   ];
 }
 
@@ -7138,8 +7199,14 @@ function getTudorRankMedia() {
       if (mediaList[i]) {
         r.desc = mediaList[i].desc;
         r.img = mediaList[i].src;
+        r.artMeta = mediaList[i].art || null;
       }
     });
+    window._fshRankArtItems = mediaList.map((m, i) => ({
+      src: m.src,
+      rankLabel: TUDOR_RANKS[i] ? `Rank ${i + 1}/16 · ${TUDOR_RANKS[i].title}` : `Rank ${i + 1}/16`,
+      ...(m.art || {})
+    }));
   }
 })();
 
@@ -7155,19 +7222,18 @@ renderDashRankBanner = function() {
     ? `Next Level Up: <strong>${g.nextRank.title}</strong> (${g.xpToNext} XP to go)`
     : `<strong>Maximum Rank Achieved</strong> &mdash; summit of the Tudor Great Chain of Being.`;
 
-  const safeTitle = (r.title || '').replace(/'/g, "\\'");
   const shiftCls = media.shift ? ' fsh-shift-mode' : '';
   const fOff = (media.left || 0) + (media.fadeExtra || 4);
   const wrapStyle = media.shift
     ? `--fsh-fade-solid:${fOff}%;--fsh-fade-mid:${fOff + 11}%;--fsh-fade-soft:${fOff + 22}%;--fsh-fade-end:${fOff + 34}%;`
     : '';
   const imgStyle = media.shift
-    ? `object-position:${media.pos};--fsh-left:${media.left}%;--fsh-sc:${media.sc || 1.15};`
+    ? `object-position:${media.pos};--fsh-left:${media.left}%;--fsh-sc:${media.sc ?? 1.15};`
     : `object-position:${media.pos};--fsh-tx:${media.tx || 0}%;--fsh-ty:${media.ty || 0}%;--fsh-sc:${media.sc || 1.02};`;
 
   return `
     <div class="gm-banner fsh-rank-banner" data-rank-idx="${displayIdx}">
-      <div class="fsh-rank-art-wrap" style="${wrapStyle}" title="Click to inspect full illustration" onclick="openLightbox('${media.src}', 'Rank ${displayIdx + 1}/16: ${safeTitle} — ${media.desc.replace(/'/g, "\\'")}')">
+      <div class="fsh-rank-art-wrap" style="${wrapStyle}" title="Click to inspect artwork & historical details" onclick="openRankLightbox(${displayIdx})">
         <img class="fsh-rank-art${shiftCls}" src="${media.src}" alt="Rank ${displayIdx + 1}: ${r.title}" style="${imgStyle}">
       </div>
       <div class="fsh-rank-body">
