@@ -228,6 +228,54 @@ body {
 .prose-card table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: .92em; overflow-x: auto; display: block; }
 .prose-card th, .prose-card td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
 .prose-card th { background: var(--surface-2); font-weight: 700; }
+.prose-card blockquote.callout {
+  margin: 16px 0 18px; padding: 13px 17px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-left: 4px solid var(--accent); border-radius: 10px;
+  font-size: .95em; line-height: 1.55;
+}
+.prose-card blockquote.callout p:last-child { margin-bottom: 0; }
+
+/* Inline Historical Context Vocabulary (Reading Support — Separate from Revisable Glossary) */
+.fsh-ctx-link {
+  display: inline; padding: 0 1px; margin: 0; border: none;
+  border-bottom: 1.5px dotted rgba(100, 116, 139, 0.72);
+  background: transparent; color: inherit; font: inherit; cursor: pointer;
+  transition: color .18s ease, border-color .18s ease, background .18s ease;
+}
+.fsh-ctx-link:hover, .fsh-ctx-link:focus-visible {
+  color: var(--accent); border-bottom-style: solid; border-bottom-color: var(--accent);
+  background: var(--accent-soft); border-radius: 3px 3px 0 0; outline: none;
+}
+.fsh-ctx-backdrop {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(3px); z-index: 260; display: none;
+  align-items: center; justify-content: center; padding: 18px;
+}
+.fsh-ctx-backdrop.open { display: flex; }
+.fsh-ctx-modal {
+  position: relative; width: 100%; max-width: 520px;
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-top: 4px solid var(--accent);
+  border-radius: 16px; padding: 22px 24px 20px;
+  box-shadow: 0 20px 50px rgba(2, 6, 23, 0.42);
+}
+.fsh-ctx-close {
+  position: absolute; top: 14px; right: 14px; width: 30px; height: 30px;
+  border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text);
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.fsh-ctx-close:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+.fsh-ctx-modal h3 { margin: 8px 0 10px; font-size: 1.35em; line-height: 1.25; color: var(--text); }
+.fsh-ctx-def { margin: 0 0 12px; font-size: .96em; line-height: 1.58; color: var(--text); }
+.fsh-ctx-why {
+  background: var(--surface-2); border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 10px 13px; font-size: .89em; line-height: 1.5; margin-bottom: 12px;
+}
+.fsh-ctx-note { font-size: .78em; color: var(--text-muted); line-height: 1.4; }
+@media (max-width: 540px) { .fsh-ctx-modal { padding: 18px 18px 16px; } }
 
 /* Archive Photos & Inline SVG Diagrams */
 .archive-fig {
@@ -306,6 +354,20 @@ body {
 .exam-mode-bar { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-bottom:18px; }
 .exam-mode-bar .exam-mode-btn { flex:0 1 auto; min-width:190px; }
 @media (max-width:580px) { .exam-mode-bar .exam-mode-btn { flex:1 1 100%; } }
+#app > .exam-mode-bar {
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.prose-card .exam-mode-bar {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin-bottom: 14px;
+}
 .exam-mode-btn {
   border:1.5px solid var(--border); background:var(--surface); color:var(--text-muted);
   font-family:inherit; font-size:13.5px; font-weight:800; padding:12px 14px; border-radius:12px;
@@ -2707,11 +2769,29 @@ function renderDashboard(ragOnly = 'ALL') {
       <div class="stat-card">${ringSVG(Math.round(quizDone/total*100), '#8c5a20')}<div class="stat-meta"><h3>Quizzes Mastered (75%+)</h3><div class="big">${quizDone} / ${subs.length}</div></div></div>
       <div class="stat-card">${ringSVG(Math.round(fcDone/total*100), '#3d4a73')}<div class="stat-meta"><h3>Flashcard Decks Cleared</h3><div class="big">${fcDone} / ${subs.length}</div></div></div>
     </div>
-    <div style="margin-bottom:16px;">
-      <h2 style="margin:0;font-size:19px;">The Tudor Monarchs (1485&ndash;1603)</h2>
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+      <h2 style="margin:0;font-size:19px;">Topics (${filtered.length})</h2>
+      <div style="display:flex;gap:6px;">
+        <button class="pill-btn ${ragOnly==='ALL'?'primary':''}" onclick="renderDashboard('ALL')">All Topics</button>
+        <button class="pill-btn ${ragOnly==='NEED'?'primary':''}" onclick="renderDashboard('NEED')">Focus: Not Yet Green</button>
+      </div>
     </div>
-    ${renderTudorMonarchGallery(filtered, ragOnly)}
-    <div class="osh-colophon">Full Stop History &middot; AQA A-Level History &middot; Component 1C: The Tudors (1485&ndash;1603)</div>`;
+    <div class="topic-grid">
+      ${filtered.map(s => {
+        const rag = state.rag[s.id] || 'none';
+        const qBest = state.quizScores[s.id] ? state.quizScores[s.id].best + '%' : 'Not tried';
+        return `<div class="topic-card" style="border-top-color:${s.color}" onclick="openSubtopic('${s.id}')">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="badge" style="background:${s.color}18;color:${s.color}">${s.yr} · ${s.code}</span>
+              <span class="rag-dot ${rag}"></span>
+            </div>
+            <h4>${s.shortTitle}</h4>
+          </div>
+          <div class="topic-meta"><span>${s.readMins} min read</span><span>Quiz: <strong>${qBest}</strong></span></div>
+        </div>`;
+      }).join('')}
+    </div>`;
   document.getElementById('app').innerHTML = html;
 }
 
@@ -2799,6 +2879,9 @@ function renderSubtopic(id) {
     </div>`;
 
   if (currentTab === 'flashcards') mountFlashcards(s);
+  if (currentTab === 'notes' && typeof scheduleFshContextLinkify === 'function') {
+    scheduleFshContextLinkify();
+  }
 }
 
 function filterRecall(q) {
@@ -2807,6 +2890,437 @@ function filterRecall(q) {
     c.style.display = (!term || c.dataset.qtext.includes(term)) ? '' : 'none';
   });
 }
+
+/* Inline Historical Context Vocabulary (Non-Glossary Reading Support) */
+const FSH_CONTEXT_VOCAB = [
+  // Governance, Monarchy & Court
+  { k:'regency', t:'Regency', c:'Governance & Monarchy', f:['regency','regent','regents'], d:'Temporary government ruled in the name of a monarch who is too young, ill, or absent to rule personally.', w:'Regencies were notoriously unstable in early modern Europe because rival nobles fought to control the child ruler.' },
+  { k:'absolutism', t:'Absolutism', c:'Governance & Monarchy', f:['absolutism','absolutist'], d:'A political system in which the monarch holds supreme sovereign authority without formal constitutional checks from an elected parliament.', w:'In practice, early modern "absolute" rulers still had to negotiate with nobles, local courts, churches, and regional assemblies.' },
+  { k:'divine_right', t:'Divine Right', c:'Governance & Monarchy', f:['divine right'], d:'The belief that a king or queen is appointed directly by God and answers to God alone rather than to subjects or parliaments.', w:'Monarchs used divine right theory to portray rebellion not just as a crime, but as a sin against God.' },
+  { k:'sovereignty', t:'Sovereignty', c:'Governance & Monarchy', f:['sovereignty','sovereign'], d:'Supreme, independent authority to make laws, raise taxes, and govern a territory without answering to any higher earthly power.', w:'Conflicts across European and modern history repeatedly turned on where sovereignty lay: in a monarch, a parliament, or the people.' },
+  { k:'legitimacy', t:'Legitimacy', c:'Governance & Monarchy', f:['legitimacy','legitimate','legitimise','legitimisation'], d:'The widely accepted right of a ruler or government to hold power, whether through hereditary bloodline, law, religion, or popular consent.', w:'Usurpers and new regimes spent huge effort proving legitimacy so subjects would obey voluntarily rather than only out of fear.' },
+  { k:'autocracy', t:'Autocracy', c:'Governance & Monarchy', f:['autocracy','autocratic','autocrat'], d:'A system of government in which one ruler exercises unrestricted personal power.', w:'Crucial when analysing Tsarist Russia or dictatorships where no independent parliament or courts could restrain the ruler.' },
+  { k:'oligarchy', t:'Oligarchy', c:'Governance & Monarchy', f:['oligarchy','oligarchic'], d:'Government controlled by a small, privileged elite group—such as wealthy merchants, landowners, or party bosses—rather than the wider public.', w:'Often used by historians to describe supposedly "democratic" or "republican" states dominated by a tiny ruling circle.' },
+  { k:'aristocracy', t:'Aristocracy', c:'Governance & Monarchy', f:['aristocracy','aristocratic','aristocrat','aristocrats'], d:'The highest hereditary social rank below the monarch, holding noble titles, large estates, and traditional political influence.', w:'Balancing cooperation and control over great aristocratic families was the central challenge of pre-modern kingship.' },
+  { k:'despotism', t:'Despotism', c:'Governance & Monarchy', f:['despotism','despotic','despot'], d:'Arbitrary, unchecked rule exercised without respect for established laws, customs, or individual rights.', w:'Opponents of royal ministers like Richelieu or Mazarin frequently condemned their policies as "ministerial despotism".' },
+  { k:'bureaucracy', t:'Bureaucracy', c:'Governance & Monarchy', f:['bureaucracy','bureaucratic','bureaucrat','bureaucrats'], d:'A permanent administration run by appointed, salaried officials following written rules rather than personal noble birth.', w:'The growth of royal or state bureaucracies allowed governments to tax, conscript, and police territories far more consistently.' },
+  { k:'centralisation', t:'Centralisation', c:'Governance & Monarchy', f:['centralisation','centralise','centralised','centralising'], d:'The process of concentrating political, legal, and financial decision-making in the national capital rather than leaving it to provinces.', w:'Almost always sparked resistance from regional assemblies, local officials, and traditional elites guarding ancient privileges.' },
+  { k:'decentralisation', t:'Decentralisation', c:'Governance & Monarchy', f:['decentralisation','decentralised'], d:'Distributing political authority away from a central capital to regional governments, towns, or local institutions.', w:'Explains why early modern states often governed through compromise and federal states split power between centre and regions.' },
+  { k:'dynastic', t:'Dynastic', c:'Governance & Monarchy', f:['dynastic','dynasty','dynasties'], d:'Relating to a ruling family line passing crown and inheritance from generation to generation.', w:'Royal marriages, births, and successions shaped European borders and triggered major wars just as much as ideology.' },
+  { k:'usurpation', t:'Usurpation', c:'Governance & Monarchy', f:['usurpation','usurper','usurped'], d:'Seizing the throne or political power by force or questionable means without a clear legal right.', w:'Henry VII and other usurpers faced chronic insecurity because anyone else with soldiers and a blood claim might try the same.' },
+  { k:'pretender', t:'Pretender', c:'Governance & Monarchy', f:['pretender','pretenders'], d:'Someone claiming a throne occupied by another ruler—either a rival royal heir or an impostor.', w:'Rival foreign powers routinely funded pretenders like Lambert Simnel or Perkin Warbeck to destabilise an enemy kingdom cheaply.' },
+  { k:'accession', t:'Accession', c:'Governance & Monarchy', f:['accession'], d:'The moment a new monarch formally inherits the throne.', w:'The first months after accession often tested a ruler’s authority before alliances and loyalties settled.' },
+  { k:'abdication', t:'Abdication', c:'Governance & Monarchy', f:['abdication','abdicate','abdicated'], d:'When a reigning monarch formally gives up the throne, either voluntarily or under pressure.', w:'Abdications—from Charles V to Nicholas II and Wilhelm II—marked decisive turning points in political regimes.' },
+  { k:'coronation', t:'Coronation', c:'Governance & Monarchy', f:['coronation'], d:'The sacred religious ceremony crowning and anointing a new monarch.', w:'Anointing with holy oil gave kings special spiritual authority above ordinary nobles.' },
+  { k:'patronage', t:'Patronage', c:'Governance & Monarchy', f:['patronage','patron','patrons'], d:'The power to award jobs, titles, land, pensions, or contracts in return for political loyalty and service.', w:'Before modern civil services, patronage was the essential glue holding royal courts, parliaments, and armies together.' },
+  { k:'clientage', t:'Clientage', c:'Governance & Monarchy', f:['clientage','clientele','clienteles'], d:'A web of personal loyalty linking powerful patrons to dependent followers (clients) who owed them service and support.', w:'In early modern France and England, great nobles could mobilise private armies of clients if the Crown alienated them.' },
+  { k:'faction', t:'Faction', c:'Governance & Monarchy', f:['faction','factions','factional','factionalism'], d:'An organised rival group competing for influence, office, and policy inside a royal court, council, or political party.', w:'Even strong monarchs and dictatorships experienced fierce court or ministerial faction fighting behind closed doors.' },
+  { k:'cabal', t:'Cabal', c:'Governance & Monarchy', f:['cabal'], d:'A small, secretive political clique plotting to advance its members or bring down rivals at court.', w:'Often used for tight-knit aristocratic conspiracies during unstable regencies or weak ministries.' },
+  { k:'magnate', t:'Magnate', c:'Governance & Monarchy', f:['magnate','magnates'], d:'An exceptionally wealthy and powerful aristocrat or industrialist whose regional influence could rival central government.', w:'Curbing "over-mighty" territorial magnates was a top priority for Tudor kings and Bourbon ministers alike.' },
+  { k:'peerage', t:'Peerage', c:'Governance & Monarchy', f:['peerage'], d:'The upper rank of titled nobility (such as dukes, earls, and barons) entitled to sit in the House of Lords or royal councils.', w:'Monarchs could weaken or reward the peerage by withholding titles, imposing fines, or creating loyal new peers.' },
+  { k:'courtier', t:'Courtier', c:'Governance & Monarchy', f:['courtier','courtiers'], d:'A noble or official who attended the royal court in hopes of winning the monarch’s ear, favour, and rewards.', w:'Controlling access to the monarch made court politics the nerve centre of early modern government.' },
+  { k:'viceroy', t:'Viceroy', c:'Governance & Monarchy', f:['viceroy','viceregal','viceroys'], d:'A senior royal representative governing a distant territory or province in the monarch’s name.', w:'Vast composite empires such as Habsburg Spain relied heavily on viceroys in Naples, Catalonia, and the Americas.' },
+  { k:'suzerainty', t:'Suzerainty', c:'Governance & Monarchy', f:['suzerainty'], d:'A relationship in which a dominant state exercises loose overlordship over a smaller territory while leaving it some internal self-rule.', w:'Explains feudal and imperial borderlands where full direct annexation had not yet taken place.' },
+  { k:'patrimonial', t:'Patrimonial', c:'Governance & Monarchy', f:['patrimonial'], d:'A style of rule treating the kingdom and its offices like the ruler’s personal family estate rather than public property.', w:'Explains why early modern kings mixed personal household accounts with national finances.' },
+  { k:'royal_minority', t:'Royal Minority', c:'Governance & Monarchy', f:['royal minority','minority regency'], d:'The years during which a king or queen is legally under age and cannot exercise full sovereign powers alone.', w:'Royal minorities tested whether royal institutions could survive without an adult arbitrator.' },
+  { k:'legal_majority', t:'Legal Majority', c:'Governance & Monarchy', f:['legal majority','majorité'], d:'The official age at which a young monarch is declared legally an adult and entitled to rule directly.', w:'Once Louis XIV reached his majorité at thirteen, opponents could no longer claim to be resisting only a regent.' },
+  { k:'arbitrary', t:'Arbitrary Power', c:'Governance & Monarchy', f:['arbitrary'], d:'Action taken purely at a ruler’s or official’s personal whim rather than according to known, fixed laws.', w:'Critics routinely attacked unapproved taxes and detention without trial as illegal "arbitrary" government.' },
+
+  // Law, Institutions & Constitutionalism
+  { k:'prerogative', t:'Royal Prerogative', c:'Law & Institutions', f:['prerogative','prerogatives'], d:'Special powers belonging exclusively to the monarch by custom and law—such as declaring war, pardoning criminals, or summoning parliament.', w:'Constitutional clashes often arose over where the monarch’s prerogative ended and parliamentary or judicial rights began.' },
+  { k:'attainder', t:'Act of Attainder', c:'Law & Institutions', f:['attainder','attainders'], d:'A law passed by Parliament declaring a person guilty of treason without a normal trial, forfeiting their titles and lands to the Crown.', w:'Tudor kings used attainders both to crush rivals and to keep nobles obedient through the conditional promise of reversal.' },
+  { k:'remonstrance', t:'Remonstrance', c:'Law & Institutions', f:['remonstrance','remonstrances'], d:'A formal written or spoken protest presenting grievances to a monarch—in France, issued by a Parlement delaying a royal edict.', w:'Curbing or silencing Parlements’ right of remonstrance was a key barometer of royal absolutism.' },
+  { k:'venality', t:'Venality of Office', c:'Law & Institutions', f:['venality','venal'], d:'The official practice of selling government, legal, and financial posts to private buyers for cash.', w:'While selling offices raised urgent wartime money, it created a stubborn hereditary class of officials hard to reform.' },
+  { k:'parlement', t:'Parlement', c:'Law & Institutions', f:['parlement','parlements','parlementaire','parlementaires'], d:'In Old Regime France, not an elected legislature like Westminster, but a sovereign royal high court of wealthy judges who registered royal laws.', w:'Because edicts had to be registered to be enforced, the Parlements could delay and challenge royal policy.' },
+  { k:'lit_de_justice', t:'Lit de Justice', c:'Law & Institutions', f:['lit de justice','lits de justice'], d:'A formal ceremony where the French king appeared in person at a Parlement to override judicial objections and force registration of a law.', w:'Repeated use of lits de justice signalled high political tension rather than smooth cooperation.' },
+  { k:'intendant', t:'Intendant', c:'Law & Institutions', f:['intendant','intendants'], d:'A temporary, dismissible royal commissioner sent from Paris to oversee taxation, policing, and troop supply in a French province.', w:'Local officials and nobles hated intendants as agents of central royal interference.' },
+  { k:'officier', t:'Officier', c:'Law & Institutions', f:['officier','officiers'], d:'A French judicial or financial official who owned his post as hereditary property rather than serving at the king’s pleasure.', w:'Clashes between permanent officiers and revocable intendants drove the 1648 Fronde.' },
+  { k:'commissaire', t:'Commissaire', c:'Law & Institutions', f:['commissaire','commissaires'], d:'A royal agent appointed on a revocable commission from the king, rather than owning a purchased office.', w:'Commissaires answered directly to ministers because they could be dismissed at will.' },
+  { k:'paulette', t:'Paulette (Droit Annuel)', c:'Law & Institutions', f:['paulette'], d:'An annual fee introduced in 1604 equal to one-sixtieth of an office’s value, letting French officials pass their posts to heirs.', w:'Threatening to withhold or attach strings to the paulette helped ignite the 1648 magistrates’ revolt.' },
+  { k:'privy_council', t:'Privy Council', c:'Law & Institutions', f:['privy council'], d:'The monarch’s inner circle of trusted advisers who ran day-to-day government, foreign affairs, and law enforcement.', w:'How monarchs picked and managed their Privy Council shaped factional stability and administrative efficiency.' },
+  { k:'star_chamber', t:'Star Chamber', c:'Law & Institutions', f:['star chamber'], d:'An English conciliar court sitting at Westminster to prosecute powerful nobles, riots, jury tampering, and sedition.', w:'Crucial for enforcing royal justice over intimidating regional magnates in Tudor England.' },
+  { k:'convocation', t:'Convocation', c:'Law & Institutions', f:['convocation'], d:'The representative assembly of Church of England clergy that met alongside Parliament to debate church rules and vote clerical taxes.', w:'Played a key role during the Henrician Reformation and Tudor religious settlements.' },
+  { k:'cortes', t:'Cortes', c:'Law & Institutions', f:['cortes'], d:'The traditional representative estates assembly in Spanish kingdoms (such as Castile and Aragon) that voted taxes and presented petitions.', w:'Whereas Castile’s Cortes became relatively compliant, Aragon’s Cortes fiercely guarded regional privileges (fueros).' },
+  { k:'corregidor', t:'Corregidor', c:'Law & Institutions', f:['corregidor','corregidores'], d:'A salaried royal governor sent into Spanish Castilian towns to represent the Crown, supervise justice, and oversee municipal taxes.', w:'Allowed Ferdinand, Isabella, and Philip II to strengthen royal control over urban elites.' },
+  { k:'reichstag', t:'Reichstag', c:'Law & Institutions', f:['reichstag'], d:'Germany’s national parliament (under the Empire, Weimar Republic, and Third Reich) responsible for legislation and voting budgets.', w:'A deadlocked Reichstag enabled rule by presidential decree and Hitler’s 1933 Enabling Act.' },
+  { k:'reichsrat', t:'Reichsrat', c:'Law & Institutions', f:['reichsrat'], d:'The upper chamber of Weimar Germany’s parliament representing the regional federal states (Länder).', w:'Designed as a constitutional check on the Reichstag, though its veto could be overridden.' },
+  { k:'duma', t:'Duma', c:'Law & Institutions', f:['duma'], d:'The elected Russian national parliament created by Nicholas II after the 1905 Revolution.', w:'Tensions between the Duma’s reform demands and the Tsar’s refusal to surrender autocracy haunted late Imperial Russia.' },
+  { k:'zemstvo', t:'Zemstvo', c:'Law & Institutions', f:['zemstvo','zemstva'], d:'Elected local and provincial councils in late Imperial Russia managing schools, roads, and healthcare.', w:'Nurtured moderate liberal reform ideas—yet remained dominated by noble landowners.' },
+  { k:'statute', t:'Statute', c:'Law & Institutions', f:['statute','statutes','statutory'], d:'A formal written law enacted by a sovereign legislature such as Parliament.', w:'Using statute law—as Henry VIII did at the Reformation—gave sweeping changes unmatched legal force.' },
+  { k:'ordinance', t:'Ordinance', c:'Law & Institutions', f:['ordinance','ordinances'], d:'An official regulation or local law issued by royal authority, a city council, or government body without full parliamentary statute.', w:'Quick to deploy for administration, though sometimes weaker legally than an Act of Parliament.' },
+  { k:'edict', t:'Edict', c:'Law & Institutions', f:['edict','edicts'], d:'An authoritative royal decree carrying the force of law directly from the sovereign.', w:'Major turning points in French history—from Nantes (1598) to Fontainebleau (1685)—were issued as royal edicts.' },
+  { k:'decree', t:'Decree', c:'Law & Institutions', f:['decree','decrees'], d:'An official order issued by a head of state, government, or revolutionary body with immediate legal effect, bypassing ordinary debate.', w:'Emergency rule by decree (such as Weimar Article 48 or Soviet Sovnarkom decrees) marked the erosion of parliamentary democracy.' },
+  { k:'charter', t:'Charter', c:'Law & Institutions', f:['charter','charters'], d:'A formal legal document granting specific rights, liberties, or trading privileges to a town, province, colony, or company.', w:'Cities and provinces fiercely defended ancient royal charters against centralising tax collectors.' },
+  { k:'habeas_corpus', t:'Habeas Corpus', c:'Law & Institutions', f:['habeas corpus'], d:'The legal protection requiring authorities to bring a prisoner promptly before a judge so unlawful detention cannot occur.', w:'Demands for habeas corpus—like France’s 1648 article de la sûreté—sought to stop arbitrary political arrest.' },
+  { k:'martial_law', t:'Martial Law', c:'Law & Institutions', f:['martial law'], d:'Temporary military rule replacing ordinary civilian courts and civil rights during severe rebellion, war, or unrest.', w:'Often signals that a regime has lost confidence in normal policing and judicial consent.' },
+  { k:'due_process', t:'Due Process', c:'Law & Institutions', f:['due process'], d:'The requirement that government follow fair, established legal procedures before depriving anyone of life, liberty, or property.', w:'Central to constitutional battles in the USA (14th Amendment) and criticisms of star-chamber or police-state methods.' },
+  { k:'judicial_review', t:'Judicial Review', c:'Law & Institutions', f:['judicial review'], d:'The power of courts to examine laws or executive actions and strike them down if they violate a constitution.', w:'Makes the US Supreme Court a powerful arbiter over civil rights, New Deal reforms, and federal power.' },
+  { k:'bicameral', t:'Bicameral', c:'Law & Institutions', f:['bicameral'], d:'A parliament or legislature divided into two separate chambers (such as Commons and Lords, or House and Senate).', w:'Usually designed to balance popular representation against regional, federal, or elite interests.' },
+  { k:'federalism', t:'Federalism', c:'Law & Institutions', f:['federalism','federal'], d:'A system dividing governing power constitutionally between a national government and regional state governments.', w:'Crucial in both US history (states’ rights vs. federal power) and German history (Länder vs. Berlin).' },
+  { k:'confederation', t:'Confederation', c:'Law & Institutions', f:['confederation'], d:'A loose league of largely independent states cooperating on shared defence or policy while retaining local sovereignty.', w:'Explains why loose alliances or confederacies often struggled to raise taxes or enforce unified decisions.' },
+  { k:'plebiscite', t:'Plebiscite', c:'Law & Institutions', f:['plebiscite','plebiscites'], d:'A direct nationwide yes/no vote called by a ruler or regime to demonstrate popular backing for a major decision.', w:'Authoritarian leaders from Napoleon to Hitler used tightly controlled plebiscites to claim democratic legitimacy.' },
+  { k:'referendum', t:'Referendum', c:'Law & Institutions', f:['referendum','referendums'], d:'A direct vote in which the electorate approves or rejects a specific law or constitutional change.', w:'Allowed Weimar citizens or post-war voters to bypass legislatures on contentious national issues.' },
+  { k:'franchise', t:'Franchise / Suffrage', c:'Law & Institutions', f:['franchise','suffrage','enfranchisement','disenfranchisement','disenfranchised'], d:'The legal right to vote in public elections (and losing it is disenfranchisement).', w:'Struggles over expanding or restricting the franchise sit at the heart of US Reconstruction, civil rights, and European reform.' },
+  { k:'prop_rep', t:'Proportional Representation', c:'Law & Institutions', f:['proportional representation'], d:'An electoral system awarding parliamentary seats to parties in direct proportion to their share of the national vote.', w:'Made Weimar Germany’s Reichstag highly representative yet fragmented among dozens of small parties.' },
+  { k:'coalition', t:'Coalition', c:'Law & Institutions', f:['coalition','coalitions'], d:'Either a temporary alliance of rival political parties to form a government, or an international alliance of states fighting a shared enemy.', w:'Fragile domestic coalitions weakened Weimar Germany, while European coalitions repeatedly checked Louis XIV and Napoleon.' },
+  { k:'veto', t:'Veto', c:'Law & Institutions', f:['veto','vetoed'], d:'The constitutional power of a ruler, president, chamber, or court to block a proposed law or decision.', w:'Explains deadlock between US Presidents and Congress, French Parlements, or League/UN Security Council members.' },
+  { k:'impeachment', t:'Impeachment', c:'Law & Institutions', f:['impeachment','impeach','impeached'], d:'A formal constitutional process accusing a senior public official—such as a US President or royal minister—of misconduct or treason.', w:'Marks extreme breakdowns in trust between executive power and the legislature (e.g. Andrew Johnson, Nixon).' },
+  { k:'filibuster', t:'Filibuster', c:'Law & Institutions', f:['filibuster'], d:'A parliamentary tactic using prolonged speechmaking to delay or block a vote on a bill.', w:'Southern US Senators repeatedly used the filibuster to stall civil rights and anti-lynching legislation.' },
+  { k:'gerrymandering', t:'Gerrymandering', c:'Law & Institutions', f:['gerrymandering'], d:'Redrawing electoral constituency boundaries deliberately to favour one political party or marginalise certain voters.', w:'Used systematically in the American South and elsewhere to dilute minority voting strength.' },
+  { k:'amnesty', t:'Amnesty', c:'Law & Institutions', f:['amnesty'], d:'An official government pardon cancelling punishment for a group of political offenders or rebels.', w:'Frequently used after civil wars or revolts to persuade rebels to lay down arms peacefully.' },
+  { k:'clemency', t:'Clemency', c:'Law & Institutions', f:['clemency'], d:'Mercy or leniency shown by a monarch or judge in reducing a punishment or pardoning an offender.', w:'Combining selective executions with calculated clemency helped rulers like Henry VII win over wavering rebels.' },
+  { k:'forfeiture', t:'Forfeiture', c:'Law & Institutions', f:['forfeiture','forfeitures'], d:'The loss of land, titles, or property confiscated by the state as punishment for treason or broken obligations.', w:'Gave monarchs a dual weapon: punishing disloyal elites while enriching the Crown.' },
+  { k:'sedition', t:'Sedition', c:'Law & Institutions', f:['sedition','seditious'], d:'Speech, writing, or organised action stirring up rebellion or hatred against established government authority.', w:'Governments used sedition laws to silence radical pamphlets, dissenting preachers, and political critics.' },
+  { k:'regicide', t:'Regicide', c:'Law & Institutions', f:['regicide'], d:'The deliberate killing or execution of a reigning monarch—or a person responsible for doing so.', w:'The executions of Charles I (1649) and Louis XVI (1793) sent shockwaves across monarchical Europe.' },
+  { k:'expedient', t:'Fiscal / Political Expedient', c:'Law & Institutions', f:['expedient','expedients'], d:'A temporary, improvised shortcut used to solve an urgent crisis rather than undertaking lasting structural reform.', w:'Reliance on wartime expedients—like selling offices or emergency taxes—kept crowns afloat while storing up future collapse.' },
+  { k:'plenary', t:'Plenary', c:'Law & Institutions', f:['plenary'], d:'A full session attended by every member or chamber of a court or assembly rather than a small committee.', w:'When French Parlements held unauthorised plenary assemblies, kings saw it as organised political resistance.' },
+  { k:'jurisdiction', t:'Jurisdiction', c:'Law & Institutions', f:['jurisdiction','jurisdictional'], d:'The official territory or subject area over which a court, official, or institution holds legal authority.', w:'Overlapping royal, noble, church, and local jurisdictions caused constant friction inside early modern kingdoms.' },
+  { k:'constitutionalism', t:'Constitutionalism', c:'Law & Institutions', f:['constitutionalism','constitutionalist'], d:'The principle that government power must be limited and guided by settled laws or a written constitution.', w:'Stands directly opposed to unchecked autocracy or arbitrary ministerial rule.' },
+
+  // Economy, Finance & Taxation
+  { k:'fiscal', t:'Fiscal', c:'Economy & Finance', f:['fiscal','fiscality','fisc'], d:'Relating to government taxation, public borrowing, spending, and management of the state treasury.', w:'Financial collapse or "fiscal crisis" lay behind almost every early modern revolt and twentieth-century regime change.' },
+  { k:'mercantilism', t:'Mercantilism', c:'Economy & Finance', f:['mercantilism','mercantilist'], d:'Early modern economic theory holding that national power depends on accumulating gold and silver by exporting more than importing through state regulation.', w:'Drove Colbert’s policies in France, Tudor trade charters, and colonial trade wars between Britain, Spain, France, and the Dutch.' },
+  { k:'protectionism', t:'Protectionism', c:'Economy & Finance', f:['protectionism','protectionist'], d:'Shielding home industries and farms from foreign competition by placing high taxes (tariffs) on imported goods.', w:'Central to both Colbert’s 1667 tariffs and the Smoot-Hawley / Weimar agricultural tariff debates.' },
+  { k:'tariff', t:'Tariff', c:'Economy & Finance', f:['tariff','tariffs'], d:'A government tax levied on goods crossing a border or entering a city.', w:'Raised vital royal income yet could trigger bitter retaliatory trade wars.' },
+  { k:'subsidy', t:'Subsidy', c:'Economy & Finance', f:['subsidy','subsidies','subsidising','subsidised'], d:'A direct cash grant paid by the state to support an industry, military ally, or (in Tudor England) a parliamentary war tax.', w:'Both early modern European alliances and modern industrial policies depended heavily on subsidies.' },
+  { k:'excise', t:'Excise', c:'Economy & Finance', f:['excise'], d:'An indirect tax charged on goods produced and sold inside a country—such as beer, salt, or tobacco.', w:'Easier to collect steadily than direct wealth taxes, though heavily felt by poorer consumers.' },
+  { k:'customs_duties', t:'Customs Duties', c:'Economy & Finance', f:['customs duties','customs tariff','customs barriers'], d:'Taxes collected at ports and borders on imported or exported merchandise.', w:'Major steady revenue source for commercial monarchies like Tudor England and maritime republics.' },
+  { k:'debasement', t:'Debasement of Coinage', c:'Economy & Finance', f:['debasement','debased'], d:'Reducing the amount of real silver or gold inside coins while keeping their face value the same, allowing a government to mint more money cheaply.', w:'Provided Henry VIII and Philip II with emergency cash—at the heavy price of inflation and shattered merchant confidence.' },
+  { k:'bullion', t:'Bullion', c:'Economy & Finance', f:['bullion'], d:'Precious metals—gold and silver bars or coins—forming the monetary reserve of pre-modern economies.', w:'Spanish American bullion financed Habsburg wars, yet also fuelled European-wide inflation.' },
+  { k:'insolvency', t:'Insolvency', c:'Economy & Finance', f:['insolvency','insolvent'], d:'Being unable to pay debts as they fall due because liabilities exceed available cash.', w:'Chronic royal insolvency forced crowns into humiliating compromises with bankers and taxpayers.' },
+  { k:'bankruptcy', t:'Bankruptcy', c:'Economy & Finance', f:['bankruptcy','bankrupt'], d:'Formal legal collapse or default when a state, bank, or business can no longer honour its financial debts.', w:'Spain declared multiple royal bankruptcies under Philip II, disrupting military pay and causing mutinies.' },
+  { k:'arrears', t:'Arrears', c:'Economy & Finance', f:['arrears'], d:'Unpaid taxes, wages, or interest payments that have fallen overdue.', w:'Mounting pay arrears pushed soldiers to mutiny and alienated bondholders and judges.' },
+  { k:'inflation', t:'Inflation', c:'Economy & Finance', f:['inflation','inflationary'], d:'A sustained general rise in prices across an economy, meaning each unit of currency buys less.', w:'Price inflation squeezed wage earners and fixed-income nobles, feeding social unrest.' },
+  { k:'deflation', t:'Deflation', c:'Economy & Finance', f:['deflation','deflationary'], d:'A fall in general price levels, often accompanied by shrinking demand, falling wages, and rising unemployment.', w:'Brüning’s deflationary policies during the 1930s Depression deepened unemployment and radicalised German voters.' },
+  { k:'hyperinflation', t:'Hyperinflation', c:'Economy & Finance', f:['hyperinflation'], d:'Runaway, out-of-control price rises—such as Weimar Germany in 1923—wiping out savings and destroying confidence in money.', w:'Middle-class savers wiped out in 1923 remembered the trauma during the 1930s crisis.' },
+  { k:'stagflation', t:'Stagflation', c:'Economy & Finance', f:['stagflation'], d:'An unusual economic crisis combining stagnant growth and high unemployment with rising inflation, hitting the 1970s West.', w:'Undermined post-war Keynesian policies and helped propel conservative market reforms under Reagan and Thatcher.' },
+  { k:'austerity', t:'Austerity', c:'Economy & Finance', f:['austerity'], d:'Strict government policies cutting public spending and welfare while raising taxes to balance a strained budget.', w:'Often politically explosive when imposed during an economic downturn.' },
+  { k:'autarky', t:'Autarky', c:'Economy & Finance', f:['autarky'], d:'A policy aiming for complete national economic self-sufficiency so a state does not depend on foreign imports in war.', w:'Core economic goal of Nazi Germany’s Four-Year Plan (1936) and wartime command economies.' },
+  { k:'laissez_faire', t:'Laissez-Faire', c:'Economy & Finance', f:['laissez-faire'], d:'The economic philosophy advocating minimal government regulation of trade, wages, and business.', w:'Dominated 19th-century US industrial capitalism before Progressive and New Deal reforms.' },
+  { k:'corporatism', t:'Corporate Interest / Corporatism', c:'Economy & Finance', f:['corporatism','corporate'], d:'In early modern Europe, organised legal groups (guilds, courts, towns) guarding collective privileges; in modern politics, state-managed employer-worker bodies.', w:'Understanding "corporate" privileges explains why French judges defended their own body ahead of the nation.' },
+  { k:'nationalisation', t:'Nationalisation', c:'Economy & Finance', f:['nationalisation','nationalised'], d:'Transferring private industries, banks, railways, or land into state ownership.', w:'Key tool of Bolshevik, socialist, and wartime economies.' },
+  { k:'collectivisation', t:'Collectivisation', c:'Economy & Finance', f:['collectivisation','collectivised'], d:'Merging individual peasant farms into large state-controlled collective farms, most brutally under Stalin after 1929.', w:'Eliminated kulaks as a class and squeezed grain for industrialisation at terrible human cost in famine.' },
+  { k:'monopoly', t:'Monopoly', c:'Economy & Finance', f:['monopoly','monopolies'], d:'Exclusive legal control over selling or producing a particular good or trade route, shutting out competitors.', w:'Royal salt, colonial trade, and US industrial trusts generated huge wealth alongside fierce consumer resentment.' },
+  { k:'guild', t:'Guild', c:'Economy & Finance', f:['guild','guilds'], d:'A traditional urban association of master craftsmen or merchants regulating prices, quality, wages, and entry into a trade.', w:'Guilds protected artisan livelihoods yet often resisted new industrial techniques.' },
+  { k:'taille', t:'Taille', c:'Economy & Finance', f:['taille'], d:'Old Regime France’s main direct royal tax, paid mostly by peasants and non-nobles while clergy and nobles enjoyed sweeping exemptions.', w:'Steep wartime increases in the taille pushed rural communities into desperate tax revolts.' },
+  { k:'gabelle', t:'Gabelle', c:'Economy & Finance', f:['gabelle'], d:'The deeply unpopular French state salt tax forcing subjects in many regions to buy fixed quotas of overpriced taxed salt.', w:'Crucial revenue for the Bourbon state yet symbolically hated as an unfair burden on ordinary households.' },
+  { k:'don_gratuit', t:'Don Gratuit', c:'Economy & Finance', f:['don gratuit'], d:'"Free gift"—a lump-sum payment negotiated voluntarily by French Clergy assemblies or provincial estates in place of direct royal taxes.', w:'Symbolised the survival of institutional bargaining even under an "absolute" monarchy.' },
+  { k:'benevolence', t:'Benevolence', c:'Economy & Finance', f:['benevolence','benevolences'], d:'In Tudor England, supposedly "voluntary" gifts of money pressured out of wealthy subjects by the monarch without Parliament’s vote.', w:'Allowed kings like Henry VII to raise emergency war funds quickly without summoning Parliament.' },
+  { k:'reparations', t:'Reparations', c:'Economy & Finance', f:['reparations'], d:'Heavy war-damage payments demanded from a defeated nation by the victors—above all Germany after 1919.', w:'Became the focal point of German nationalist outrage, the 1923 Ruhr crisis, and interwar diplomacy.' },
+  { k:'indemnity', t:'Indemnity', c:'Economy & Finance', f:['indemnity','indemnities'], d:'Financial compensation demanded after war, or legal protection excusing officials from prosecution for emergency actions.', w:'Repeatedly reshaped post-war settlements and fiscal recovery.' },
+  { k:'sharecropping', t:'Sharecropping', c:'Economy & Finance', f:['sharecropping','sharecroppers'], d:'A farming system where tenants work another’s land in exchange for handing over a large fixed share of the crop.', w:'Locked millions of freed African Americans and poor Southern farmers into debt after the US Civil War.' },
+  { k:'foreclosure', t:'Foreclosure', c:'Economy & Finance', f:['foreclosure','foreclosures'], d:'When a bank or lender legally repossesses a farm or home because the borrower cannot keep up loan repayments.', w:'Mass farm and home foreclosures deepened misery during the 1930s Great Depression.' },
+  { k:'enclosure', t:'Enclosure', c:'Economy & Finance', f:['enclosure','enclosures'], d:'Fencing off shared village "common" land into private farms, often turning arable fields over to profitable sheep pasture.', w:'Sparked Tudor rural anger and rebellions like Kett’s Rebellion (1549) over lost livelihoods.' },
+  { k:'subsistence', t:'Subsistence Economy', c:'Economy & Finance', f:['subsistence'], d:'Producing just enough food to survive, with little surplus saved to withstand bad weather.', w:'Explains why a single wet summer or harsh winter in pre-industrial Europe triggered deadly famine crises.' },
+  { k:'agrarian', t:'Agrarian', c:'Economy & Finance', f:['agrarian'], d:'Relating to land ownership, farming communities, and rural agricultural society.', w:'Even great industrialising powers faced explosive agrarian crises when peasants or small farmers fell behind.' },
+  { k:'exchequer', t:'Exchequer', c:'Economy & Finance', f:['exchequer'], d:'England’s traditional royal treasury and accounting court, known for slow medieval procedures.', w:'Henry VII bypassed its delays by shifting major cash handling into the more flexible Royal Chamber.' },
+  { k:'devaluation', t:'Devaluation', c:'Economy & Finance', f:['devaluation'], d:'Deliberately lowering the official exchange rate of a currency against gold or foreign currencies.', w:'Used during slumps to make exports cheaper abroad, though risky for import-dependent states.' },
+  { k:'speculation', t:'Speculation', c:'Economy & Finance', f:['speculation','speculative'], d:'Buying shares, currency, or land chiefly in hopes of a fast price jump rather than long-term productive investment.', w:'Unchecked stock-market speculation fuelled the 1929 Wall Street Crash.' },
+  { k:'liquidity', t:'Liquidity', c:'Economy & Finance', f:['liquidity'], d:'How quickly assets can be turned into usable ready cash to pay wages, troops, or debts.', w:'Monarchs often owned vast land on paper yet lacked immediate cash liquidity during sudden crises.' },
+  { k:'deficit', t:'Fiscal Deficit', c:'Economy & Finance', f:['deficit','deficits'], d:'The shortfall when government spending exceeds incoming tax revenue in a given year.', w:'Chronic deficits forced regimes to borrow at punitive rates or trigger destabilising tax drives.' },
+
+  // Religion, Church & Belief
+  { k:'clergy', t:'Clergy', c:'Religion & Church', f:['clergy','clerical'], d:'Men (and in some traditions women) formally ordained to lead religious worship and run Church institutions.', w:'In Catholic Europe, the clergy formed a separate privileged "First Estate" exempt from ordinary direct taxes.' },
+  { k:'laity', t:'Laity', c:'Religion & Church', f:['laity'], d:'Ordinary Christian believers who are not ordained priests, monks, or bishops.', w:'During the Reformation, growing literate laity demanded greater access to vernacular Scripture and scrutiny of church abuses.' },
+  { k:'prelate', t:'Prelate', c:'Religion & Church', f:['prelate','prelates'], d:'A high-ranking church official such as an archbishop, bishop, or wealthy abbot.', w:'Senior prelates often served kings as chief ministers and diplomats as well as spiritual leaders.' },
+  { k:'diocese', t:'Diocese', c:'Religion & Church', f:['diocese','diocesan'], d:'The geographical district of parishes governed by a bishop.', w:'Creating or reshaping dioceses altered royal patronage and local religious enforcement.' },
+  { k:'tithe', t:'Tithe (Dîme)', c:'Religion & Church', f:['tithe','tithes','dîme'], d:'A traditional religious tax taking roughly one-tenth of agricultural produce to support the local Church.', w:'Deeply resented by peasants when collected by distant wealthy abbeys or lay landowners rather than poor parish priests.' },
+  { k:'benefice', t:'Benefice', c:'Religion & Church', f:['benefice','benefices'], d:'A church office carrying guaranteed land, tithe income, and duties.', w:'Kings and popes used rich benefices to reward loyal administrators and noble allies.' },
+  { k:'pluralism', t:'Pluralism', c:'Religion & Church', f:['pluralism'], d:'Holding several paid church offices (benefices) at the same time—usually leaving local parishes to poorly paid deputies.', w:'Major pre-Reformation grievance symbolised by figures like Cardinal Wolsey.' },
+  { k:'simony', t:'Simony', c:'Religion & Church', f:['simony'], d:'The forbidden practice of buying or selling spiritual church offices and sacraments for money.', w:'Widely condemned by Reformation critics as proof of ecclesiastical corruption.' },
+  { k:'heresy', t:'Heresy', c:'Religion & Church', f:['heresy','heretic','heretics','heretical'], d:'Religious teaching that contradicts the official doctrine of the established Church.', w:'Because rulers viewed religious unity as essential to political obedience, heresy was punished alongside treason.' },
+  { k:'schism', t:'Schism', c:'Religion & Church', f:['schism','schismatic'], d:'A formal split dividing a church into rival factions, even before deeper doctrinal changes take place.', w:'Kings frequently threatened or feared schism with Rome when asserting control over national churches.' },
+  { k:'papal_bull', t:'Papal Bull', c:'Religion & Church', f:['papal bull','bull unigenitus'], d:'An official decree issued by the Pope, named after the lead seal (bulla) attached to it.', w:'Papal bulls could excommunicate monarchs, authorise marriages, or condemn contested doctrines like Jansenism.' },
+  { k:'excommunication', t:'Excommunication', c:'Religion & Church', f:['excommunication','excommunicated'], d:'Formally expelling an individual—even a reigning king—from the Catholic Church and its sacraments.', w:'When applied to rulers like Elizabeth I, it theoretically freed Catholic subjects from their duty of loyalty.' },
+  { k:'indulgence', t:'Indulgence', c:'Religion & Church', f:['indulgence','indulgences'], d:'In medieval and early modern Catholicism, a Church grant remitting temporal punishment in Purgatory for sins already forgiven.', w:'Abuses in selling indulgences sparked Martin Luther’s 1517 protest and the wider Reformation.' },
+  { k:'purgatory', t:'Purgatory', c:'Religion & Church', f:['purgatory'], d:'In Catholic belief, a temporary state of purification after death where souls atone before entering Heaven.', w:'Rejecting Purgatory led Protestants to abolish prayers for the dead, chantries, and monasteries.' },
+  { k:'concordat', t:'Concordat', c:'Religion & Church', f:['concordat'], d:'A formal diplomatic treaty between a national government and the Papacy regulating Church appointments and rights.', w:'From the 1516 Concordat of Bologna to Hitler’s 1933 Reichskonkordat, governments struck deals with Rome to secure stability.' },
+  { k:'secular', t:'Secular & Secularisation', c:'Religion & Church', f:['secular','secularisation','secularised'], d:'Non-religious matters or worldly state authority—or stripping church property and power into state hands.', w:'The shift from religious authority to secular raison d’état defines modern European state-building.' },
+  { k:'anticlericalism', t:'Anticlericalism', c:'Religion & Church', f:['anticlericalism','anticlerical'], d:'Hostility toward the political power, wealth, legal privileges, or interference of the clergy.', w:'Shaped parliamentary resentment of church courts under Henry VIII and radical politics in France and Spain.' },
+  { k:'liturgy', t:'Liturgy', c:'Religion & Church', f:['liturgy','liturgical'], d:'The fixed public wording, rituals, and prayers used in official church worship.', w:'Because almost everyone attended parish church weekly, altering liturgy was the fastest way to reshape popular religion.' },
+  { k:'vernacular', t:'Vernacular', c:'Religion & Church', f:['vernacular'], d:'The everyday spoken language of ordinary people (English, French, Spanish, German), rather than scholarly Latin.', w:'Translating the Bible and prayer books into the vernacular made religious ideas accessible to ordinary believers.' },
+  { k:'transubstantiation', t:'Transubstantiation', c:'Religion & Church', f:['transubstantiation'], d:'Catholic doctrine that the bread and wine of the Eucharist literally become the body and blood of Christ during Mass.', w:'Denying or upholding transubstantiation served as a life-or-death litmus test during the Tudor Reformations.' },
+  { k:'predestination', t:'Predestination', c:'Religion & Church', f:['predestination'], d:'The belief—central to Calvinism and strict Augustinianism—that God has already chosen from eternity who will be saved.', w:'Distinguished radical Protestant theology and fuelled bitter Catholic arguments over grace.' },
+  { k:'orthodoxy', t:'Orthodoxy', c:'Religion & Church', f:['orthodoxy','orthodox'], d:'Correct, officially approved belief or doctrine—and in Eastern Europe, the Eastern Orthodox Church.', w:'Rulers frequently policed religious orthodoxy as a test of political loyalty.' },
+  { k:'iconoclasm', t:'Iconoclasm', c:'Religion & Church', f:['iconoclasm','iconoclastic'], d:'The deliberate smashing of religious statues, stained glass, and images viewed as idolatry.', w:'Visibly transformed English parishes under Edward VI and Protestant strongholds across Europe.' },
+  { k:'inquisition', t:'Inquisition', c:'Religion & Church', f:['inquisition','inquisitor'], d:'A Catholic Church tribunal created to investigate, interrogate, and punish suspected heresy.', w:'The Spanish Inquisition under Crown control became a potent instrument of religious and political uniformity.' },
+  { k:'counter_reformation', t:'Counter-Reformation', c:'Religion & Church', f:['counter-reformation'], d:'The sixteenth-century Catholic revival reforming clerical discipline, clarifying doctrine at the Council of Trent, and resisting Protestantism.', w:'Energised Catholic monarchs, Jesuit missionaries, and religious wars across Europe.' },
+  { k:'recusant', t:'Recusant', c:'Religion & Church', f:['recusant','recusants','recusancy'], d:'Under Elizabeth I and James I, an English Catholic who refused to attend Protestant Church of England services.', w:'Targeted with escalating fines and suspected of foreign treason after 1570.' },
+  { k:'puritan', t:'Puritan', c:'Religion & Church', f:['puritan','puritans','puritanism'], d:'A zealous English Protestant who believed the Church of England remained "half-reformed" and wanted to purify it of Catholic rituals.', w:'Became a stubborn thorn in Elizabeth I’s side and later spearheaded Parliament’s cause against Charles I.' },
+  { k:'presbyterian', t:'Presbyterian', c:'Religion & Church', f:['presbyterian','presbyterians','presbyterianism'], d:'A Reformed Protestant church system governed by elected elders rather than bishops appointed by a monarch.', w:'Monarchs feared Presbyterianism because removing bishops threatened royal authority ("No bishop, no king").' },
+  { k:'huguenot', t:'Huguenot', c:'Religion & Church', f:['huguenot','huguenots'], d:'A French Calvinist Protestant in the sixteenth and seventeenth centuries.', w:'Louis XIV’s growing persecution and 1685 Revocation drove ~200,000 skilled Huguenots abroad.' },
+  { k:'jansenism', t:'Jansenism', c:'Religion & Church', f:['jansenism','jansenist','jansenists'], d:'An austere moral reform movement within French Catholicism stressing human sinfulness, strict piety, and hostility to Jesuits.', w:'Admired by Parlement magistrates, making Louis XIV suspect it of disguised political defiance.' },
+  { k:'gallicanism', t:'Gallicanism', c:'Religion & Church', f:['gallicanism','gallican'], d:'The French tradition defending the French Church and King’s administrative independence from papal interference.', w:'Enabled Louis XIV to clash fiercely with Rome in 1682 while insisting he remained a loyal Catholic.' },
+  { k:'ultramontanism', t:'Ultramontanism', c:'Religion & Church', f:['ultramontanism','ultramontane'], d:'Literally "beyond the mountains" (the Alps)—the stance backing supreme papal authority over national churches.', w:'Directly clashed with Gallican liberties in Bourbon and modern France.' },
+  { k:'devot', t:'Dévot', c:'Religion & Church', f:['dévot','dévots'], d:'A strict French Catholic faction prioritising Counter-Reformation piety and Catholic alliances over Protestant partnerships.', w:'Opposed Richelieu and Mazarin whenever France allied with Protestant Sweden or Cromwell.' },
+  { k:'jesuit', t:'Jesuit', c:'Religion & Church', f:['jesuit','jesuits'], d:'A member of the Society of Jesus, an elite Catholic religious order famed for schools, missions, and fierce loyalty to the Pope.', w:'Served as royal confessors and Catholic diplomats, making them lightning rods for Protestant and Jansenist suspicion.' },
+  { k:'casuistry', t:'Casuistry', c:'Religion & Church', f:['casuistry'], d:'Moral reasoning resolving difficult ethical cases, mocked by critics as clever hair-splitting to excuse sinful convenience.', w:'Blaise Pascal’s witty attack on Jesuit casuistry helped swing educated Parisian sympathy behind Jansenism.' },
+  { k:'thaumaturgic', t:'Thaumaturgic', c:'Religion & Church', f:['thaumaturgic'], d:'Miracle-working—especially the ancient belief that French and English kings’ royal touch could heal scrofula ("the King’s Evil").', w:'Reinforced the sacred aura separating an anointed king from ordinary nobles.' },
+  { k:'converso', t:'Converso', c:'Religion & Church', f:['converso','conversos'], d:'In Spain, a Jew—or descendant of Jews—who had converted to Christianity, often under severe pressure.', w:'Suspicions toward "New Christians" drove the creation of the Spanish Inquisition and blood-purity statutes.' },
+  { k:'morisco', t:'Morisco', c:'Religion & Church', f:['morisco','moriscos'], d:'In Spain, a Muslim (or descendant) forced to baptise as Christian after 1492–1526.', w:'Feared as an unassimilated fifth column linked to Ottoman pirates, culminating in their 1609 expulsion.' },
+  { k:'dispensation', t:'Papal Dispensation', c:'Religion & Church', f:['dispensation'], d:'Special permission granted by the Pope setting aside a normal Church law, such as allowing close relatives to marry.', w:'Tudor diplomacy pivoted repeatedly on papal dispensations—from Henry VII’s marriage to Henry VIII’s "Great Matter".' },
+  { k:'ecclesiastical', t:'Ecclesiastical', c:'Religion & Church', f:['ecclesiastical'], d:'Relating to the Christian Church, its courts, clergy, and institutions.', w:'Reforms often centred on whether ecclesiastical courts answered to Rome or the Crown.' },
+  { k:'confessional', t:'Confessional', c:'Religion & Church', f:['confessional'], d:'Relating to rival Christian denominations or religious identities (Catholic, Lutheran, Calvinist).', w:'Explains divisions where political loyalties followed religious "confessional" lines.' },
+
+  // Warfare, Empire & Diplomacy
+  { k:'hegemony', t:'Hegemony', c:'Warfare & Diplomacy', f:['hegemony','hegemonic'], d:'Overwhelming political, military, or economic dominance exercised by one leading state over its neighbours.', w:'Coalitions across European history formed repeatedly to block Spanish, French, or German hegemony.' },
+  { k:'balance_of_power', t:'Balance of Power', c:'Warfare & Diplomacy', f:['balance of power'], d:'The diplomatic principle of preventing any single nation from growing strong enough to dominate all others.', w:'Guided British and Dutch grand alliances against Louis XIV and framed the 1713 Peace of Utrecht.' },
+  { k:'raison_detat', t:"Raison d'État", c:'Warfare & Diplomacy', f:["raison d'état","raison d’état"], d:'"Reason of State"—putting national security and state power above personal feelings, religion, or ordinary moral rules.', w:'Justified Mazarin allying with Protestant Cromwell and Louis XIV sacrificing personal romance for a Spanish match.' },
+  { k:'realpolitik', t:'Realpolitik', c:'Warfare & Diplomacy', f:['realpolitik'], d:'Hard-headed, practical power politics driven by strategic self-interest rather than ideals or morals.', w:'Explains cynical pacts such as the 1939 Nazi-Soviet Pact or Bismarckian diplomacy.' },
+  { k:'plenipotentiary', t:'Plenipotentiary', c:'Warfare & Diplomacy', f:['plenipotentiary','plenipotentiaries'], d:'A senior diplomat invested with full official authority to negotiate and sign treaties on a ruler’s behalf.', w:'Essential at vast multi-month congresses like Westphalia (1648) before instant telecommunications existed.' },
+  { k:'envoy', t:'Envoy', c:'Warfare & Diplomacy', f:['envoy','envoys'], d:'An official diplomatic messenger or ambassador representing a government abroad.', w:'Dispatches from foreign envoys are staple primary sources on A-Level papers, offering acute outside observation.' },
+  { k:'ratification', t:'Ratification', c:'Warfare & Diplomacy', f:['ratification','ratify','ratified'], d:'Formal final approval by a ruler, senate, or parliament required to make a signed treaty or amendment legally binding.', w:'Famous rejections—such as the US Senate blocking the Treaty of Versailles (1919)—altered world history.' },
+  { k:'ultimatum', t:'Ultimatum', c:'Warfare & Diplomacy', f:['ultimatum'], d:'A final, non-negotiable demand carrying a strict deadline and the threat of war or force if refused.', w:'Marks the final step from tense diplomacy to open military conflict.' },
+  { k:'appeasement', t:'Appeasement', c:'Warfare & Diplomacy', f:['appeasement'], d:'Settling international disputes by making practical concessions to an aggressive rival in hopes of avoiding a wider war.', w:'Famous in 1930s Britain and France toward Hitler, culminating at Munich (1938).' },
+  { k:'collective_security', t:'Collective Security', c:'Warfare & Diplomacy', f:['collective security'], d:'A peacekeeping system—like the League of Nations or UN—where member states pledge to stand together against any aggressor.', w:'Repeatedly collapsed in the 1930s when major powers put national self-interest ahead of collective action.' },
+  { k:'detente', t:'Détente', c:'Warfare & Diplomacy', f:['détente','detente'], d:'A deliberate easing of strained hostility and tension between rival superpowers.', w:'Central to 1970s Cold War diplomacy alongside SALT arms talks and Helsinki.' },
+  { k:'containment', t:'Containment', c:'Warfare & Diplomacy', f:['containment'], d:'US Cold War grand strategy aimed at preventing Soviet communism from spreading into new regions without risking nuclear war.', w:'Shaped US interventions from Truman’s aid to Greece and Berlin through Korea and Vietnam.' },
+  { k:'brinkmanship', t:'Brinkmanship', c:'Warfare & Diplomacy', f:['brinkmanship'], d:'Pushing a dangerous confrontation to the very edge ("brink") of war to force an opponent to back down.', w:'Defined high-stakes nuclear stand-offs like the 1962 Cuban Missile Crisis.' },
+  { k:'domino_theory', t:'Domino Theory', c:'Warfare & Diplomacy', f:['domino theory'], d:'Cold War belief that if one country fell to communism, neighbouring states would topple quickly like a row of dominoes.', w:'Used by Eisenhower, Kennedy, and Johnson to justify escalating US involvement in Vietnam.' },
+  { k:'ostpolitik', t:'Ostpolitik', c:'Warfare & Diplomacy', f:['ostpolitik'], d:'West German Chancellor Willy Brandt’s post-1969 policy of normalising diplomatic relations with East Germany, Poland, and the USSR.', w:'Reduced Central European Cold War tension by accepting post-war borders in practice.' },
+  { k:'sanctions', t:'Sanctions', c:'Warfare & Diplomacy', f:['sanctions'], d:'Economic, trade, or financial penalties imposed by states or international bodies to punish aggression without open war.', w:'Frequently faltered—as in Abyssinia (1935)—when vital goods like oil were excluded or non-members kept trading.' },
+  { k:'embargo', t:'Embargo', c:'Warfare & Diplomacy', f:['embargo','embargoes'], d:'An official government ban stopping trade or shipping with a targeted country.', w:'Used as economic coercion—from Henry VII’s Flemish cloth embargo to 20th-century oil and arms bans.' },
+  { k:'blockade', t:'Blockade', c:'Warfare & Diplomacy', f:['blockade','blockaded'], d:'Sealing off a port, city, or coastline with troops or warships to stop food, weapons, and trade from getting through.', w:'Decisive in WWI Germany, the 1948 Berlin Crisis, and 17th-century Flanders.' },
+  { k:'annexation', t:'Annexation', c:'Warfare & Diplomacy', f:['annexation','annex','annexed'], d:'Formally incorporating another territory into a state’s own borders, usually through force or pressure.', w:'Used by Louis XIV’s Reunions, US expansionism, and Nazi aggression in Austria and Czechoslovakia.' },
+  { k:'cession', t:'Cession', c:'Warfare & Diplomacy', f:['cession','ceded','cede'], d:'Formally handing over territory, rights, or forts to another country by treaty.', w:'Most major peace treaties (Pyrenees, Utrecht, Versailles) recorded decisive territorial cessions.' },
+  { k:'partition', t:'Partition', c:'Warfare & Diplomacy', f:['partition','partitioned','partitions'], d:'Dividing a country, empire, or city into separate political territories or occupation zones.', w:'Shaped the 1698–1700 Spanish Partition Treaties, post-1945 Germany, Korea, and Vietnam.' },
+  { k:'protectorate', t:'Protectorate', c:'Warfare & Diplomacy', f:['protectorate'], d:'A territory or weaker state placed under the military protection and diplomatic control of a stronger power.', w:'France used protectorate rights in Alsace and Catalonia to expand influence short of outright annexation.' },
+  { k:'sphere_of_influence', t:'Sphere of Influence', c:'Warfare & Diplomacy', f:['sphere of influence','spheres of influence'], d:'A region where an outside great power claims dominant political or economic sway.', w:'Soviet Eastern Europe and 19th-century US Latin American policy revolved around spheres of influence.' },
+  { k:'buffer_state', t:'Buffer State', c:'Warfare & Diplomacy', f:['buffer state','buffer states'], d:'A smaller neutral or allied territory lying between rival great powers to reduce the risk of sudden invasion.', w:'The Dutch sought the Spanish Netherlands as a barrier buffer against Louis XIV.' },
+  { k:'vassal', t:'Vassal', c:'Warfare & Diplomacy', f:['vassal','vassals'], d:'A subordinate ruler, noble, or state owing loyalty and service to a superior overlord.', w:'Even "sovereign" princes inside the Holy Roman Empire remained technically feudal vassals of the Emperor.' },
+  { k:'mercenary', t:'Mercenary', c:'Warfare & Diplomacy', f:['mercenary','mercenaries'], d:'A professional soldier hired to fight for any foreign ruler or faction willing to pay.', w:'Before standing national armies, states relied heavily on Swiss, German, and Scottish mercenaries—who mutinied fast if unpaid.' },
+  { k:'billeting', t:'Billeting', c:'Warfare & Diplomacy', f:['billeting','billeted'], d:'Forcing ordinary households to house and feed passing or occupying soldiers at local expense.', w:'Soldiers billeted in peasant homes (French étapes) or Protestant houses (dragonnades) acted as an engine of intimidation.' },
+  { k:'conscription', t:'Conscription', c:'Warfare & Diplomacy', f:['conscription','conscripts'], d:'Compulsory government enlistment requiring citizens to serve in the armed forces.', w:'Mass conscription—from France’s milice and levée en masse to 20th-century drafts—transformed the scale of warfare.' },
+  { k:'impressment', t:'Impressment', c:'Warfare & Diplomacy', f:['impressment'], d:'Forcibly seizing men into naval or military service against their will.', w:'British naval impressment of sailors helped spark the Anglo-American War of 1812.' },
+  { k:'garrison', t:'Garrison', c:'Warfare & Diplomacy', f:['garrison','garrisons'], d:'Troops stationed permanently inside a fortress, town, or conquered region to defend or police it.', w:'Maintaining vast frontier garrisons drained royal treasuries even in peacetime.' },
+  { k:'siegecraft', t:'Siegecraft', c:'Warfare & Diplomacy', f:['siegecraft'], d:'The military engineering art of attacking or defending fortified cities using trenches, artillery, and earthworks.', w:'Vauban’s scientific siegecraft made seventeenth-century warfare slow, methodical, and hugely expensive.' },
+  { k:'attrition', t:'War of Attrition', c:'Warfare & Diplomacy', f:['attrition'], d:'A gruelling conflict won by slowly wearing down the enemy’s manpower, economy, and morale rather than one knockout battle.', w:'Characterised the Nine Years’ War, WWI trenches, and Vietnam.' },
+  { k:'capitulation', t:'Capitulation', c:'Warfare & Diplomacy', f:['capitulation','capitulated'], d:'Formal surrender—or a written list of conditions accepted when giving up a fortress or army.', w:'Also used politically when a council or party caves in under pressure.' },
+  { k:'armistice', t:'Armistice', c:'Warfare & Diplomacy', f:['armistice'], d:'A formal agreement to stop active fighting temporarily while permanent peace terms are negotiated.', w:'Crucially distinct from a final peace treaty—as in Nov 1918 or Korea in 1953.' },
+  { k:'vanguard', t:'Vanguard', c:'Warfare & Diplomacy', f:['vanguard'], d:'The leading advance unit of an army—or Lenin’s concept of a small, disciplined revolutionary party leading the workers.', w:'Helps students connect traditional military vocabulary with Leninist party theory.' },
+  { k:'insurgency', t:'Insurgency', c:'Warfare & Diplomacy', f:['insurgency','insurgents'], d:'An armed rebellion fought against an established government or occupying force, often from rural hideouts.', w:'Proved extraordinarily hard for conventional empires and armies to crush (e.g. Camisards, Vietcong).' },
+  { k:'guerrilla', t:'Guerrilla Warfare', c:'Warfare & Diplomacy', f:['guerrilla'], d:'"Little war"—irregular hit-and-run ambushes and sabotage by small mobile bands against a larger regular army.', w:'Named during Spain’s resistance to Napoleon and decisive in modern anti-colonial wars.' },
+  { k:'proxy_war', t:'Proxy War', c:'Warfare & Diplomacy', f:['proxy war','proxy wars'], d:'A conflict in which rival superpowers back opposing local forces instead of fighting each other directly.', w:'Allowed the Cold War USA and USSR to clash in Korea, Vietnam, and Afghanistan without direct nuclear war.' },
+  { k:'pacification', t:'Pacification', c:'Warfare & Diplomacy', f:['pacification'], d:'Restoring obedience and order to a rebellious province using military suppression, diplomacy, or pardons.', w:'Frequently used by monarchs after religious or tax revolts.' },
+  { k:'requisition', t:'Requisition', c:'Warfare & Diplomacy', f:['requisition','requisitions','requisitioned'], d:'Compulsory seizure of grain, horses, wagons, or supplies from civilians by an army or wartime state.', w:'Drove peasants into resistance during both Bourbon wars and Bolshevik War Communism.' },
+  { k:'tercio', t:'Tercio', c:'Warfare & Diplomacy', f:['tercio','tercios'], d:'Spain’s famous, tightly drilled sixteenth- and early seventeenth-century infantry regiment combining pikemen and musketeers.', w:'Considered invincible across Europe until shattered by France at Rocroi (1643).' },
+  { k:'privateer', t:'Privateer', c:'Warfare & Diplomacy', f:['privateer','privateers'], d:'A privately owned armed ship licensed by a government in wartime to capture enemy merchant shipping legally.', w:'Enabled maritime rivals like England and France to raid Spanish treasure fleets cheaply.' },
+  { k:'demobilisation', t:'Demobilisation', c:'Warfare & Diplomacy', f:['demobilisation'], d:'Standing down troops and shifting wartime factories back to peacetime life after a war ends.', w:'Sudden demobilisation often caused acute unemployment and social turbulence, as in 1918–1919.' },
+  { k:'demilitarisation', t:'Demilitarisation', c:'Warfare & Diplomacy', f:['demilitarisation','demilitarised'], d:'Removing soldiers, fortresses, and military weapons from a border zone by treaty.', w:'Hitler’s 1936 remilitarisation of the Rhineland shattered Versailles’s demilitarised buffer.' },
+  { k:'encirclement', t:'Encirclement', c:'Warfare & Diplomacy', f:['encirclement'], d:'Being hemmed in on multiple borders by a hostile alliance or rival dynasty.', w:'Fear of Habsburg encirclement drove French foreign policy for over a century; later echoed by Imperial Germany.' },
+  { k:'entente', t:'Entente', c:'Warfare & Diplomacy', f:['entente'], d:'A friendly diplomatic understanding or informal alignment between states falling short of a rigid military pact.', w:'Think of Anglo-French Entente Cordiale (1904) reshaping pre-1914 alliances.' },
+
+  // Society, Class & Political Movements
+  { k:'feudalism', t:'Feudalism', c:'Society & Class', f:['feudalism','feudal'], d:'The medieval social and legal order based on land held in return for military service, noble lordship over peasants, and local dues.', w:'Even long after knights faded, feudal land dues and noble status shaped early modern Europe.' },
+  { k:'seigneurial', t:'Seigneurial', c:'Society & Class', f:['seigneurial'], d:'Relating to the manor lord’s surviving traditional rights—collecting peasant rents, mill fees, and running estate courts.', w:'Peasants paid seigneurial dues to noble landlords on top of royal taxes and church tithes.' },
+  { k:'serfdom', t:'Serfdom', c:'Society & Class', f:['serfdom','serf','serfs'], d:'Unfree peasant status binding rural labourers legally to a landlord’s estate so they could not move or marry freely.', w:'Central to understanding Tsarist Russia before—and in legacy after—the 1861 Emancipation.' },
+  { k:'primogeniture', t:'Primogeniture', c:'Society & Class', f:['primogeniture'], d:'The inheritance custom passing all family land and titles to the eldest son rather than splitting estates equally.', w:'Preserved powerful aristocratic dynasties while pushing younger sons into the Church or army.' },
+  { k:'wardship', t:'Wardship', c:'Society & Class', f:['wardship','wardships'], d:'The monarch’s medieval feudal right to manage an underage noble heir’s estates—and keep the profits—until adulthood.', w:'Lucrative yet fiercely resented feudal revenue aggressively revived by Henry VII and early Stuarts.' },
+  { k:'gentry', t:'Gentry', c:'Society & Class', f:['gentry'], d:'Prosperous untitled landowners (knights, esquires, gentlemen) just below the peerage who ran county government as JPs and MPs.', w:'Formed the indispensable unpaid backbone of Tudor and early modern English local rule.' },
+  { k:'yeomanry', t:'Yeomanry', c:'Society & Class', f:['yeomanry','yeoman','yeomen'], d:'Independent, prosperous farmers in early modern England who owned or leased substantial land and farmed for profit.', w:'Represented an upwardly mobile rural middle tier between gentry landlords and poor cottagers.' },
+  { k:'bourgeoisie', t:'Bourgeoisie', c:'Society & Class', f:['bourgeoisie','bourgeois'], d:'The urban middle class—merchants, bankers, lawyers, factory owners, and property holders.', w:'Key group across French, German, and Marxist history, whether buying royal offices or fearing socialist revolution.' },
+  { k:'proletariat', t:'Proletariat', c:'Society & Class', f:['proletariat','proletarian'], d:'In Marxist and modern European history, industrial wage-workers who own no factories or land and survive by selling their labour.', w:'Lenin’s Bolsheviks claimed to rule in the proletariat’s name even inside overwhelmingly peasant Russia.' },
+  { k:'intelligentsia', t:'Intelligentsia', c:'Society & Class', f:['intelligentsia'], d:'Educated writers, thinkers, students, and professionals forming a politically active critical voice—especially in Russia.', w:'Supplied both Tsarist reformers and revolutionary conspirators.' },
+  { k:'rentier', t:'Rentier', c:'Society & Class', f:['rentier','rentiers'], d:'Someone living mainly off passive income from government bonds (rentes), property rents, or investments rather than daily work.', w:'Missed interest payments or hyperinflation ruined urban rentiers and turned them against sitting governments.' },
+  { k:'artisan', t:'Artisan', c:'Society & Class', f:['artisan','artisans'], d:'A skilled craftsperson working with their hands—such as a baker, weaver, blacksmith, or printer.', w:'Urban artisans formed the muscle behind Parisian street barricades in 1648 and 1789.' },
+  { k:'kulak', t:'Kulak', c:'Society & Class', f:['kulak','kulaks'], d:'A relatively prosperous Russian peasant—turned into a political enemy class by Stalin during forced collectivisation.', w:'Defining who counted as a "kulak" gave Soviet officials arbitrary power over whole villages.' },
+  { k:'boyar', t:'Boyar', c:'Society & Class', f:['boyar','boyars'], d:'A member of the old hereditary Russian aristocracy ranking directly beneath the Tsar.', w:'Understanding boyars mirrors the tension between great hereditary nobles and centralising monarchs across Europe.' },
+  { k:'sans_culottes', t:'Sans-Culottes', c:'Society & Class', f:['sans-culottes'], d:'Working-class Parisian militants in the 1790s ("without knee-breeches") who demanded cheap bread, price controls, and radical democracy.', w:'Pushed the French Revolution leftwards during the Terror before being curbed after 1794.' },
+  { k:'emigre', t:'Émigré', c:'Society & Class', f:['émigré','émigrés'], d:'Someone forced or choosing to flee abroad for political or religious survival—like Huguenots, French nobles in 1789, or Weimar exiles.', w:'Large émigré waves drained skilled talent from home while organising opposition abroad.' },
+  { k:'ancien_regime', t:'Ancien Régime', c:'Society & Class', f:['ancien régime'], d:'"The Old Order"—France’s society of kings, noble privileges, church exemptions, and royal courts before the 1789 Revolution.', w:'Understanding its patchwork structure explains both Louis XIV’s limits and 1789’s explosion.' },
+  { k:'robber_baron', t:'Robber Baron', c:'Society & Class', f:['robber baron','robber barons'], d:'A critical nickname for late-19th-century US industrial tycoons accused of crushing rivals and bribing politicians.', w:'Captures the fierce Gilded Age debate over whether monopolies built America or corrupted democracy.' },
+  { k:'jim_crow', t:'Jim Crow', c:'Society & Class', f:['jim crow'], d:'The network of Southern US state laws and terror enforcing racial segregation and stripping Black citizens of voting rights (c. 1877–1965).', w:'Maintained white supremacy for nearly a century after the abolition of slavery.' },
+  { k:'manifest_destiny', t:'Manifest Destiny', c:'Society & Class', f:['manifest destiny'], d:'The nineteenth-century American belief that the United States was destined by God to expand across the North American continent.', w:'Justified westward expansion, war with Mexico, and dispossession of Indigenous peoples.' },
+  { k:'totalitarianism', t:'Totalitarianism', c:'Society & Class', f:['totalitarianism','totalitarian'], d:'An extreme modern dictatorship seeking total state control over politics, economy, media, youth, and private thought.', w:'Historians debate how close Stalin’s USSR or Hitler’s Reich came to full totalitarian control in practice.' },
+  { k:'authoritarianism', t:'Authoritarianism', c:'Society & Class', f:['authoritarianism','authoritarian'], d:'Rule demanding strict political obedience without democracy, yet often leaving private social and church life partly intact.', w:'Important distinction from totalitarianism when comparing traditional conservatives or Franco’s Spain with Nazism.' },
+  { k:'liberalism', t:'Liberalism', c:'Society & Class', f:['liberalism'], d:'Political belief prioritising individual civil liberties, constitutional limits on government, the rule of law, and free markets.', w:'Means something different in nineteenth-century Europe (free-market anti-monarchy) than modern US "liberal" welfare politics!' },
+  { k:'conservatism', t:'Conservatism', c:'Society & Class', f:['conservatism'], d:'Political outlook valuing tradition, social hierarchy, established churches, and cautious gradual change over sudden upheaval.', w:'Shapes both traditional European monarchies and modern US conservative backlash.' },
+  { k:'marxism', t:'Marxism', c:'Society & Class', f:['marxism','marxist'], d:'Karl Marx’s historical theory arguing that class struggle between owners and workers drives history inevitably toward communism.', w:'Became the guiding ideology of Lenin’s Russia and the deepest nightmare of European conservatives.' },
+  { k:'anarchism', t:'Anarchism', c:'Society & Class', f:['anarchism','anarchist','anarchists'], d:'Radical movement seeking to abolish all central state authority and coercive government in favour of free self-governing communities.', w:'Influential among Russian populists, European radicals, and US labour scares.' },
+  { k:'populism', t:'Populism', c:'Society & Class', f:['populism','populist'], d:'A political style pitting "ordinary virtuous people" against a supposedly corrupt political, financial, or metropolitan elite.', w:'Appears across eras—from 1890s US Populist farmers to 1652 Bordeaux and 20th-century mass politics.' },
+  { k:'reactionary', t:'Reactionary', c:'Society & Class', f:['reactionary','reactionaries'], d:'Fiercely opposing political or social progress and wanting to turn the clock back to an older order.', w:'Applied to hardline aristocrats, Tsarist loyalists, and interwar anti-democratic elites.' },
+  { k:'radicalisation', t:'Radicalisation', c:'Society & Class', f:['radicalisation','radicalised'], d:'The process by which a movement, policy, or population shifts toward far more extreme goals and methods.', w:'Key concept explaining how war and crisis turned conservative protests or regimes into terror.' },
+  { k:'polarisation', t:'Polarisation', c:'Society & Class', f:['polarisation','polarised'], d:'The splitting of society into bitterly opposed left/right or rival camps as moderate middle ground collapses.', w:'Fatal symptom in late Weimar Germany and 1930s Europe.' },
+  { k:'demagogue', t:'Demagogue', c:'Society & Class', f:['demagogue','demagoguery'], d:'A political leader who wins support by whipping up popular fears, prejudice, and emotion rather than reasoned argument.', w:'Frequently used to analyse extremist orators from Weimar beer halls to McCarthyism.' },
+  { k:'dissident', t:'Dissident', c:'Society & Class', f:['dissident','dissidents'], d:'Someone who openly challenges or speaks out against an authoritarian regime’s official line.', w:'Writers, scientists, and human-rights activists tested Soviet control after 1953.' },
+  { k:'pogrom', t:'Pogrom', c:'Society & Class', f:['pogrom','pogroms'], d:'An organised violent mob attack—often tolerated or encouraged by authorities—against Jewish communities and homes.', w:'Marked both late Tsarist Russia (driving emigration) and Nazi Germany (Kristallnacht, 1938).' },
+  { k:'antisemitism', t:'Antisemitism', c:'Society & Class', f:['antisemitism','antisemitic'], d:'Prejudice, discrimination, or hatred directed against Jewish people.', w:'Tragically spans medieval religious persecution, Russian pogroms, and Nazi racial extermination.' },
+  { k:'xenophobia', t:'Xenophobia', c:'Society & Class', f:['xenophobia','xenophobic'], d:'Fear, suspicion, or hatred of foreigners and outsiders.', w:'Repeatedly weaponised against foreign ministers (like Italian Mazarin) or immigrants (1920s USA).' },
+  { k:'chauvinism', t:'Chauvinism', c:'Society & Class', f:['chauvinism','chauvinist'], d:'Aggressive, blinkered national superiority claiming one’s own nation or group is inherently better than others.', w:'Fuelled pre-1914 European militarism and extremist propaganda.' },
+  { k:'jingoism', t:'Jingoism', c:'Society & Class', f:['jingoism'], d:'Loud, bellicose patriotism eager for foreign war and imperial conquest.', w:'Surged during 1890s US expansionism and pre-1914 European crises.' },
+  { k:'revanchism', t:'Revanchism', c:'Society & Class', f:['revanchism','revanchist'], d:'A nationalist political drive to avenge a past defeat and win back lost homeland territories.', w:'Explains French desire for Alsace-Lorraine after 1871 and German fury over Versailles after 1919.' },
+  { k:'irredentism', t:'Irredentism', c:'Society & Class', f:['irredentism','irredentist'], d:'Claiming borderland territories ruled by another country on grounds of shared ethnicity, language, or history.', w:'Fuelled German claims to the Sudetenland and Austria as well as Balkan flashpoints.' },
+  { k:'separatism', t:'Separatism', c:'Society & Class', f:['separatism','separatist'], d:'A movement seeking to break a region away from an existing state to form an independent nation.', w:'Catalan revolts against Spain and Bavarian/Rhineland separatism challenged central governments.' },
+  { k:'self_det', t:'National Self-Determination', c:'Society & Class', f:['self-determination'], d:'Woodrow Wilson’s 1918 principle that national ethnic groups should govern themselves in their own independent states.', w:'Reshaped Eastern Europe at Versailles—while leaving resentful German minorities inside new borders.' },
+  { k:'coup', t:"Coup d'État", c:'Society & Class', f:["coup d'état","coup d’état"], d:'A sudden, unlawful seizure of state power from the top by a small armed group, generals, or insiders.', w:'Distinguished from a mass social revolution involving wide popular participation.' },
+  { k:'putsch', t:'Putsch', c:'Society & Class', f:['putsch'], d:'A sudden armed attempt to overthrow a government by surprise, used especially in German history.', w:'Both the Kapp Putsch (1920) and Hitler’s Munich Putsch (1923) failed yet exposed Weimar weakness.' },
+  { k:'paramilitary', t:'Paramilitary', c:'Society & Class', f:['paramilitary','paramilitaries'], d:'An unofficial, uniformed armed group organised like a military force to intimidate political rivals.', w:'Paramilitary street armies (Freikorps, SA, SS) normalised political violence in interwar Europe.' },
+  { k:'freikorps', t:'Freikorps', c:'Society & Class', f:['freikorps'], d:'Right-wing volunteer militias of angry German WWI veterans formed in 1918–1920.', w:'Crushed left-wing revolts for Ebert—yet despised the democratic Republic and joined coups.' },
+  { k:'politburo', t:'Politburo', c:'Society & Class', f:['politburo'], d:'The small, supreme executive committee directing policy inside the Soviet Communist Party.', w:'Real power in the USSR sat inside the Party’s Politburo rather than formal state ministries.' },
+  { k:'commissar', t:'Commissar', c:'Society & Class', f:['commissar','commissars'], d:'A senior Soviet government minister ("People’s Commissar") or political officer enforcing Communist Party loyalty inside the Red Army.', w:'Mirrored revolutionary urgency over traditional cabinet government.' },
+  { k:'cult_personality', t:'Cult of Personality', c:'Society & Class', f:['cult of personality'], d:'Deliberately using state propaganda, art, and education to build a god-like, infallible image around one leader.', w:'Used to sustain legitimacy under Stalin, Hitler, and in royal panegyric under Louis XIV.' },
+  { k:'show_trial', t:'Show Trial', c:'Society & Class', f:['show trial','show trials'], d:'A staged public trial whose guilty verdict is decided in advance to terrify opponents and spread propaganda.', w:'Stalin’s 1936–1938 Moscow Show Trials wiped out Old Bolshevik rivals; Nazis used the People’s Court similarly.' },
+  { k:'internment', t:'Internment', c:'Society & Class', f:['internment'], d:'Locking up suspected political enemies or specific ethnic groups without trial during war or emergency.', w:'Seen in WWI camps, US Japanese-American internment (1942), and early Nazi "protective custody".' },
+  { k:'indoctrination', t:'Indoctrination', c:'Society & Class', f:['indoctrination'], d:'Systematic training—especially via schools and youth movements—to make citizens accept an ideology uncritically.', w:'Central to both Nazi youth policy and Soviet education.' },
+  { k:'plebeian', t:'Plebeian', c:'Society & Class', f:['plebeian'], d:'Belonging to the poor, unprivileged urban working crowd rather than educated property-owners or nobles.', w:'Fear of plebeian street unrest terrified French judges into backing down in 1649.' },
+  { k:'encomienda', t:'Encomienda', c:'Society & Class', f:['encomienda'], d:'A Spanish colonial grant giving settlers the right to demand forced labour and tribute from Indigenous communities in return for Catholic instruction.', w:'Generated vast silver and farm wealth while causing horrific demographic collapse and debate in Spain.' },
+  { k:'mesta', t:'The Mesta', c:'Society & Class', f:['mesta'], d:'Spain’s powerful royal guild of migratory sheep-flock owners.', w:'Protected lucrative Castilian wool exports while often harming arable farming and crop supplies.' },
+
+  // Sources, Writing & Historiography
+  { k:'historiography', t:'Historiography', c:'Historical Skills', f:['historiography','historiographical'], d:'How different historians over time have interpreted and argued about the same past events.', w:'Top A-Level essays explain why scholars disagree rather than simply listing historians’ names.' },
+  { k:'provenance', t:'Provenance', c:'Historical Skills', f:['provenance'], d:'Where a primary source came from: who created it, when, what type of document it is, who it was for, and why it was written.', w:'Essential on source questions for explaining what an author would see clearly—and what they might hide or exaggerate.' },
+  { k:'corroboration', t:'Corroboration', c:'Historical Skills', f:['corroboration','corroborate'], d:'Checking a claim in one source against independent evidence or contextual knowledge to see if it holds up.', w:'Elevates source evaluation beyond vague assertions about "bias".' },
+  { k:'typicality', t:'Typicality', c:'Historical Skills', f:['typicality'], d:'Whether a single source reflects attitudes shared widely at the time, or represents an unusual extreme.', w:'Helps you judge how far one letter, diary, or speech can represent an entire class or era.' },
+  { k:'revisionism', t:'Revisionism', c:'Historical Skills', f:['revisionism','revisionist'], d:'New historical research that challenges and overturns an older, widely accepted explanation.', w:'From Tudor finance to Cold War origins, revisionists ask us to test inherited myths against fresh archives.' },
+  { k:'post_revisionism', t:'Post-Revisionism', c:'Historical Skills', f:['post-revisionism','post-revisionist'], d:'Historical scholarship that combines insights from both traditional and revisionist views into a balanced synthesis.', w:'Common in Cold War and Tudor historiography after older binary debates cooled.' },
+  { k:'structuralism', t:'Structuralism', c:'Historical Skills', f:['structuralism','structuralist'], d:'An explanation focusing on long-term institutional, economic, and social forces rather than individual personalities alone.', w:'Key lens on the Nazi state (chaos from below) or royal finance.' },
+  { k:'intentionalism', t:'Intentionalism', c:'Historical Skills', f:['intentionalism','intentionalist'], d:'An explanation arguing that major events flowed deliberately from a leader’s conscious long-term plan.', w:'Classic debate in Nazi Germany (Hitler’s blueprint vs. cumulative radicalisation) and French foreign policy.' },
+  { k:'functionalism', t:'Functionalism', c:'Historical Skills', f:['functionalism','functionalist'], d:'An explanation seeing radical policies as improvised reactions to circumstances and rival pressures rather than a master blueprint.', w:'Helps students test whether regimes planned outcomes or stumbled into them.' },
+  { k:'determinism', t:'Determinism', c:'Historical Skills', f:['determinism','deterministic'], d:'The assumption that historical outcomes were completely inevitable and could not have turned out differently.', w:'Strong historians show how contingencies, choices, and crises interacted rather than treating outcomes as fated.' },
+  { k:'teleology', t:'Teleology', c:'Historical Skills', f:['teleology','teleological'], d:'Reading history backwards—treating every early step as inevitably aimed toward a known later outcome.', w:'Avoid teleology when studying 1920s Nazism or 1640s France before outcomes were certain.' },
+  { k:'anachronism', t:'Anachronism', c:'Historical Skills', f:['anachronism','anachronistic'], d:'Projecting modern ideas, words, or standards onto a past society where they did not yet exist.', w:'Reminds us not to treat 17th-century Parlements as modern democratic MPs.' },
+  { k:'consensus', t:'Consensus', c:'Historical Skills', f:['consensus'], d:'Broad agreement across competing groups, politicians, or historians.', w:'Used to describe post-1945 economic settlements or shared views among scholars.' },
+  { k:'panegyric', t:'Panegyric', c:'Historical Skills', f:['panegyric'], d:'A formal speech, poem, or painting written purely to glorify and praise a ruler.', w:'Crucial source-evaluation clue: royal panegyrics reveal how a court *wanted* to be seen, not impartial fact.' },
+  { k:'satire', t:'Satire', c:'Historical Skills', f:['satire','satirical'], d:'Using humour, ridicule, and exaggeration to mock powerful figures, institutions, or human folly.', w:'Satirical pamphlets and cartoons reveal street grievances yet deliberately distort targets.' },
+  { k:'manifesto', t:'Manifesto', c:'Historical Skills', f:['manifesto'], d:'A public written declaration setting out a movement’s core beliefs, grievances, and programme.', w:'From the 1652 Ormée to the Communist Manifesto, ideal for examining a group’s stated aims.' },
+  { k:'catalyst', t:'Catalyst', c:'Historical Skills', f:['catalyst'], d:'A sudden trigger event that speeds up and explodes deeper underlying tensions.', w:'Distinguishing short-term catalysts (like the 1929 Crash) from long-term causes is essential for top essays.' },
+  { k:'de_facto', t:'De Facto / De Jure', c:'Historical Skills', f:['de facto','de jure'], d:'"De facto" means existing in real practical fact; "de jure" means officially recognised by formal law or treaty.', w:'Handy analytical pair: e.g. France held Metz de facto from 1552 before gaining it de jure at Westphalia (1648).' },
+  { k:'status_quo', t:'Status Quo', c:'Historical Skills', f:['status quo'], d:'The existing state of affairs before a proposed change, war, or reform.', w:'Powers either fought to defend the European status quo or overturn it.' }
+];
+
+function ensureFshCtxModalDom() {
+  let bd = document.getElementById('fsh-ctx-modal-backdrop');
+  if (bd) return bd;
+  bd = document.createElement('div');
+  bd.id = 'fsh-ctx-modal-backdrop';
+  bd.className = 'fsh-ctx-backdrop';
+  bd.addEventListener('click', function(e) { if (e.target === bd) closeFshCtxModal(); });
+  document.body.appendChild(bd);
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeFshCtxModal();
+  });
+  return bd;
+}
+
+function closeFshCtxModal() {
+  const bd = document.getElementById('fsh-ctx-modal-backdrop');
+  if (bd) bd.classList.remove('open');
+}
+
+function openFshCtxModal(key) {
+  const entry = FSH_CONTEXT_VOCAB.find(x => x.k === key);
+  if (!entry) return;
+  const bd = ensureFshCtxModalDom();
+  bd.innerHTML = `
+    <div class="fsh-ctx-modal" role="dialog" aria-modal="true" aria-label="${entry.t}">
+      <button type="button" class="fsh-ctx-close" onclick="closeFshCtxModal()" aria-label="Close">✕</button>
+      <div><span class="badge">Historical Context · ${entry.c}</span></div>
+      <h3>${entry.t}</h3>
+      <p class="fsh-ctx-def">${entry.d}</p>
+      <div class="fsh-ctx-why"><strong>Why It Matters in History:</strong> ${entry.w}</div>
+      <div class="fsh-ctx-note">Reading support explainer — tap dotted words anywhere in the notes for instant historical context (kept separate from your revisable Glossary &amp; Flashcards).</div>
+    </div>`;
+  bd.classList.add('open');
+}
+
+function buildFshCtxExcludeSet() {
+  const excl = new Set();
+  const gl = (typeof APP_DATA !== 'undefined' && Array.isArray(APP_DATA.glossaryItems)) ? APP_DATA.glossaryItems : [];
+  gl.forEach(item => {
+    if (!item || !item.term) return;
+    const raw = item.term.trim().toLowerCase();
+    const base = raw.replace(/\s*\([^)]*\)\s*/g, '').trim();
+    const mPar = raw.match(/\(([^)]+)\)/);
+    if (raw) excl.add(raw);
+    if (base) excl.add(base);
+    if (mPar && mPar[1]) excl.add(mPar[1].trim());
+  });
+  const ppl = (typeof APP_DATA !== 'undefined' && Array.isArray(APP_DATA.people)) ? APP_DATA.people : [];
+  ppl.forEach(p => {
+    if (!p) return;
+    const al = (p.aliases && p.aliases.length) ? p.aliases : (p.name ? [p.name] : []);
+    al.forEach(a => { if (a) excl.add(String(a).trim().toLowerCase()); });
+  });
+  return excl;
+}
+
+function scheduleFshContextLinkify() {
+  Promise.resolve().then(function() {
+    const notesEl = document.getElementById('ttsTarget');
+    if (notesEl) linkifyFshContextVocab(notesEl);
+  });
+}
+
+function linkifyFshContextVocab(container) {
+  if (!container || container.dataset.fshCtxDone === '1') return;
+  container.dataset.fshCtxDone = '1';
+
+  const excl = buildFshCtxExcludeSet();
+  const pairs = [];
+  FSH_CONTEXT_VOCAB.forEach(entry => {
+    (entry.f || []).forEach(phrase => {
+      const low = phrase.toLowerCase();
+      if (!excl.has(low)) pairs.push({ phrase: low, key: entry.k });
+    });
+  });
+  if (!pairs.length) return;
+  pairs.sort((a, b) => b.phrase.length - a.phrase.length);
+
+  const phraseToKey = {};
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const uniquePhrases = [];
+  pairs.forEach(p => {
+    if (!phraseToKey[p.phrase]) {
+      phraseToKey[p.phrase] = p.key;
+      uniquePhrases.push(esc(p.phrase));
+    }
+  });
+  const rx = new RegExp('(' + uniquePhrases.join('|') + ')', 'gi');
+  const isLetter = ch => !!ch && /[A-Za-zÀ-ÖØ-öø-ÿ0-9]/.test(ch);
+  const linkedKeys = new Set();
+
+  container.querySelectorAll('p, li, td, blockquote').forEach(block => {
+    if (block.closest('figcaption, .gww2-cta, .svg-diagram, .flow-box, h1, h2, h3, h4, h5, h6')) return;
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, null);
+    const textNodes = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.parentElement && node.parentElement.closest('a, button, code, h1, h2, h3, h4, h5, h6, figcaption, .gww2-cta, .svg-diagram, .flow-box, .fsh-person-link, .fsh-vocab-link, .fsh-ctx-link')) continue;
+      if (node.nodeValue && node.nodeValue.trim().length > 3) textNodes.push(node);
+    }
+    textNodes.forEach(tn => {
+      const text = tn.nodeValue;
+      rx.lastIndex = 0;
+      let match, lastIdx = 0, changed = false;
+      const frag = document.createDocumentFragment();
+      while ((match = rx.exec(text)) !== null) {
+        const start = match.index;
+        const end = start + match[0].length;
+        const prevCh = start > 0 ? text[start - 1] : '';
+        const nextCh = end < text.length ? text[end] : '';
+        if (isLetter(prevCh) || isLetter(nextCh)) continue;
+        const key = phraseToKey[match[0].toLowerCase()];
+        if (!key || linkedKeys.has(key)) continue;
+        linkedKeys.add(key);
+        changed = true;
+        if (start > lastIdx) frag.appendChild(document.createTextNode(text.slice(lastIdx, start)));
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'fsh-ctx-link';
+        btn.textContent = match[0];
+        btn.title = 'Click for historical context definition';
+        btn.onclick = function() { openFshCtxModal(key); };
+        frag.appendChild(btn);
+        lastIdx = end;
+      }
+      if (changed) {
+        if (lastIdx < text.length) frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+        tn.parentNode.replaceChild(frag, tn);
+      }
+    });
+  });
+}
+
 
 let quizState = {};
 function shuffleArr(arr) {
@@ -3732,8 +4246,9 @@ function renderGlossary() {
         <div style="margin-top:12px;text-align:center;font-size:12px;color:var(--text-muted);">Tap card to flip back to term</div>
       </div>`);
 
-    document.getElementById('app').innerHTML = modeBar + `
+    document.getElementById('app').innerHTML = `
       <div class="prose-card" id="ttsTarget">
+        ${modeBar}
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
           <div>
             <h1 style="margin:0 0 4px;font-size:1.45em;">Subject Vocabulary Flashcards</h1>
@@ -3758,8 +4273,9 @@ function renderGlossary() {
     return;
   }
 
-  document.getElementById('app').innerHTML = modeBar + `
+  document.getElementById('app').innerHTML = `
     <div class="prose-card" id="ttsTarget">
+      ${modeBar}
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
         <div>
           <h1 style="margin:0 0 4px;font-size:1.5em;">Subject-Specific Glossary</h1>
