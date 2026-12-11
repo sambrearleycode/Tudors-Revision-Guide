@@ -2590,7 +2590,7 @@ input[type="range"]::-moz-range-thumb {
   </header>
   <main class="content" id="app"></main>
   <footer class="fsh-site-footer">
-    <div><strong>&copy; 2026 Sam Brearley &middot; Full Stop History.</strong> All rights reserved.</div>
+    <div><strong>&copy; 2026 Full Stop History.</strong> All rights reserved.</div>
     <div style="margin-top:3px;">Full Stop History is an independent educational resource and is not affiliated with, sponsored by, or endorsed by AQA or Cambridge Assessment International Education.</div>
     <div style="margin-top:5px;"><a href="/terms.html">Terms of Service</a> &middot; <a href="/privacy.html">Privacy Policy &amp; Under-18 Notice</a> &middot; <a href="/credits.html">Image Credits &amp; Licences</a></div>
   </footer>
@@ -2769,29 +2769,11 @@ function renderDashboard(ragOnly = 'ALL') {
       <div class="stat-card">${ringSVG(Math.round(quizDone/total*100), '#8c5a20')}<div class="stat-meta"><h3>Quizzes Mastered (75%+)</h3><div class="big">${quizDone} / ${subs.length}</div></div></div>
       <div class="stat-card">${ringSVG(Math.round(fcDone/total*100), '#3d4a73')}<div class="stat-meta"><h3>Flashcard Decks Cleared</h3><div class="big">${fcDone} / ${subs.length}</div></div></div>
     </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-      <h2 style="margin:0;font-size:19px;">Topics (${filtered.length})</h2>
-      <div style="display:flex;gap:6px;">
-        <button class="pill-btn ${ragOnly==='ALL'?'primary':''}" onclick="renderDashboard('ALL')">All Topics</button>
-        <button class="pill-btn ${ragOnly==='NEED'?'primary':''}" onclick="renderDashboard('NEED')">Focus: Not Yet Green</button>
-      </div>
+    <div style="margin-bottom:16px;">
+      <h2 style="margin:0;font-size:19px;">The Tudor Monarchs (1485&ndash;1603)</h2>
     </div>
-    <div class="topic-grid">
-      ${filtered.map(s => {
-        const rag = state.rag[s.id] || 'none';
-        const qBest = state.quizScores[s.id] ? state.quizScores[s.id].best + '%' : 'Not tried';
-        return `<div class="topic-card" style="border-top-color:${s.color}" onclick="openSubtopic('${s.id}')">
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="badge" style="background:${s.color}18;color:${s.color}">${s.yr} · ${s.code}</span>
-              <span class="rag-dot ${rag}"></span>
-            </div>
-            <h4>${s.shortTitle}</h4>
-          </div>
-          <div class="topic-meta"><span>${s.readMins} min read</span><span>Quiz: <strong>${qBest}</strong></span></div>
-        </div>`;
-      }).join('')}
-    </div>`;
+    ${renderTudorMonarchGallery(filtered, ragOnly)}
+    <div class="osh-colophon">Full Stop History &middot; AQA A-Level History &middot; Component 1C: The Tudors (1485&ndash;1603)</div>`;
   document.getElementById('app').innerHTML = html;
 }
 
@@ -2823,7 +2805,8 @@ function renderSubtopic(id) {
     let mediaHtml = '';
     if (s.image && s.image.file) {
       const capEsc = (s.image.caption + ' — ' + s.image.credit).replace(/'/g, "\\'").replace(/"/g, '&quot;');
-      mediaHtml += `<figure class="archive-fig" onclick="openLightbox('${s.image.file}','${capEsc}')"><img src="${s.image.file}" alt="${s.image.caption.replace(/"/g,'&quot;')}" loading="lazy"><figcaption><strong>Archive Photograph:</strong> ${s.image.caption}<span class="archive-credit">${s.image.credit} · Tap image to zoom</span></figcaption></figure>`;
+      const imgLabel = s.image.medium || 'Historical Image';
+      mediaHtml += `<figure class="archive-fig" onclick="openLightbox('${s.image.file}','${capEsc}')"><img src="${s.image.file}" alt="${s.image.caption.replace(/"/g,'&quot;')}" loading="lazy"><figcaption><strong>${imgLabel}:</strong> ${s.image.caption}<span class="archive-credit">${s.image.credit} · Tap image to zoom</span></figcaption></figure>`;
     }
     if (s.diagram) {
       mediaHtml += s.diagram;
@@ -4129,6 +4112,32 @@ function togglePqMastered(id) {
   state.pqMastered = state.pqMastered || {};
   state.pqMastered[id] = !state.pqMastered[id];
   save(); renderExams(pqState.filterYr);
+}
+function openPastQuestionCard(pqId) {
+  const all = APP_DATA.pastQuestionCards || [];
+  const idx = all.findIndex(c => c.id === pqId);
+  if (idx < 0) return;
+  pqState.mode = 'flashcards';
+  pqState.filterYr = 'ALL';
+  pqState.order = null;
+  pqState.idx = idx;
+  pqState.flipped = false;
+  openView('exams');
+}
+function openPastQuestionDraft(pqId) {
+  const cards = APP_DATA.pastQuestionCards || [];
+  const card = cards.find(c => c.id === pqId);
+  if (!card) return;
+  const qs = APP_DATA.pastQuestions || [];
+  let qIdx = qs.findIndex(q => q.year === card.year && q.q === card.q);
+  if (qIdx < 0) qIdx = cards.findIndex(c => c.id === pqId);
+  if (qIdx < 0) return;
+  document.getElementById('app').classList.remove('wide-view');
+  currentView = { type: 'exams' };
+  document.getElementById('sidebar').classList.remove('open');
+  renderNav();
+  draftSecBInStudio(qIdx);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 /* Glossary & Subject Vocabulary Flashcards */
@@ -6431,7 +6440,7 @@ function buildPrintRevisionGuideHtml(scope = 'ALL') {
     ${topicsHtml}
     ${guidanceHtml}
     ${pastHtml}
-    <div style="margin-top:24px;padding-top:10px;border-top:1px solid #cbd5e1;font-family:system-ui,sans-serif;font-size:8.5pt;color:#475569;text-align:center;">&copy; 2026 Sam Brearley &middot; Full Stop History. Independent educational resource — not affiliated with, sponsored by, or endorsed by AQA or Cambridge Assessment International Education.</div>
+    <div style="margin-top:24px;padding-top:10px;border-top:1px solid #cbd5e1;font-family:system-ui,sans-serif;font-size:8.5pt;color:#475569;text-align:center;">&copy; 2026 Full Stop History. Independent educational resource — not affiliated with, sponsored by, or endorsed by AQA or Cambridge Assessment International Education.</div>
   </main>
 </body></html>`;
 }
